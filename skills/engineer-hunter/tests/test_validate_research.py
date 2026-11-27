@@ -102,7 +102,7 @@ class ResearchValidatorTests(unittest.TestCase):
         (self.root / "report.md").write_text(report, encoding="utf-8")
         dump_json(self.root / "manifest.json", {
             "schema_version": "1.0", "research_id": "demo-001", "target": {"name": "Device X", "version": "revision 1"},
-            "created_at": NOW, "updated_at": NOW, "research_status": "COMPLETE", "skill_version": "1.3.0",
+            "created_at": NOW, "updated_at": NOW, "research_status": "COMPLETE", "skill_version": "1.3.1",
             "researcher_id": "research-agent", "research_session_id": "research-session-1",
             "pipeline": [
                 {"step_id": "scope", "status": "PASS", "result_artifacts": ["brief.json"]}, {"step_id": "plan", "status": "PASS", "result_artifacts": ["plan.md"]},
