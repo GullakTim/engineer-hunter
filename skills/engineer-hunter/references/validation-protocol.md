@@ -79,7 +79,7 @@ error/skipped не означают отсутствие информации. e
 
 ## Сохраняемый результат независимой проверки
 
-Для каждого Claim со статусом VERIFIED и режимом independent_agent или human сохраняй отдельный reviewer artifact в `reviews/<claim-id>.json`. Он должен содержать claim_id, reviewer_id, review_session_id, reviewer_mode, decision=confirm, checked_at и результаты основных проверок. Путь указывается в verification.review_artifact_path.
+Для каждого Claim со статусом VERIFIED и режимом independent_agent или human сохраняй отдельный reviewer artifact в `reviews/<claim-id>.json`. Он должен содержать claim_id, точные claim_statement и claim_scope, evidence_ids, independent_source_ids, independent_evidence_ids, reviewer_id, review_session_id, reviewer_mode, decision=confirm, checked_at и результаты основных проверок. Путь указывается в verification.review_artifact_path. Валидатор сверяет текст Claim, границы и набор Evidence; изменение Claim после ревью требует нового reviewer artifact.
 
 Валидатор требует существующий файл, сверяет идентификаторы и результаты проверок с Claim и включает файл в SHA-256 manifest. Это создаёт проверяемый аудиторский след. Однако один файл и разные строки ID не являются криптографическим доказательством личности или отдельной сессии; независимость обеспечивается реальным отдельным reviewer/platform execution и остаётся предметом аудита.
 
