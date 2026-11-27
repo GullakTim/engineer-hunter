@@ -40,7 +40,7 @@ def sha256(data: bytes) -> str:
 
 def skill_version() -> str:
     text = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-    match = re.search(r'^version:\s*["\']?([^"\'\s]+)', text, re.MULTILINE)
+    match = re.search(r'^[ \t]*version:\s*["\']?([^"\'\s]+)', text, re.MULTILINE)
     if not match:
         raise ValueError("Skill version is missing from SKILL.md front matter")
     return match.group(1)
