@@ -35,11 +35,14 @@ class ResearchValidatorTests(unittest.TestCase):
             "platform": "test-harness", "checked_at": NOW,
             "capabilities": [
                 {"capability": "python3", "required": True, "status": "AVAILABLE_VERIFIED",
-                 "verification_method": "python3 --version", "observed_result": "Python 3.12"},
+                 "verification_method": "python3 --version", "observed_result": "Python 3.12", "verification_artifact_path": "logs/tool-preflight/python3.txt"},
                 {"capability": "persistent_file_write", "required": True, "status": "AVAILABLE_VERIFIED",
-                 "verification_method": "temporary file write/read", "observed_result": "Read-back matched."}
+                 "verification_method": "temporary file write/read", "observed_result": "Read-back matched.", "verification_artifact_path": "logs/tool-preflight/persistent-file-write.txt"}
             ]
         })
+        (self.root / "logs" / "tool-preflight").mkdir(parents=True)
+        (self.root / "logs" / "tool-preflight" / "python3.txt").write_text("$ python3 --version\nPython 3.12\nexit_code=0\n", encoding="utf-8")
+        (self.root / "logs" / "tool-preflight" / "persistent-file-write.txt").write_text("Temporary write/read smoke-check: read-back matched.\n", encoding="utf-8")
         (self.root / "analysis").mkdir()
         (self.root / "analysis" / "object-model.md").write_text("# Model\nVerified object model.\n", encoding="utf-8")
         dump_json(self.root / "brief.json", {"target": "Device X", "objective": "Verify its rated voltage"})
@@ -263,6 +266,14 @@ class ResearchValidatorTests(unittest.TestCase):
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "BLOCKED")
         self.assertTrue(any("missing step: claim_verification" in e for e in result["errors"]))
+
+    def test_available_verified_tool_requires_smoke_check_artifact(self):
+        doc = json.loads((self.root / "tool-preflight.json").read_text())
+        doc["capabilities"][0].pop("verification_artifact_path", None)
+        dump_json(self.root / "tool-preflight.json", doc); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("requires an existing verification_artifact_path" in e for e in result["errors"]))
 
     def test_required_tool_cannot_be_marked_not_required(self):
         doc = json.loads((self.root / "tool-preflight.json").read_text())
