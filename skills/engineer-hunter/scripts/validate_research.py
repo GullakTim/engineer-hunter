@@ -194,6 +194,12 @@ def validate(root: Path):
         app = row.get("applicability")
         if not isinstance(app, dict) or not app.get("target_scope") or app.get("status") not in {"current", "historical", "unknown"}:
             errors.append(f"Evidence {eid}: applicability target_scope and status are required")
+        elif app.get("status") == "current":
+            target = manifest.get("target", {})
+            if app.get("target_name") and target.get("name") and app["target_name"] != target["name"]:
+                errors.append(f"Evidence {eid}: current applicability target_name does not match manifest target")
+            if app.get("target_version") and target.get("version") and app["target_version"] != target["version"]:
+                errors.append(f"Evidence {eid}: current applicability target_version does not match manifest target")
 
     # Claims and report traceability.
     claim_by_id, report_ids = {}, set(ID_RE.findall(report))
