@@ -63,7 +63,7 @@ metadata:
 8. archive — сохранение источников, доказательств и результатов;
 9. report_generation — формирование итогового документа и финального отчёта проверки.
 
-Для каждого этапа укажи PASS, PARTIAL, BLOCKED, NOT_STARTED или NOT_APPLICABLE. Каждый NOT_APPLICABLE требует конкретной причины. Недоступность, timeout, quota, нехватка доступа и неудача не являются NOT_APPLICABLE.
+Для каждого этапа укажи PASS, PARTIAL, BLOCKED, NOT_STARTED или NOT_APPLICABLE. Каждый NOT_APPLICABLE требует конкретной причины. Любой PASS обязан ссылаться в manifest.pipeline.result_artifacts на существующий сохранённый файл — без результата этап нельзя отметить завершённым. Недоступность, timeout, quota, нехватка доступа и неудача не являются NOT_APPLICABLE.
 
 Веди три связанные контрольные таблицы:
 - coverage.json — вопросы пользователя и доказательства/причины их статуса;
