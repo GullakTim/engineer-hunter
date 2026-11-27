@@ -10,6 +10,7 @@
     ├── README.md
     ├── brief.json
     ├── plan.md
+    ├── tool-preflight.json
     ├── coverage.json
     ├── raw/
     │   ├── web/
@@ -34,7 +35,7 @@
     ├── manifest.json
     └── validation-report.json
 
-Десять корневых REQUIRED-файлов валидатора обязательны. Дополнительные каталоги создавай по задаче. Если записей нет, JSONL могут быть пустыми, но coverage/manifest должны объяснять статус. Не создавай фиктивные записи.
+Одиннадцать корневых REQUIRED-файлов валидатора обязательны. Дополнительные каталоги создавай по задаче. Если записей нет, JSONL могут быть пустыми, но coverage/manifest должны объяснять статус. Не создавай фиктивные записи.
 
 ## Разделение данных
 
@@ -50,6 +51,14 @@
 - validation-report.json — машинный результат валидатора; вручную не редактировать.
 
 RAW не перезаписывай. Новый захват — отдельный файл/версия.
+
+## tool-preflight.json
+
+Файл обязателен и содержит реальную проверку инструментального окружения. Минимальный формат:
+
+    {"platform":"agent-platform","checked_at":"2026-11-27T12:00:00Z","capabilities":[{"capability":"python3","required":true,"status":"AVAILABLE_VERIFIED","verification_method":"python3 --version","observed_result":"Python 3.x"},{"capability":"browser_mcp","required":false,"status":"NOT_REQUIRED","reason":"The task uses only supplied local files."}]}
+
+Статусы: AVAILABLE_VERIFIED, AVAILABLE_NOT_TESTED, UNAVAILABLE, AUTH_REQUIRED, NOT_REQUIRED, BLOCKED. AVAILABLE_VERIFIED требует фактические verification_method и observed_result. NOT_REQUIRED, UNAVAILABLE, AUTH_REQUIRED, BLOCKED и AVAILABLE_NOT_TESTED требуют reason. Любая требуемая capability, которая не имеет AVAILABLE_VERIFIED, переводит итог как минимум в PARTIAL. Наличие названия в списке инструментов не является smoke-check.
 
 ## Source JSONL
 
