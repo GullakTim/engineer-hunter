@@ -14,6 +14,18 @@ npx skills add GullakTim/engineer-hunter --skill "*" -a claude-code -y
 
 `--skill "*"` выбирает все десять Skills из каталога `skills/`, а `-a` — целевой хост. В примере указан Claude Code; для Codex и других хостов замени идентификатор после `-a` на актуальное имя из `npx skills add --help`. Для глобальной установки добавь `-g`. Установи **весь набор**, а не только главный `engineer-hunter`: координатор обращается к соседним `eh-*` модулям, включая `eh-competitive-intelligence`. CLI ищет Skill-файлы в `skills/<name>/SKILL.md` и поддерживает такую структуру.
 
+### Доступ к приватному GitHub-репозиторию
+
+Так как `GullakTim/engineer-hunter` приватный, на компьютере, где запускается установка, заранее настрой GitHub-аутентификацию. Для GitHub CLI:
+
+```bash
+gh auth login
+gh auth setup-git
+gh auth status
+```
+
+После этого повтори `npx skills add ...`. Современный Skills CLI использует существующие Git credentials / GitHub CLI / SSH для доступа к приватным репозиториям; токен не нужно вставлять в команду или файл Skill. Альтернатива — настроенный SSH-доступ и clone по SSH. Не делай репозиторий публичным ради установки.
+
 Ручной способ:
 
 ```bash
