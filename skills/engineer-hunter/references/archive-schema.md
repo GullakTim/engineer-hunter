@@ -41,6 +41,7 @@
 
 - raw/ — неизменённые исходные ответы/файлы или разрешённые фрагменты.
 - derived/ — транскрипты, OCR, извлечённые поля, summaries, нормализованные таблицы.
+- tool-preflight.json — проверенные возможности, статусы инструментов и результаты smoke-check.
 - sources.jsonl — реестр источников и условий получения.
 - evidence.jsonl — проверяемые фрагменты и наблюдения.
 - claims.jsonl — атомарные утверждения и результаты проверки.
@@ -117,7 +118,7 @@ PASS требует ссылку на source/evidence/claim. Другой при
 
 research_status: COMPLETE, PARTIAL, BLOCKED. pipeline содержит девять обязательных step_id из примера. Каждый PASS обязан содержать непустой result_artifacts с существующими файлами; валидатор это проверяет. status: PASS, PARTIAL, BLOCKED, NOT_STARTED, NOT_APPLICABLE. NOT_APPLICABLE всегда имеет reason.
 
-После подготовки запусти validator с --refresh-manifest. Он вычисляет SHA-256 файлов архива, кроме manifest.json и validation-report.json. Не вводи хеши вручную.
+После подготовки запусти validator с --refresh-manifest. Он вычисляет SHA-256 файлов архива, кроме manifest.json и validation-report.json. Массив artifacts в примере пустой только как заготовка до первого запуска; итоговый архив обязан содержать реальные записи хешей. Не вводи хеши вручную.
 
 ## Продолжение исследования
 
