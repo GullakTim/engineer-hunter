@@ -1,74 +1,86 @@
-# Долговременный исследовательский архив
+# Схема долговременного исследовательского досье
 
-Архив должен позволять следующему запуску/модели отвечать без повторного сбора уже полученных данных. Храни не только summary, но и происхождение выводов.
+## Назначение
+
+Создавай архив, чтобы последующие вопросы пользователя использовали накопленные данные и не повторяли полное исследование без причины. Храни исходные материалы, проверяемые доказательства, выводы, неизвестные и историю изменений.
+
+## Место хранения
+
+Создавай досье в рабочей файловой области пользователя/проекта, отдельно от файлов установленного Skill:
+
+research/<target-slug>/
+
+Не сохраняй персональные досье, клиентские данные, секреты и крупные медиафайлы в репозитории Skill.
 
 ## Рекомендуемая структура
 
-```text
-research/<target-slug>/
-├── README.md
-├── brief.yaml
-├── plan.md
-├── source-map.md
-├── sources.jsonl
-├── evidence.jsonl
-├── claims.jsonl
-├── object-model.md
-├── process-map.md              # если уместно
-├── bom.csv                     # если уместно
-├── sourcing.csv                # если уместно
-├── unknowns.jsonl
-├── conflicts.md                # если есть
-├── report.md
-├── manifest.json
-├── updates/
-└── media/<media-id>/
-    ├── metadata.json
-    ├── transcript.vtt|json
-    ├── timeline.json
-    └── frames/
-```
+    research/<target-slug>/
+    ├── README.md
+    ├── brief.yaml
+    ├── plan.md
+    ├── source-map.md
+    ├── sources.jsonl
+    ├── evidence.jsonl
+    ├── claims.jsonl
+    ├── object-model.md
+    ├── process-map.md
+    ├── bom.csv
+    ├── sourcing.csv
+    ├── unknowns.jsonl
+    ├── conflicts.md
+    ├── report.md
+    ├── manifest.json
+    ├── updates/
+    └── media/<media-id>/
+        ├── metadata.json
+        ├── transcript.json
+        ├── timeline.json
+        └── frames/
 
-Файлы создаются по релевантности; пустые артефакты не нужны.
+Создавай только нужные файлы. Не оставляй пустые артефакты для формального заполнения.
 
-## Принципы
+## Правила хранения
 
-- `source_id`, `evidence_id`, `claim_id`, `unknown_id` устойчивы в пределах досье.
-- `manifest.json` хранит schema_version, target_id, created_at, updated_at, версию объекта и список файлов.
-- Разделяй дату публикации, дату получения и период актуальности.
-- Сохраняй URL, заголовок, автора/организацию, тип, язык, даты, метод доступа, статус, выборку и ограничения.
-- Сохраняй оригиналы только если это законно и уместно. Не архивируй cookies, credentials и чужие закрытые данные.
-- Hash указывай только если реально посчитал.
-- Фиксируй coverage: полный crawl не равен полному анализу; исчерпание страниц не доказывает полноту источника.
-- Не переписывай историю незаметно: delta записывай в `updates/` с датой и причиной.
+- Используй устойчивые IDs: source, evidence, claim, unknown.
+- Храни URL и точный locator, автора/организацию, тип, язык, даты публикации и получения, метод доступа, статус и покрытие.
+- Сохраняй исходные ответы неизменными; summaries и normalized data — отдельно.
+- Сохраняй оригинальные файлы только если это разрешено и действительно нужно.
+- Для больших карт создавай краткие summaries и индексы, но оставляй полный raw dataset отдельно.
+- Фиксируй coverage, фильтры, временной диапазон и ограничения.
+- Указывай hash только если он действительно рассчитан.
+- Не сохраняй cookies, API keys, пароли, session tokens и секреты.
+- Не копируй полные защищённые авторским правом материалы, если достаточно ссылки и короткого фрагмента.
+- Не переписывай историю незаметно: изменения фиксируй в updates/.
 
 ## Пример Source JSONL
 
-```json
-{"source_id":"S-0001","url":"https://example.org/spec","title":"Official specification","publisher":"Example Corp","source_type":"official_documentation","language":"en","published_at":null,"captured_at":"2026-11-27T10:00:00+02:00","access_method":"browser|web_search|crawl|api|cli|user_file","status":"read|partial|blocked|not_relevant","coverage":"page / section / sampled comments","authority":"primary","limitations":[]}
-```
+    {"source_id":"S-0001","url":"<адрес источника>","title":"<название>","publisher":"<автор или организация>","source_type":"official_documentation","language":"en","published_at":null,"captured_at":"<ISO-8601>","access_method":"browser|web_search|crawl|api|cli|user_file","status":"read|partial|blocked|not_relevant","coverage":"<страница, раздел или выборка>","authority":"primary","limitations":[]}
 
-## Пример Claims JSONL
+## Пример Claim JSONL
 
-```json
-{"claim_id":"C-0001","statement":"Устройство использует USB-C для питания.","type":"FACT","evidence_ids":["E-0003"],"confidence":"high|medium|low","scope":"конкретная модель/ревизия","valid_as_of":"2026-11-27","notes":[]}
-```
+    {"claim_id":"C-0001","statement":"<проверяемое утверждение>","type":"FACT","evidence_ids":["E-0003"],"confidence":"high|medium|low","scope":"<модель или версия>","valid_as_of":"<дата>","notes":[]}
 
-## Пример Unknowns JSONL
+## Пример Unknown JSONL
 
-```json
-{"unknown_id":"U-0001","question":"Какой контроллер установлен на плате?","priority":"critical|high|medium|low","why_it_matters":"Влияет на повторение электроники","what_would_resolve":"Фото маркировки, схема, datasheet или разборка","supporting_evidence_ids":[],"contradicting_evidence_ids":[],"status":"open|in_progress|resolved|blocked","revision":1}
-```
+    {"unknown_id":"U-0001","question":"<что неизвестно>","priority":"critical|high|medium|low","why_it_matters":"<почему важно>","what_would_resolve":"<какое свидетельство нужно>","supporting_evidence_ids":[],"contradicting_evidence_ids":[],"status":"open|in_progress|resolved|blocked","revision":1}
 
-## README досье
+## Manifest
 
-За минуту должно быть понятно: что исследуется, когда обновлялось, основные выводы, ключевые неизвестные, карта файлов и версия объекта.
+manifest.json должен содержать:
+- schema_version;
+- target_id и понятное имя объекта;
+- дату создания и последнего обновления;
+- модель/версию/регион объекта, если известны;
+- перечень файлов;
+- статусы исследовательских этапов;
+- coverage и существенные ограничения;
+- историю обновлений и устаревшие claims.
 
-## Ответ по существующему архиву
+## Продолжение исследования
 
-1. Найди проект.
+1. Найди досье по target slug/ID.
 2. Прочитай manifest и README.
-3. Сверь дату/версию объекта и актуальность.
-4. Ответь по Evidence/Claims с локаторами.
-5. Если нужны свежие данные — выполни точечный delta research.
-6. Запиши update и обнови manifest.
+3. Проверь модель/версию объекта и актуальность нужных данных.
+4. Ответь по сохранённым Evidence и Claims.
+5. Выполни точечное обновление только там, где есть пробел или устаревшая информация.
+6. Сохрани новые сведения и обнови manifest.
