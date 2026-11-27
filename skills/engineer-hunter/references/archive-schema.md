@@ -66,7 +66,7 @@ retrieval_status: ok, empty, error, skipped. coverage: complete, partial, unknow
 
 ## Evidence JSONL
 
-    {"evidence_id":"E-001","source_id":"S-001","kind":"quote","locator":"section 2, paragraph 3","captured_at":"2026-11-27T12:03:00Z","excerpt_or_observation":"Rated voltage: 12 V","context":"Manufacturer specification for model X","applicability":{"target_scope":"model X, revision 1","status":"current"}}
+    {"evidence_id":"E-001","source_id":"S-001","kind":"quote","locator":"section 2, paragraph 3","captured_at":"2026-11-27T12:03:00Z","excerpt_or_observation":"Rated voltage: 12 V","context":"Manufacturer specification for model X","applicability":{"target_scope":"model X, revision 1","target_name":"Model X","target_version":"revision 1","status":"current"}}
 
 Каждое Evidence ссылается на существующий Source. applicability.status: current, historical, unknown. historical/unknown не подтверждает актуальный Claim как VERIFIED. Нельзя создавать Evidence из error/skipped. empty допускает только bounded_search_result/empty_result, относящийся к ограниченному запросу.
 
