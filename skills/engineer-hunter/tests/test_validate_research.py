@@ -54,13 +54,20 @@ class ResearchValidatorTests(unittest.TestCase):
             "excerpt_or_observation": "Rated voltage: 12 V.",
             "applicability": {"target_scope": "Device X, revision 1", "target_name": "Device X", "target_version": "revision 1", "status": "current"}
         }])
+        (self.root / "reviews").mkdir()
+        dump_json(self.root / "reviews" / "C-001.json", {
+            "claim_id": "C-001", "reviewer_id": "reviewer-agent", "review_session_id": "review-session-2",
+            "reviewer_mode": "independent_agent", "decision": "confirm", "checked_at": NOW,
+            "checks": {"source_reopened": True, "exact_locator_checked": True,
+                       "scope_version_checked": True, "quote_or_observation_matches": True}
+        })
         dump_jsonl(self.root / "claims.jsonl", [{
             "claim_id": "C-001", "statement": "Device X has a rated voltage of 12 V.",
             "type": "FACT", "evidence_ids": ["E-001"], "scope": "Device X, revision 1",
             "status": "VERIFIED", "confidence": "high", "include_in_report": True,
             "verification": {
                 "mode": "independent_agent", "reviewer_id": "reviewer-agent", "review_session_id": "review-session-2",
-                "checked_at": NOW,
+                "review_artifact_path": "reviews/C-001.json", "checked_at": NOW,
                 "checks": {"source_reopened": True, "exact_locator_checked": True,
                            "scope_version_checked": True, "quote_or_observation_matches": True,
                            "counter_evidence_search": True, "numbers_units_rechecked": True},
@@ -119,7 +126,27 @@ class ResearchValidatorTests(unittest.TestCase):
         dump_jsonl(self.root / "evidence.jsonl", rows); refresh_manifest(self.root)
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "BLOCKED")
-        self.assertTrue(any("target_version does not match" in e for e in result["errors"]))
+        self.assertTrue(any("target_version missing or does not match" in e for e in result["errors"]))
+
+    def test_missing_reviewer_artifact_blocks_gate(self):
+        claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
+        claims[0]["verification"].pop("review_artifact_path", None)
+        dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("requires an existing review_artifact_path" in e for e in result["errors"]))
+
+    def test_reviewer_artifact_must_match_claim_and_reviewer(self):
+        dump_json(self.root / "reviews" / "C-001.json", {
+            "claim_id": "C-OTHER", "reviewer_id": "reviewer-agent", "review_session_id": "review-session-2",
+            "reviewer_mode": "independent_agent", "decision": "confirm", "checked_at": NOW,
+            "checks": {"source_reopened": True, "exact_locator_checked": True,
+                       "scope_version_checked": True, "quote_or_observation_matches": True}
+        })
+        refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("review artifact field claim_id does not match" in e for e in result["errors"]))
 
     def test_reviewer_identity_must_differ_from_researcher(self):
         claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
