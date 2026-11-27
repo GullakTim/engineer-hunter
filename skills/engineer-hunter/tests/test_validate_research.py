@@ -102,7 +102,7 @@ class ResearchValidatorTests(unittest.TestCase):
         (self.root / "report.md").write_text(report, encoding="utf-8")
         dump_json(self.root / "manifest.json", {
             "schema_version": "1.0", "research_id": "demo-001", "target": {"name": "Device X", "version": "revision 1"},
-            "created_at": NOW, "updated_at": NOW, "research_status": "COMPLETE", "skill_version": "1.3.1",
+            "created_at": NOW, "updated_at": NOW, "research_status": "COMPLETE", "skill_version": "1.3.2",
             "researcher_id": "research-agent", "research_session_id": "research-session-1",
             "pipeline": [
                 {"step_id": "scope", "status": "PASS", "result_artifacts": ["brief.json"]}, {"step_id": "plan", "status": "PASS", "result_artifacts": ["plan.md"]},
@@ -175,7 +175,7 @@ class ResearchValidatorTests(unittest.TestCase):
 
     def test_reviewer_artifact_must_match_claim_and_reviewer(self):
         dump_json(self.root / "reviews" / "C-001.json", {
-            "claim_id": "C-OTHER", "reviewer_id": "reviewer-agent", "review_session_id": "review-session-2",
+            "claim_id": "C-OTHER", "reviewer_id": "reviewer-agent", "reviewer_session_id": "review-session-2",
             "reviewer_mode": "internal_reviewer", "reviewer_relationship": "internal", "execution_mode": "adversarial_second_pass", "decision": "confirm", "checked_at": NOW,
             "checks": {"source_reopened": True, "exact_locator_checked": True,
                        "scope_version_checked": True, "quote_or_observation_matches": True}
