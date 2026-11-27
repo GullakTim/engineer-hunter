@@ -294,6 +294,11 @@ def validate(root: Path):
                             raise ValueError("review artifact must be a JSON object")
                         expected = {
                             "claim_id": cid,
+                            "claim_statement": row.get("statement"),
+                            "claim_scope": row.get("scope"),
+                            "evidence_ids": refs,
+                            "independent_source_ids": review.get("independent_source_ids", []),
+                            "independent_evidence_ids": review.get("independent_evidence_ids", []),
                             "reviewer_id": review.get("reviewer_id"),
                             "review_session_id": review.get("review_session_id"),
                             "reviewer_mode": mode,
