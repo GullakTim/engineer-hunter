@@ -153,10 +153,19 @@ class ResearchValidatorTests(unittest.TestCase):
     def test_same_agent_second_pass_is_partial_not_pass(self):
         claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
         claims[0]["verification"]["mode"] = "same_agent_second_pass"
+        claims[0]["status"] = "PARTIALLY_VERIFIED"
         dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "PARTIAL")
         self.assertEqual(result["semantic_verification_status"], "PARTIAL")
+
+    def test_same_agent_second_pass_cannot_be_labeled_verified(self):
+        claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
+        claims[0]["verification"]["mode"] = "same_agent_second_pass"
+        dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("cannot be labeled VERIFIED" in e for e in result["errors"]))
 
     def test_missing_required_pipeline_step_blocks(self):
         doc = json.loads((self.root / "manifest.json").read_text())
