@@ -31,6 +31,9 @@ class ResearchValidatorTests(unittest.TestCase):
         raw.write_text("Manufacturer specification: rated voltage 12 V.", encoding="utf-8")
         raw_hash = hashlib.sha256(raw.read_bytes()).hexdigest()
         (self.root / "README.md").write_text("# Demo dossier\n", encoding="utf-8")
+        (self.root / "tool-preflight.json").write_text('{"capabilities": []}\n', encoding="utf-8")
+        (self.root / "analysis").mkdir()
+        (self.root / "analysis" / "object-model.md").write_text("# Model\nVerified object model.\n", encoding="utf-8")
         dump_json(self.root / "brief.json", {"target": "Device X", "objective": "Verify its rated voltage"})
         (self.root / "plan.md").write_text("# Plan\nVerify the manufacturer specification and check contradictions.\n", encoding="utf-8")
         dump_json(self.root / "coverage.json", {"questions": [{
@@ -78,11 +81,11 @@ class ResearchValidatorTests(unittest.TestCase):
             "created_at": NOW, "updated_at": NOW, "research_status": "COMPLETE", "skill_version": "1.2.0",
             "researcher_id": "research-agent", "research_session_id": "research-session-1",
             "pipeline": [
-                {"step_id": "scope", "status": "PASS"}, {"step_id": "plan", "status": "PASS"},
-                {"step_id": "tool_preflight", "status": "PASS"}, {"step_id": "reconnaissance", "status": "PASS"},
+                {"step_id": "scope", "status": "PASS", "result_artifacts": ["brief.json"]}, {"step_id": "plan", "status": "PASS", "result_artifacts": ["plan.md"]},
+                {"step_id": "tool_preflight", "status": "PASS", "result_artifacts": ["tool-preflight.json"]}, {"step_id": "reconnaissance", "status": "PASS", "result_artifacts": ["sources.jsonl"]},
                 {"step_id": "normalization", "status": "NOT_APPLICABLE", "reason": "A single specification value requires no normalized dataset."},
-                {"step_id": "specialist_analysis", "status": "PASS"}, {"step_id": "claim_verification", "status": "PASS"},
-                {"step_id": "archive", "status": "PASS"}, {"step_id": "report_generation", "status": "PASS"}
+                {"step_id": "specialist_analysis", "status": "PASS", "result_artifacts": ["analysis/object-model.md"]}, {"step_id": "claim_verification", "status": "PASS", "result_artifacts": ["claims.jsonl"]},
+                {"step_id": "archive", "status": "PASS", "result_artifacts": ["manifest.json"]}, {"step_id": "report_generation", "status": "PASS", "result_artifacts": ["report.md"]}
             ], "artifacts": []
         })
         refresh_manifest(self.root)
@@ -201,6 +204,36 @@ class ResearchValidatorTests(unittest.TestCase):
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "BLOCKED")
         self.assertTrue(any("missing step: claim_verification" in e for e in result["errors"]))
+
+    def test_pass_pipeline_step_requires_real_output_artifact(self):
+        doc = json.loads((self.root / "manifest.json").read_text())
+        step = next(x for x in doc["pipeline"] if x["step_id"] == "reconnaissance")
+        step.pop("result_artifacts", None)
+        dump_json(self.root / "manifest.json", doc); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("PASS requires result_artifacts" in e for e in result["errors"]))
+
+    def test_untracked_file_blocks_manifest_integrity(self):
+        (self.root / "raw" / "untracked.txt").write_text("not in manifest", encoding="utf-8")
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("Untracked artifact missing from manifest" in e for e in result["errors"]))
+
+    def test_same_origin_duplicate_does_not_count_as_independent(self):
+        sources = [json.loads(x) for x in (self.root / "sources.jsonl").read_text().splitlines()]
+        second = dict(sources[0])
+        second.update({"source_id": "S-002", "title": "Mirror copy", "locator": "https://mirror.invalid/copied-spec",
+                       "independence_group": "manufacturer-docs", "artifact_path": None,
+                       "artifact_sha256": None, "retention_reason": "Reference only; same origin"})
+        sources.append(second); dump_jsonl(self.root / "sources.jsonl", sources)
+        claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
+        claims[0]["verification"]["independent_source_ids"] = ["S-002"]
+        claims[0]["verification"].pop("single_source_rationale", None)
+        dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("needs independent source or justified single_source_rationale" in e for e in result["errors"]))
 
     def test_critical_open_unknown_makes_result_partial(self):
         rows = [json.loads(x) for x in (self.root / "unknowns.jsonl").read_text().splitlines()]
