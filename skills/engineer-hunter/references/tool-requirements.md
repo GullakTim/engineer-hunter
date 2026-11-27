@@ -44,7 +44,7 @@ GitHub/GitLab connectors или Git CLI: дерево, код, history, branches
 
 ## 4. Реестр tool readiness
 
-Сохраняй итог preflight в обязательный архивный файл `tool-preflight.json` с полями `platform`, `checked_at` и `capabilities[]`. Для каждой capability указывай `capability`, `required`, `status`; для AVAILABLE_VERIFIED — `verification_method` и `observed_result`; для остальных статусов — конкретный `reason`. Валидатор проверяет эту структуру и переводит итог как минимум в PARTIAL, если требуемая capability не подтверждена.
+Сохраняй итог preflight в обязательный архивный файл `tool-preflight.json` с полями `platform`, `checked_at` и `capabilities[]`. Для каждой capability указывай `capability`, `required` (boolean), `status`; для AVAILABLE_VERIFIED — `verification_method`, `observed_result` и `verification_artifact_path` с существующим логом smoke-check; для остальных статусов — конкретный `reason`. Логи храни в `logs/tool-preflight/`, предварительно маскируя секреты. Валидатор проверяет эту структуру и переводит итог как минимум в PARTIAL, если требуемая capability не подтверждена.
 
 В manifest или preflight log фиксируй:
 - имя и фактическую версию инструмента;
