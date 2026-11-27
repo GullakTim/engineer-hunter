@@ -145,6 +145,13 @@ def validate(root: Path):
         for name in REQUIRED:
             if name != "manifest.json" and name not in seen:
                 errors.append(f"Required file absent from manifest.artifacts: {name}")
+        actual = {
+            p.relative_to(root).as_posix()
+            for p in root.rglob("*")
+            if p.is_file() and not p.is_symlink() and p.relative_to(root).as_posix() not in {"manifest.json", "validation-report.json"}
+        }
+        for rel in sorted(actual - seen):
+            errors.append(f"Untracked artifact missing from manifest: {rel}")
 
     # Sources: an error or skip cannot be silently turned into an empty result.
     source_by_id = {}
@@ -240,6 +247,11 @@ def validate(root: Path):
             errors.append(f"Claim {cid}: include_in_report=true but missing from report.md")
         if ctype in {"FACT", "OBSERVATION"} and state != "VERIFIED":
             unverified_facts += 1; partial.append(f"Claim {cid} is not VERIFIED")
+            review = row.get("verification")
+            if isinstance(review, dict) and review.get("mode") == "same_agent_second_pass":
+                if review.get("reviewer_id") != manifest.get("researcher_id") or review.get("review_session_id") != manifest.get("research_session_id"):
+                    errors.append(f"Claim {cid}: same-agent second pass must retain researcher identity and session")
+                same_agent += 1; warnings.append(f"Claim {cid}: same-agent second pass is not independent")
         if ctype in {"FACT", "OBSERVATION"} and state == "VERIFIED":
             review = row.get("verification")
             if not isinstance(review, dict): errors.append(f"Claim {cid}: VERIFIED requires verification record"); continue
@@ -272,12 +284,18 @@ def validate(root: Path):
                 if checks.get("counter_evidence_search") is not True or checks.get("numbers_units_rechecked") is not True:
                     errors.append(f"Claim {cid}: high/critical/numeric claim needs counter-evidence and number/unit checks")
                 primary = {ev.get("source_id") for ev in linked if ev}
+                primary_groups = {
+                    source_by_id[sid].get("independence_group") or sid
+                    for sid in primary if sid in source_by_id
+                }
                 independent_groups = set()
                 for sid in review.get("independent_source_ids", []):
                     other = source_by_id.get(sid)
                     if not other: errors.append(f"Claim {cid}: unknown independent source {sid}")
                     elif sid not in primary and other.get("retrieval_status") == "ok":
-                        independent_groups.add(other.get("independence_group") or sid)
+                        candidate_group = other.get("independence_group") or sid
+                        if candidate_group not in primary_groups:
+                            independent_groups.add(candidate_group)
                 if not independent_groups and not review.get("single_source_rationale"):
                     errors.append(f"Claim {cid}: needs independent source or justified single_source_rationale")
 
@@ -351,6 +369,15 @@ def validate(root: Path):
             errors.append(f"Pipeline {step}: NOT_APPLICABLE needs reason")
         elif state not in {"PASS", "NOT_APPLICABLE"}:
             partial.append(f"Pipeline {step} is {state}")
+        elif state == "PASS":
+            outputs = item.get("result_artifacts")
+            if not isinstance(outputs, list) or not outputs:
+                errors.append(f"Pipeline {step}: PASS requires result_artifacts")
+            else:
+                for rel in outputs:
+                    target = inside(root, str(rel))
+                    if target is None or not target.is_file():
+                        errors.append(f"Pipeline {step}: result artifact missing or outside archive: {rel}")
 
     pct = round(passed * 100 / applicable) if applicable else 100
     if same_agent: partial.append("One or more claims were reviewed only by the same agent")
