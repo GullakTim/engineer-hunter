@@ -54,7 +54,7 @@ research/<target-slug>/
 
 ## Пример Source JSONL
 
-    {"source_id":"S-0001","url":"<адрес источника>","title":"<название>","publisher":"<автор или организация>","source_type":"official_documentation","language":"en","published_at":null,"captured_at":"<ISO-8601>","access_method":"browser|web_search|crawl|api|cli|user_file","status":"read|partial|blocked|not_relevant","coverage":"<страница, раздел или выборка>","authority":"primary","limitations":[]}
+    {"source_id":"S-0001","url":"<адрес источника>","title":"<название>","publisher":"<автор или организация>","source_type":"official_documentation","language":"en","published_at":null,"captured_at":"<ISO-8601>","access_method":"browser|web_search|crawl|api|cli|user_file","retrieval_status":"ok|empty|error|skipped","review_status":"not_reviewed|reviewed|relevant|not_relevant","coverage":"complete|partial|unknown","scope":"<страница, раздел или выборка>","authority":"primary","limitations":[]}
 
 ## Пример Claim JSONL
 
