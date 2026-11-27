@@ -77,6 +77,12 @@ error/skipped не означают отсутствие информации. e
 
 Если reviewer недоступен, выполни второй проход тем же агентом, запиши same_agent_second_pass и выставь Claim PARTIALLY_VERIFIED. Итоговый gate не может быть PASS. Если второй проход не состоялся — Claim UNVERIFIED. Не выдавай ту же модель/сессию за независимого проверяющего простым переименованием роли.
 
+## Сохраняемый результат независимой проверки
+
+Для каждого Claim со статусом VERIFIED и режимом independent_agent или human сохраняй отдельный reviewer artifact в `reviews/<claim-id>.json`. Он должен содержать claim_id, reviewer_id, review_session_id, reviewer_mode, decision=confirm, checked_at и результаты основных проверок. Путь указывается в verification.review_artifact_path.
+
+Валидатор требует существующий файл, сверяет идентификаторы и результаты проверок с Claim и включает файл в SHA-256 manifest. Это создаёт проверяемый аудиторский след. Однако один файл и разные строки ID не являются криптографическим доказательством личности или отдельной сессии; независимость обеспечивается реальным отдельным reviewer/platform execution и остаётся предметом аудита.
+
 ## Применимость Evidence
 
 Каждая запись Evidence включает evidence_id, существующий source_id, kind, точный locator, captured_at, точную цитату/описание наблюдения, applicability.target_scope и applicability.status (current, historical, unknown).
