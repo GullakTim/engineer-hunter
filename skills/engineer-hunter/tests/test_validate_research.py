@@ -268,6 +268,8 @@ class ResearchValidatorTests(unittest.TestCase):
         claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
         claims[0]["verification"]["independent_source_ids"] = ["S-002"]
         claims[0]["verification"].pop("single_source_rationale", None)
+        claims[0]["criticality"] = "high"
+        claims[0]["numeric_claim"] = True
         review_doc = json.loads((self.root / "reviews" / "C-001.json").read_text())
         review_doc["independent_source_ids"] = ["S-002"]
         dump_json(self.root / "reviews" / "C-001.json", review_doc)
@@ -301,7 +303,7 @@ class ResearchValidatorTests(unittest.TestCase):
         dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "BLOCKED")
-        self.assertTrue(any("needs independent source or justified single_source_rationale" in e for e in result["errors"]))
+        self.assertTrue(any("needs independent source with Evidence or justified single_source_rationale" in e for e in result["errors"]))
 
     def test_critical_open_unknown_makes_result_partial(self):
         rows = [json.loads(x) for x in (self.root / "unknowns.jsonl").read_text().splitlines()]
