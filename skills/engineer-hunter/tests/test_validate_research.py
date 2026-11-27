@@ -1,7 +1,7 @@
 from __future__ import annotations
 import hashlib, json, sys, tempfile, unittest
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from validate_research import refresh_manifest, validate_archive
 
 NOW = "2026-11-27T12:00:00Z"
