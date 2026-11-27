@@ -82,8 +82,9 @@
 | Факты связаны с Claim IDs | |
 | Claim → Evidence → Source разрешается | |
 | Первоисточники повторно открыты | |
-| Независимый reviewer проверил факты | |
-| Reviewer artifacts существуют и связаны с Claims | |
+| Внутренний reviewer-pass выполнен по существенным Claims | |
+| Внутренние reviewer artifacts существуют и связаны с Claims | |
+| Внешний reviewer: NOT_REQUESTED / PENDING / COMPLETED (не блокирует выдачу) | |
 | Числа и единицы перепроверены | |
 | Противоречия и Unknowns отражены | |
 | RAW сохранён отдельно от derived | |
@@ -93,7 +94,7 @@
 
 **Финальный gate:** <точное значение из validation-report.json>
 
-**Числа:** <вопросы PASS/PARTIAL/BLOCKED/N/A; источники ok/empty/error/skipped; Claims с независимой проверкой/повторным проходом/без проверки; критические Unknowns.>
+**Числа:** <вопросы PASS/PARTIAL/BLOCKED/N/A; источники ok/empty/error/skipped; Claims VERIFIED/PARTIALLY_VERIFIED/UNVERIFIED/CONFLICTED; внутренний reviewer-pass; внешний review NOT_REQUESTED/PENDING/COMPLETED; критические Unknowns.>
 
 **Команда и exit code:** <фактически выполненная команда и код завершения. Не заполняй по памяти.>
 

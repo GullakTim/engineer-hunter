@@ -3,7 +3,7 @@
 
 Checks structure, IDs, provenance links, retrieval/coverage states, evidence scope,
 claim-review records, report references, pipeline completion and SHA-256 integrity.
-It cannot prove semantic truth: a human or independent reviewer must reopen sources.
+It cannot prove semantic truth: an internal adversarial reviewer role must reopen sources; external review is optional.
 Exit codes: 0 PASS; 1 PARTIAL/BLOCKED; 2 validator/input error.
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ import argparse, hashlib, json, re, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 REQUIRED = ("README.md", "brief.json", "plan.md", "tool-preflight.json", "coverage.json", "sources.jsonl",
             "evidence.jsonl", "claims.jsonl", "unknowns.jsonl", "report.md", "manifest.json")
 STEPS = ("scope", "plan", "tool_preflight", "reconnaissance", "normalization",
@@ -246,7 +246,7 @@ def validate(root: Path):
 
     # Claims and report traceability.
     claim_by_id, report_ids = {}, set(ID_RE.findall(report))
-    same_agent, unverified_facts = 0, 0
+    internal_reviewed, unverified_facts = 0, 0
     for row in claims:
         cid = row.get("claim_id")
         if not cid: errors.append("Claim has no claim_id"); continue
@@ -281,77 +281,71 @@ def validate(root: Path):
                 errors.append(f"Claim {cid}: historical/unknown Evidence cannot verify current claim")
         if row.get("include_in_report", True) and cid not in report_ids:
             errors.append(f"Claim {cid}: include_in_report=true but missing from report.md")
-        if ctype in {"FACT", "OBSERVATION", "INFERENCE"} and state != "VERIFIED":
-            unverified_facts += 1; partial.append(f"Claim {cid} is not VERIFIED")
-            review = row.get("verification")
-            if isinstance(review, dict) and review.get("mode") == "same_agent_second_pass":
-                if review.get("reviewer_id") != manifest.get("researcher_id") or review.get("review_session_id") != manifest.get("research_session_id"):
-                    errors.append(f"Claim {cid}: same-agent second pass must retain researcher identity and session")
-                same_agent += 1; warnings.append(f"Claim {cid}: same-agent second pass is not independent")
-        if ctype in {"FACT", "OBSERVATION", "INFERENCE"} and state == "VERIFIED":
-            review = row.get("verification")
-            if not isinstance(review, dict): errors.append(f"Claim {cid}: VERIFIED requires verification record"); continue
+        material_claim = ctype in {"FACT", "OBSERVATION", "INFERENCE"}
+        review = row.get("verification")
+        if material_claim and state != "VERIFIED":
+            unverified_facts += 1
+            partial.append(f"Claim {cid} is not VERIFIED")
+        if material_claim and state == "VERIFIED":
+            if not isinstance(review, dict):
+                errors.append(f"Claim {cid}: VERIFIED requires an internal reviewer record")
+                continue
             mode = review.get("mode")
-            if mode not in {"independent_agent", "human", "same_agent_second_pass", "not_run"}:
-                errors.append(f"Claim {cid}: invalid verification mode")
-            if not review.get("reviewer_id") or not valid_time(review.get("checked_at")):
-                errors.append(f"Claim {cid}: reviewer_id and checked_at required")
+            if mode != "internal_reviewer":
+                errors.append(f"Claim {cid}: VERIFIED requires mode=internal_reviewer; external review is optional and cannot replace the internal pass")
+                continue
+            if review.get("reviewer_relationship") != "internal":
+                errors.append(f"Claim {cid}: reviewer_relationship must be internal")
+            execution_mode = review.get("execution_mode")
+            if execution_mode not in {"subagent", "adversarial_second_pass"}:
+                errors.append(f"Claim {cid}: execution_mode must be subagent or adversarial_second_pass")
+            if not review.get("reviewer_id") or not review.get("review_session_id") or not valid_time(review.get("checked_at")):
+                errors.append(f"Claim {cid}: internal reviewer id, session and checked_at are required")
             checks = review.get("checks", {})
             required_checks = ("source_reopened", "exact_locator_checked", "scope_version_checked", "quote_or_observation_matches")
             missing = [name for name in required_checks if checks.get(name) is not True]
-            if missing: errors.append(f"Claim {cid}: failed verification checks: {', '.join(missing)}")
-            if mode == "independent_agent":
-                if not manifest.get("researcher_id") or not manifest.get("research_session_id") or not review.get("review_session_id"):
-                    errors.append(f"Claim {cid}: researcher and reviewer identities/sessions required")
-                elif review.get("reviewer_id") == manifest.get("researcher_id") or review.get("review_session_id") == manifest.get("research_session_id"):
-                    errors.append(f"Claim {cid}: reviewer/session must be independent")
-            elif mode == "human":
-                if not review.get("reviewer_id") or review.get("reviewer_id") == manifest.get("researcher_id"):
-                    errors.append(f"Claim {cid}: human reviewer identity must be distinct from researcher")
-            elif mode == "same_agent_second_pass":
-                if state == "VERIFIED":
-                    errors.append(f"Claim {cid}: same-agent second pass cannot be labeled VERIFIED; use PARTIALLY_VERIFIED")
-                if review.get("reviewer_id") != manifest.get("researcher_id") or review.get("review_session_id") != manifest.get("research_session_id"):
-                    errors.append(f"Claim {cid}: same-agent second pass must retain researcher identity and session")
-                same_agent += 1; warnings.append(f"Claim {cid}: same-agent second pass is not independent")
+            if missing:
+                errors.append(f"Claim {cid}: internal reviewer failed required checks: {', '.join(missing)}")
+            review_rel = review.get("review_artifact_path")
+            review_path = inside(root, str(review_rel)) if review_rel else None
+            if review_path is None or not review_path.is_file():
+                errors.append(f"Claim {cid}: VERIFIED requires an existing internal review_artifact_path")
             else:
-                errors.append(f"Claim {cid}: VERIFIED must use independent_agent or human review")
-            if mode in {"independent_agent", "human"}:
-                review_rel = review.get("review_artifact_path")
-                review_path = inside(root, str(review_rel)) if review_rel else None
-                if review_path is None or not review_path.is_file():
-                    errors.append(f"Claim {cid}: independent/human review requires an existing review_artifact_path")
-                else:
-                    try:
-                        review_doc = json.loads(review_path.read_text(encoding="utf-8"))
-                        if not isinstance(review_doc, dict):
-                            raise ValueError("review artifact must be a JSON object")
-                        expected = {
-                            "claim_id": cid,
-                            "claim_statement": row.get("statement"),
-                            "claim_scope": row.get("scope"),
-                            "evidence_ids": refs,
-                            "independent_source_ids": review.get("independent_source_ids", []),
-                            "independent_evidence_ids": review.get("independent_evidence_ids", []),
-                            "reviewer_id": review.get("reviewer_id"),
-                            "review_session_id": review.get("review_session_id"),
-                            "reviewer_mode": mode,
-                            "decision": "confirm",
-                        }
-                        for field, value in expected.items():
-                            if review_doc.get(field) != value:
-                                errors.append(f"Claim {cid}: review artifact field {field} does not match verification record")
-                        if not valid_time(review_doc.get("checked_at")):
-                            errors.append(f"Claim {cid}: review artifact checked_at must be ISO-8601")
-                        artifact_checks = review_doc.get("checks", {})
-                        for check_name, expected_value in checks.items():
-                            if artifact_checks.get(check_name) != expected_value:
-                                errors.append(f"Claim {cid}: review artifact check {check_name} does not match verification record")
-                        for check in required_checks:
-                            if artifact_checks.get(check) is not True:
-                                errors.append(f"Claim {cid}: review artifact failed check {check}")
-                    except (OSError, json.JSONDecodeError, ValueError) as exc:
-                        errors.append(f"Claim {cid}: invalid review artifact: {exc}")
+                try:
+                    review_doc = json.loads(review_path.read_text(encoding="utf-8"))
+                    if not isinstance(review_doc, dict):
+                        raise ValueError("review artifact must be a JSON object")
+                    expected = {
+                        "claim_id": cid,
+                        "claim_statement": row.get("statement"),
+                        "claim_scope": row.get("scope"),
+                        "evidence_ids": refs,
+                        "independent_source_ids": review.get("independent_source_ids", []),
+                        "independent_evidence_ids": review.get("independent_evidence_ids", []),
+                        "reviewer_id": review.get("reviewer_id"),
+                        "reviewer_session_id": review.get("review_session_id"),
+                        "reviewer_mode": "internal_reviewer",
+                        "reviewer_relationship": "internal",
+                        "execution_mode": execution_mode,
+                        "decision": "confirm",
+                    }
+                    for field, value in expected.items():
+                        if review_doc.get(field) != value:
+                            errors.append(f"Claim {cid}: internal review artifact field {field} does not match verification record")
+                    if not valid_time(review_doc.get("checked_at")):
+                        errors.append(f"Claim {cid}: internal review artifact checked_at must be ISO-8601")
+                    artifact_checks = review_doc.get("checks", {})
+                    for check_name, expected_value in checks.items():
+                        if artifact_checks.get(check_name) != expected_value:
+                            errors.append(f"Claim {cid}: internal review artifact check {check_name} does not match verification record")
+                    for check in required_checks:
+                        if artifact_checks.get(check) is not True:
+                            errors.append(f"Claim {cid}: internal review artifact failed check {check}")
+                    if review_doc.get("decision") != "confirm":
+                        errors.append(f"Claim {cid}: VERIFIED requires internal reviewer decision=confirm")
+                except (OSError, json.JSONDecodeError, ValueError) as exc:
+                    errors.append(f"Claim {cid}: invalid internal review artifact: {exc}")
+            internal_reviewed += 1
             if row.get("criticality") in {"critical", "high"} or row.get("numeric_claim") is True:
                 if checks.get("counter_evidence_search") is not True or checks.get("numbers_units_rechecked") is not True:
                     errors.append(f"Claim {cid}: high/critical/numeric claim needs counter-evidence and number/unit checks")
@@ -493,7 +487,6 @@ def validate(root: Path):
                         errors.append(f"Pipeline {step}: result artifact missing or outside archive: {rel}")
 
     pct = round(passed * 100 / applicable) if applicable else 100
-    if same_agent: partial.append("One or more claims were reviewed only by the same agent")
     if research_state == "PARTIAL": partial.append("manifest.research_status is PARTIAL")
     if research_state == "BLOCKED": partial.append("manifest.research_status is BLOCKED")
     gate = "BLOCKED" if errors else ("PARTIAL" if partial or warnings else "PASS")
@@ -501,8 +494,9 @@ def validate(root: Path):
     question_status_counts = {status: sum(1 for x in questions if x.get("status") == status) for status in ("PASS", "PARTIAL", "BLOCKED", "NOT_STARTED", "NOT_APPLICABLE")}
     claim_status_counts = {status: sum(1 for x in claims if x.get("status") == status) for status in sorted(CLAIM_STATES)}
     review_counts = {
-        mode: sum(1 for x in claims if isinstance(x.get("verification"), dict) and x["verification"].get("mode") == mode)
-        for mode in ("independent_agent", "human", "same_agent_second_pass", "not_run")
+        "internal_reviewer": sum(1 for x in claims if isinstance(x.get("verification"), dict) and x["verification"].get("mode") == "internal_reviewer"),
+        "external_review_completed": sum(1 for x in claims if isinstance(x.get("verification"), dict) and isinstance(x["verification"].get("external_review"), dict) and x["verification"]["external_review"].get("status") == "COMPLETED"),
+        "external_review_pending": sum(1 for x in claims if isinstance(x.get("verification"), dict) and isinstance(x["verification"].get("external_review"), dict) and x["verification"]["external_review"].get("status") == "PENDING"),
     }
     raw_artifact_count = sum(1 for x in sources if x.get("artifact_path") and str(x["artifact_path"]).startswith("raw/"))
     reference_only_count = sum(1 for x in sources if x.get("retrieval_status") == "ok" and not x.get("artifact_path"))
@@ -510,11 +504,11 @@ def validate(root: Path):
             "research_id": manifest.get("research_id"), "final_gate": gate,
             "structural_status": "FAIL" if errors else "PASS",
             "traceability_status": "FAIL" if errors else "PASS",
-            "semantic_verification_status": "PARTIAL" if same_agent or unverified_facts else ("PASS" if any(x.get("type") in {"FACT", "OBSERVATION", "INFERENCE"} for x in claims) else "NOT_APPLICABLE"),
+            "semantic_verification_status": "PARTIAL" if unverified_facts else ("PASS" if internal_reviewed else ("NOT_APPLICABLE" if not any(x.get("type") in {"FACT", "OBSERVATION", "INFERENCE"} for x in claims) else "PARTIAL")),
             "coverage_pct": pct,
             "counts": {"sources": len(sources), "evidence": len(evidence), "claims": len(claims), "unknowns": len(unknowns), "questions": len(questions),
                        "source_status": source_status_counts, "question_status": question_status_counts, "claim_status": claim_status_counts,
-                       "review_modes": review_counts, "raw_artifacts": raw_artifact_count, "reference_only_sources": reference_only_count},
+                       "review_modes": review_counts, "internal_reviewer_passes": internal_reviewed, "raw_artifacts": raw_artifact_count, "reference_only_sources": reference_only_count},
             "errors": errors, "warnings": warnings, "partial_reasons": partial, "generated_at": now()}
 
 

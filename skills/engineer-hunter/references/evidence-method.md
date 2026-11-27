@@ -47,7 +47,7 @@ CONFLICT — источники или наблюдения расходятся
 7. Проверь независимость corroborating source.
 8. Сохрани reviewer_id, review_session_id, timestamp и результаты проверок.
 
-independent_agent означает отдельного проверяющего в чистой сессии. human — независимого человека. same_agent_second_pass — повтор тем же агентом, не независимое ревью. not_run — проверка не выполнялась. Без независимого reviewer Claim не помечается как независимо подтверждённый, а итог не может быть PASS.
+Для каждого существенного Claim создай внутреннюю роль Internal Reviewer. Если платформа поддерживает subagents, запусти внутреннего reviewer-subagent; иначе выполни отдельный adversarial second pass, заново открывая первоисточники. В verification укажи mode=internal_reviewer, reviewer_relationship=internal и execution_mode=subagent или adversarial_second_pass. VERIFIED означает прохождение этого внутреннего критического прохода, а не независимую внешнюю экспертизу. Внешний reviewer необязателен, не требуется для PASS и может проверить уже выданное досье по отдельному поручению.
 
 Для critical/high/numeric Claims обязательны поиск контрдоказательств, проверка расчётов/единиц и независимый источник либо обоснование single_source_rationale.
 

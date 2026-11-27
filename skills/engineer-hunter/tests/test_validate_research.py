@@ -70,8 +70,9 @@ class ResearchValidatorTests(unittest.TestCase):
             "claim_id": "C-001", "claim_statement": "Device X has a rated voltage of 12 V.",
             "claim_scope": "Device X, revision 1", "evidence_ids": ["E-001"],
             "independent_source_ids": [], "independent_evidence_ids": [],
-            "reviewer_id": "reviewer-agent", "review_session_id": "review-session-2",
-            "reviewer_mode": "independent_agent", "decision": "confirm", "checked_at": NOW,
+            "reviewer_id": "internal-reviewer", "reviewer_session_id": "internal-review-session-1",
+            "reviewer_mode": "internal_reviewer", "reviewer_relationship": "internal",
+            "execution_mode": "adversarial_second_pass", "decision": "confirm", "checked_at": NOW,
             "checks": {"source_reopened": True, "exact_locator_checked": True,
                        "scope_version_checked": True, "quote_or_observation_matches": True,
                        "counter_evidence_search": True, "numbers_units_rechecked": True}
@@ -81,7 +82,8 @@ class ResearchValidatorTests(unittest.TestCase):
             "type": "FACT", "evidence_ids": ["E-001"], "scope": "Device X, revision 1",
             "status": "VERIFIED", "confidence": "high", "include_in_report": True,
             "verification": {
-                "mode": "independent_agent", "reviewer_id": "reviewer-agent", "review_session_id": "review-session-2",
+                "mode": "internal_reviewer", "reviewer_id": "internal-reviewer", "review_session_id": "internal-review-session-1",
+                "reviewer_relationship": "internal", "execution_mode": "adversarial_second_pass",
                 "review_artifact_path": "reviews/C-001.json", "checked_at": NOW,
                 "checks": {"source_reopened": True, "exact_locator_checked": True,
                            "scope_version_checked": True, "quote_or_observation_matches": True,
@@ -100,7 +102,7 @@ class ResearchValidatorTests(unittest.TestCase):
         (self.root / "report.md").write_text(report, encoding="utf-8")
         dump_json(self.root / "manifest.json", {
             "schema_version": "1.0", "research_id": "demo-001", "target": {"name": "Device X", "version": "revision 1"},
-            "created_at": NOW, "updated_at": NOW, "research_status": "COMPLETE", "skill_version": "1.2.0",
+            "created_at": NOW, "updated_at": NOW, "research_status": "COMPLETE", "skill_version": "1.3.0",
             "researcher_id": "research-agent", "research_session_id": "research-session-1",
             "pipeline": [
                 {"step_id": "scope", "status": "PASS", "result_artifacts": ["brief.json"]}, {"step_id": "plan", "status": "PASS", "result_artifacts": ["plan.md"]},
@@ -161,7 +163,7 @@ class ResearchValidatorTests(unittest.TestCase):
         dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "BLOCKED")
-        self.assertTrue(any("requires an existing review_artifact_path" in e for e in result["errors"]))
+        self.assertTrue(any("requires an existing internal review_artifact_path" in e for e in result["errors"]))
 
     def test_claim_cannot_be_changed_after_reviewer_confirmation(self):
         claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
@@ -174,7 +176,7 @@ class ResearchValidatorTests(unittest.TestCase):
     def test_reviewer_artifact_must_match_claim_and_reviewer(self):
         dump_json(self.root / "reviews" / "C-001.json", {
             "claim_id": "C-OTHER", "reviewer_id": "reviewer-agent", "review_session_id": "review-session-2",
-            "reviewer_mode": "independent_agent", "decision": "confirm", "checked_at": NOW,
+            "reviewer_mode": "internal_reviewer", "reviewer_relationship": "internal", "execution_mode": "adversarial_second_pass", "decision": "confirm", "checked_at": NOW,
             "checks": {"source_reopened": True, "exact_locator_checked": True,
                        "scope_version_checked": True, "quote_or_observation_matches": True}
         })
@@ -183,13 +185,41 @@ class ResearchValidatorTests(unittest.TestCase):
         self.assertEqual(result["final_gate"], "BLOCKED")
         self.assertTrue(any("review artifact field claim_id does not match" in e for e in result["errors"]))
 
-    def test_reviewer_identity_must_differ_from_researcher(self):
+    def test_internal_reviewer_can_use_same_research_session(self):
         claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
-        claims[0]["verification"]["reviewer_id"] = "research-agent"
+        claims[0]["verification"]["reviewer_id"] = "research-agent/internal-reviewer"
+        claims[0]["verification"]["review_session_id"] = "research-session-1"
+        dump_jsonl(self.root / "claims.jsonl", claims)
+        review_doc = json.loads((self.root / "reviews" / "C-001.json").read_text())
+        review_doc["reviewer_id"] = "research-agent/internal-reviewer"
+        review_doc["reviewer_session_id"] = "research-session-1"
+        dump_json(self.root / "reviews" / "C-001.json", review_doc)
+        refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "PASS", result.get("errors"))
+
+    def test_external_review_is_not_required_for_pass(self):
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "PASS", result.get("errors"))
+        review = json.loads((self.root / "claims.jsonl").read_text().splitlines()[0])["verification"]
+        self.assertNotIn("external_review", review)
+        self.assertEqual(result["counts"]["review_modes"]["internal_reviewer"], 1)
+
+    def test_external_reviewer_mode_cannot_replace_internal_review(self):
+        claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
+        claims[0]["verification"]["mode"] = "independent_agent"
         dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "BLOCKED")
-        self.assertTrue(any("reviewer/session must be independent" in e for e in result["errors"]))
+        self.assertTrue(any("VERIFIED requires mode=internal_reviewer" in e for e in result["errors"]))
+
+    def test_internal_review_artifact_must_identify_internal_role(self):
+        review_doc = json.loads((self.root / "reviews" / "C-001.json").read_text())
+        review_doc["reviewer_relationship"] = "external"
+        dump_json(self.root / "reviews" / "C-001.json", review_doc); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("reviewer_relationship" in e for e in result["errors"]))
 
     def test_empty_result_only_supports_bounded_negative_observation(self):
         sources = [json.loads(x) for x in (self.root / "sources.jsonl").read_text().splitlines()]
@@ -231,36 +261,19 @@ class ResearchValidatorTests(unittest.TestCase):
         self.assertEqual(result["final_gate"], "BLOCKED")
         self.assertTrue(any("NOT_APPLICABLE needs reason" in e for e in result["errors"]))
 
-    def test_same_agent_second_pass_is_partial_not_pass(self):
+    def test_internal_reviewer_pass_does_not_force_partial(self):
         claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
-        claims[0]["verification"]["mode"] = "same_agent_second_pass"
-        claims[0]["verification"]["reviewer_id"] = "research-agent"
+        claims[0]["verification"]["reviewer_id"] = "research-agent/internal-reviewer"
         claims[0]["verification"]["review_session_id"] = "research-session-1"
-        claims[0]["status"] = "PARTIALLY_VERIFIED"
         dump_jsonl(self.root / "claims.jsonl", claims)
-        coverage = json.loads((self.root / "coverage.json").read_text())
-        coverage["questions"][0].update({"status": "PARTIAL", "reason": "The claim received only a same-agent second pass."})
-        dump_json(self.root / "coverage.json", coverage); refresh_manifest(self.root)
+        review_doc = json.loads((self.root / "reviews" / "C-001.json").read_text())
+        review_doc["reviewer_id"] = "research-agent/internal-reviewer"
+        review_doc["reviewer_session_id"] = "research-session-1"
+        dump_json(self.root / "reviews" / "C-001.json", review_doc)
+        refresh_manifest(self.root)
         result = validate_archive(self.root)
-        self.assertEqual(result["final_gate"], "PARTIAL", result.get("errors"))
-        self.assertEqual(result["semantic_verification_status"], "PARTIAL")
-
-    def test_fake_second_reviewer_identity_on_same_agent_pass_blocks(self):
-        claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
-        claims[0]["verification"]["mode"] = "same_agent_second_pass"
-        claims[0]["status"] = "PARTIALLY_VERIFIED"
-        dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
-        result = validate_archive(self.root)
-        self.assertEqual(result["final_gate"], "BLOCKED")
-        self.assertTrue(any("same-agent second pass must retain researcher identity" in e for e in result["errors"]))
-
-    def test_same_agent_second_pass_cannot_be_labeled_verified(self):
-        claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
-        claims[0]["verification"]["mode"] = "same_agent_second_pass"
-        dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
-        result = validate_archive(self.root)
-        self.assertEqual(result["final_gate"], "BLOCKED")
-        self.assertTrue(any("cannot be labeled VERIFIED" in e for e in result["errors"]))
+        self.assertEqual(result["final_gate"], "PASS", result.get("errors"))
+        self.assertEqual(result["semantic_verification_status"], "PASS")
 
     def test_missing_required_pipeline_step_blocks(self):
         doc = json.loads((self.root / "manifest.json").read_text())

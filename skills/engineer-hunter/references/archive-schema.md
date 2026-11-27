@@ -86,19 +86,22 @@ retrieval_status: ok, empty, error, skipped. coverage: complete, partial, unknow
 
 ## Claim JSONL
 
-    {"claim_id":"C-001","statement":"Model X has a rated voltage of 12 V.","type":"FACT","evidence_ids":["E-001"],"scope":"model X, revision 1","status":"VERIFIED","confidence":"high","include_in_report":true,"criticality":"high","numeric_claim":true,"verification":{"mode":"independent_agent","reviewer_id":"reviewer-1","review_session_id":"session-2","review_artifact_path":"reviews/C-001.json","checked_at":"2026-11-27T12:20:00Z","checks":{"source_reopened":true,"exact_locator_checked":true,"scope_version_checked":true,"quote_or_observation_matches":true,"counter_evidence_search":true,"numbers_units_rechecked":true},"independent_source_ids":[],"independent_evidence_ids":[],"single_source_rationale":"The manufacturer datasheet is the authoritative primary specification for its own rated value."}}
+Пример записи:
 
+    {"claim_id":"C-001","statement":"Model X has a rated voltage of 12 V.","type":"FACT","evidence_ids":["E-001"],"scope":"model X, revision 1","status":"VERIFIED","confidence":"high","include_in_report":true,"criticality":"high","numeric_claim":true,"verification":{"mode":"internal_reviewer","reviewer_id":"internal-reviewer","reviewer_session_id":"research-session-1","reviewer_relationship":"internal","execution_mode":"adversarial_second_pass","review_artifact_path":"reviews/C-001.json","checked_at":"2026-11-27T12:20:00Z","checks":{"source_reopened":true,"exact_locator_checked":true,"scope_version_checked":true,"quote_or_observation_matches":true,"counter_evidence_search":true,"numbers_units_rechecked":true},"independent_source_ids":[],"independent_evidence_ids":[],"single_source_rationale":"The manufacturer datasheet is the authoritative primary specification for its own rated value."}}
 
-Для `independent_agent` и `human` файл, указанный в `review_artifact_path`, обязателен. Пример `reviews/C-001.json`:
+Для каждого существенного VERIFIED Claim обязателен файл `reviews/<claim-id>.json`. Пример:
 
-    {"claim_id":"C-001","claim_statement":"Model X has a rated voltage of 12 V.","claim_scope":"model X, revision 1","evidence_ids":["E-001"],"independent_source_ids":[],"independent_evidence_ids":[],"reviewer_id":"reviewer-1","review_session_id":"session-2","reviewer_mode":"independent_agent","decision":"confirm","checked_at":"2026-11-27T12:20:00Z","checks":{"source_reopened":true,"exact_locator_checked":true,"scope_version_checked":true,"quote_or_observation_matches":true}}
+    {"claim_id":"C-001","claim_statement":"Model X has a rated voltage of 12 V.","claim_scope":"model X, revision 1","evidence_ids":["E-001"],"independent_source_ids":[],"independent_evidence_ids":[],"reviewer_id":"internal-reviewer","reviewer_session_id":"research-session-1","reviewer_mode":"internal_reviewer","reviewer_relationship":"internal","execution_mode":"adversarial_second_pass","decision":"confirm","checked_at":"2026-11-27T12:20:00Z","checks":{"source_reopened":true,"exact_locator_checked":true,"scope_version_checked":true,"quote_or_observation_matches":true,"counter_evidence_search":true,"numbers_units_rechecked":true}}
 
-Файл сохраняется как самостоятельный результат reviewer и входит в SHA-256 manifest. Валидатор проверяет его наличие и совпадение полей с записью Claim. Это сохраняет проверяемый след, но само по себе не криптографически удостоверяет личность проверяющего.
+Внутренний ревьюер — обязательная роль текущего исследовательского агента. Если платформа умеет запускать subagent, используй его; иначе выполни отдельный adversarial second pass. Не выдавай этот процесс за внешнюю независимую экспертизу. Для VERIFIED требуется mode=internal_reviewer, reviewer_relationship=internal, execution_mode=subagent или adversarial_second_pass, decision=confirm и заполненный review artifact. Валидатор сверяет artifact с Claim.
+
+Внешний reviewer (другой агент или человек) — необязательное дополнение и не требуется для VERIFIED, COMPLETE или PASS. Его можно подключить после выдачи отчёта. Отсутствие внешнего review не блокирует материал.
 
 type: FACT, OBSERVATION, INFERENCE, HYPOTHESIS, UNKNOWN, CONFLICT.
 status: VERIFIED, PARTIALLY_VERIFIED, UNVERIFIED, CONFLICTED, REJECTED.
 
-FACT/OBSERVATION требуют Evidence. INFERENCE требует Evidence и reasoning. VERIFIED требует независимого агента или человека. Повторная проверка тем же агентом требует PARTIALLY_VERIFIED и не даёт итоговый PASS. Для critical/high/numeric Claim нужны контрдоказательства, повторная проверка чисел/единиц и независимый источник или single_source_rationale. При partial/unknown coverage укажи scope_limitations. Пустой результат — только ограниченное отрицательное OBSERVATION/UNKNOWN с polarity=negative и negative_scope.
+FACT/OBSERVATION требуют Evidence. INFERENCE требует Evidence и reasoning. VERIFIED означает, что Claim подтверждён первоисточником и прошёл внутренний критический reviewer-pass; это не независимая внешняя сертификация. Если внутренний reviewer не подтвердил Claim, используй PARTIALLY_VERIFIED/UNVERIFIED/CONFLICTED и объясни причину. Для critical/high/numeric Claim нужны контрдоказательства, повторная проверка чисел/единиц и независимый источник или single_source_rationale. Независимый источник — это другой источник данных, а не внешний проверяющий. При partial/unknown coverage укажи scope_limitations. Пустой результат — только ограниченное отрицательное OBSERVATION/UNKNOWN с polarity=negative и negative_scope.
 
 ## Unknown JSONL
 
