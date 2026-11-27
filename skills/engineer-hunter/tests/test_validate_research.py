@@ -257,6 +257,8 @@ class ResearchValidatorTests(unittest.TestCase):
         claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
         claims[0]["verification"]["independent_source_ids"] = ["S-002"]
         claims[0]["verification"].pop("single_source_rationale", None)
+        claims[0]["criticality"] = "high"
+        claims[0]["numeric_claim"] = True
         dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "BLOCKED")
