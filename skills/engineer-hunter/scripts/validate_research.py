@@ -318,18 +318,42 @@ def validate(root: Path):
                     source_by_id[sid].get("independence_group")
                     for sid in primary if sid in source_by_id and source_by_id[sid].get("independence_group")
                 }
+                independent_source_ids = review.get("independent_source_ids", [])
+                independent_evidence_ids = review.get("independent_evidence_ids", [])
+                if not isinstance(independent_source_ids, list) or not isinstance(independent_evidence_ids, list):
+                    errors.append(f"Claim {cid}: independent_source_ids and independent_evidence_ids must be arrays")
+                    independent_source_ids, independent_evidence_ids = [], []
+                corroboration_by_source = {}
+                for eid in independent_evidence_ids:
+                    corroborating = evidence_by_id.get(eid)
+                    if not corroborating:
+                        errors.append(f"Claim {cid}: missing corroborating Evidence {eid}")
+                        continue
+                    sid = corroborating.get("source_id")
+                    corroboration_by_source.setdefault(sid, []).append(eid)
+                    other = source_by_id.get(sid, {})
+                    if sid not in independent_source_ids:
+                        errors.append(f"Claim {cid}: corroborating Evidence {eid} source is not listed in independent_source_ids")
+                    if other.get("retrieval_status") != "ok":
+                        errors.append(f"Claim {cid}: corroborating source {sid} was not retrieved successfully")
+                    if corroborating.get("applicability", {}).get("status") != "current":
+                        errors.append(f"Claim {cid}: corroborating Evidence {eid} is not current")
                 independent_groups = set()
-                for sid in review.get("independent_source_ids", []):
+                for sid in independent_source_ids:
                     other = source_by_id.get(sid)
-                    if not other: errors.append(f"Claim {cid}: unknown independent source {sid}")
-                    elif sid not in primary and other.get("retrieval_status") == "ok":
+                    if not other:
+                        errors.append(f"Claim {cid}: unknown independent source {sid}")
+                        continue
+                    if not corroboration_by_source.get(sid):
+                        errors.append(f"Claim {cid}: independent source {sid} has no linked corroborating Evidence")
+                    if sid not in primary and other.get("retrieval_status") == "ok":
                         candidate_group = other.get("independence_group")
                         if not candidate_group:
                             errors.append(f"Claim {cid}: independent source {sid} requires independence_group")
                         elif candidate_group not in primary_groups:
                             independent_groups.add(candidate_group)
                 if not independent_groups and not review.get("single_source_rationale"):
-                    errors.append(f"Claim {cid}: needs independent source or justified single_source_rationale")
+                    errors.append(f"Claim {cid}: needs independent source with Evidence or justified single_source_rationale")
 
     for rid in report_ids:
         prefix = rid[0]
