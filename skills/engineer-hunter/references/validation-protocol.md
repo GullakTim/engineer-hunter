@@ -95,10 +95,12 @@ error/skipped не означают отсутствие информации. e
 - `reviewer_relationship=internal`;
 - `execution_mode=subagent` или `adversarial_second_pass`;
 - `reviewer_id` — идентификатор внутренней роли, а не имя вымышленного внешнего лица;
-- `review_session_id` — реальный идентификатор subagent/pass или фактический идентификатор исходной сессии;
+- `review_session_id` внутри `claims.jsonl.verification` — реальный идентификатор subagent/pass или фактический идентификатор исходной сессии;
 - `review_artifact_path` — путь к сохранённому отчёту.
 
-Review artifact должен содержать claim_id, точные claim_statement и claim_scope, evidence_ids, reviewer_id, reviewer_session_id, reviewer_mode, reviewer_relationship, execution_mode, decision, checked_at и объект checks. Изменение текста Claim или набора Evidence после review требует повторной проверки.
+В самом `reviews/<claim-id>.json` соответствующее поле называется `reviewer_session_id`. Его значение должно совпадать с `review_session_id` в `claims.jsonl.verification`. Это два разных имени для связанного идентификатора в двух разных объектах; не подменяй одно другим.
+
+Review artifact должен содержать `claim_id`, точные `claim_statement` и `claim_scope`, `evidence_ids`, `reviewer_id`, `reviewer_session_id`, `reviewer_mode`, `reviewer_relationship`, `execution_mode`, `decision`, `checked_at` и объект `checks`. Изменение текста Claim или набора Evidence после review требует повторной проверки.
 
 **Значение статуса VERIFIED:** Claim подтверждён первоисточником и успешно прошёл обязательный внутренний критический review-pass. Это не означает, что его проверил независимый внешний человек или отдельная организация.
 
