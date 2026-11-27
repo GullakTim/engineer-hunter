@@ -72,7 +72,14 @@ retrieval_status: ok, empty, error, skipped. coverage: complete, partial, unknow
 
 ## Claim JSONL
 
-    {"claim_id":"C-001","statement":"Model X has a rated voltage of 12 V.","type":"FACT","evidence_ids":["E-001"],"scope":"model X, revision 1","status":"VERIFIED","confidence":"high","include_in_report":true,"criticality":"high","numeric_claim":true,"verification":{"mode":"independent_agent","reviewer_id":"reviewer-1","review_session_id":"session-2","checked_at":"2026-11-27T12:20:00Z","checks":{"source_reopened":true,"exact_locator_checked":true,"scope_version_checked":true,"quote_or_observation_matches":true,"counter_evidence_search":true,"numbers_units_rechecked":true},"independent_source_ids":[],"single_source_rationale":"The manufacturer datasheet is the authoritative primary specification for its own rated value."}}
+    {"claim_id":"C-001","statement":"Model X has a rated voltage of 12 V.","type":"FACT","evidence_ids":["E-001"],"scope":"model X, revision 1","status":"VERIFIED","confidence":"high","include_in_report":true,"criticality":"high","numeric_claim":true,"verification":{"mode":"independent_agent","reviewer_id":"reviewer-1","review_session_id":"session-2","review_artifact_path":"reviews/C-001.json","checked_at":"2026-11-27T12:20:00Z","checks":{"source_reopened":true,"exact_locator_checked":true,"scope_version_checked":true,"quote_or_observation_matches":true,"counter_evidence_search":true,"numbers_units_rechecked":true},"independent_source_ids":[],"single_source_rationale":"The manufacturer datasheet is the authoritative primary specification for its own rated value."}}
+
+
+Для `independent_agent` и `human` файл, указанный в `review_artifact_path`, обязателен. Пример `reviews/C-001.json`:
+
+    {"claim_id":"C-001","reviewer_id":"reviewer-1","review_session_id":"session-2","reviewer_mode":"independent_agent","decision":"confirm","checked_at":"2026-11-27T12:20:00Z","checks":{"source_reopened":true,"exact_locator_checked":true,"scope_version_checked":true,"quote_or_observation_matches":true}}
+
+Файл сохраняется как самостоятельный результат reviewer и входит в SHA-256 manifest. Валидатор проверяет его наличие и совпадение полей с записью Claim. Это сохраняет проверяемый след, но само по себе не криптографически удостоверяет личность проверяющего.
 
 type: FACT, OBSERVATION, INFERENCE, HYPOTHESIS, UNKNOWN, CONFLICT.
 status: VERIFIED, PARTIALLY_VERIFIED, UNVERIFIED, CONFLICTED, REJECTED.
@@ -99,7 +106,7 @@ PASS требует ссылку на source/evidence/claim. Другой при
 
     {"schema_version":"1.0","research_id":"research-device-x-2026-11","target":{"name":"Device X","version":"revision 1"},"created_at":"2026-11-27T12:00:00Z","updated_at":"2026-11-27T12:30:00Z","research_status":"COMPLETE","skill_version":"1.2.0","researcher_id":"agent-a","research_session_id":"session-a","pipeline":[{"step_id":"scope","status":"PASS","result_artifacts":["brief.json"]},{"step_id":"plan","status":"PASS","result_artifacts":["plan.md"]},{"step_id":"tool_preflight","status":"PASS","result_artifacts":["tool-preflight.json"]},{"step_id":"reconnaissance","status":"PASS","result_artifacts":["sources.jsonl"]},{"step_id":"normalization","status":"NOT_APPLICABLE","reason":"No normalized dataset is needed for one value."},{"step_id":"specialist_analysis","status":"PASS","result_artifacts":["analysis/object-model.md"]},{"step_id":"claim_verification","status":"PASS","result_artifacts":["claims.jsonl"]},{"step_id":"archive","status":"PASS","result_artifacts":["manifest.json"]},{"step_id":"report_generation","status":"PASS","result_artifacts":["report.md"]}],"artifacts":[]}
 
-research_status: COMPLETE, PARTIAL, BLOCKED. pipeline содержит девять обязательных step_id из примера. status: PASS, PARTIAL, BLOCKED, NOT_STARTED, NOT_APPLICABLE. NOT_APPLICABLE всегда имеет reason.
+research_status: COMPLETE, PARTIAL, BLOCKED. pipeline содержит девять обязательных step_id из примера. Каждый PASS обязан содержать непустой result_artifacts с существующими файлами; валидатор это проверяет. status: PASS, PARTIAL, BLOCKED, NOT_STARTED, NOT_APPLICABLE. NOT_APPLICABLE всегда имеет reason.
 
 После подготовки запусти validator с --refresh-manifest. Он вычисляет SHA-256 файлов архива, кроме manifest.json и validation-report.json. Не вводи хеши вручную.
 
