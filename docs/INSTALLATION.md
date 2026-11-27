@@ -32,7 +32,7 @@
    ```
 
 5. При успешной сборке появится ZIP в папке `dist/`, например:
-   `dist/engineer-hunter-offline-v1.2.0.zip`.
+   `dist/engineer-hunter-offline-v<версия>.zip`. Точная версия автоматически берётся из front matter файла `skills/engineer-hunter/SKILL.md`.
 6. Прикрепите полученный ZIP к сообщению агенту.
 
 Внешний архив содержит:
