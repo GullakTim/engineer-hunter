@@ -147,6 +147,10 @@ def validate(root: Path):
         if status == "AVAILABLE_VERIFIED":
             if not capability.get("verification_method") or not capability.get("observed_result"):
                 errors.append(f"tool-preflight {capability.get('capability')}: AVAILABLE_VERIFIED requires verification_method and observed_result")
+            proof_rel = capability.get("verification_artifact_path")
+            proof_path = inside(root, str(proof_rel)) if proof_rel else None
+            if proof_path is None or not proof_path.is_file() or proof_path.is_symlink():
+                errors.append(f"tool-preflight {capability.get('capability')}: AVAILABLE_VERIFIED requires an existing verification_artifact_path")
         elif status == "NOT_REQUIRED":
             if capability.get("required") is True:
                 errors.append(f"tool-preflight {capability.get('capability')}: required capability cannot be NOT_REQUIRED")
