@@ -1,86 +1,113 @@
-# Схема долговременного исследовательского досье
+# Схема исследовательского архива
 
-## Назначение
+## Назначение и место хранения
 
-Создавай архив, чтобы последующие вопросы пользователя использовали накопленные данные и не повторяли полное исследование без причины. Храни исходные материалы, проверяемые доказательства, выводы, неизвестные и историю изменений.
+Архив сохраняет всё необходимое для проверки выводов и продолжения работы без повторного сбора. Храни его вне каталога установленного Skill: research/<target-slug>/. Не помещай пользовательские досье, секреты и крупные пользовательские медиафайлы в репозиторий Skill.
 
-## Место хранения
-
-Создавай досье в рабочей файловой области пользователя/проекта, отдельно от файлов установленного Skill:
-
-research/<target-slug>/
-
-Не сохраняй персональные досье, клиентские данные, секреты и крупные медиафайлы в репозитории Skill.
-
-## Рекомендуемая структура
+## Структура
 
     research/<target-slug>/
     ├── README.md
-    ├── brief.yaml
+    ├── brief.json
     ├── plan.md
-    ├── source-map.md
+    ├── coverage.json
+    ├── raw/
+    │   ├── web/
+    │   ├── documents/
+    │   ├── repositories/
+    │   ├── video/
+    │   └── other/
+    ├── derived/
+    │   ├── normalized/
+    │   ├── transcripts/
+    │   ├── extracted/
+    │   └── summaries/
     ├── sources.jsonl
     ├── evidence.jsonl
     ├── claims.jsonl
-    ├── object-model.md
-    ├── process-map.md
-    ├── bom.csv
-    ├── sourcing.csv
     ├── unknowns.jsonl
-    ├── conflicts.md
+    ├── analysis/
+    │   ├── object-model.md
+    │   ├── process-map.md
+    │   └── diagrams/
     ├── report.md
     ├── manifest.json
-    ├── updates/
-    └── media/<media-id>/
-        ├── metadata.json
-        ├── transcript.json
-        ├── timeline.json
-        └── frames/
+    └── validation-report.json
 
-Создавай только нужные файлы. Не оставляй пустые артефакты для формального заполнения.
+Десять корневых REQUIRED-файлов валидатора обязательны. Дополнительные каталоги создавай по задаче. Если записей нет, JSONL могут быть пустыми, но coverage/manifest должны объяснять статус. Не создавай фиктивные записи.
 
-## Правила хранения
+## Разделение данных
 
-- Используй устойчивые IDs: source, evidence, claim, unknown.
-- Храни URL и точный locator, автора/организацию, тип, язык, даты публикации и получения, метод доступа, статус и покрытие.
-- Сохраняй исходные ответы неизменными; summaries и normalized data — отдельно.
-- Сохраняй оригинальные файлы только если это разрешено и действительно нужно.
-- Для больших карт создавай краткие summaries и индексы, но оставляй полный raw dataset отдельно.
-- Фиксируй coverage, фильтры, временной диапазон и ограничения.
-- Указывай hash только если он действительно рассчитан.
-- Не сохраняй cookies, API keys, пароли, session tokens и секреты.
-- Не копируй полные защищённые авторским правом материалы, если достаточно ссылки и короткого фрагмента.
-- Не переписывай историю незаметно: изменения фиксируй в updates/.
+- raw/ — неизменённые исходные ответы/файлы или разрешённые фрагменты.
+- derived/ — транскрипты, OCR, извлечённые поля, summaries, нормализованные таблицы.
+- sources.jsonl — реестр источников и условий получения.
+- evidence.jsonl — проверяемые фрагменты и наблюдения.
+- claims.jsonl — атомарные утверждения и результаты проверки.
+- unknowns.jsonl — открытые вопросы и противоречия.
+- analysis/ — предметная модель и редактируемые схемы.
+- report.md — канонический человекочитаемый отчёт.
+- manifest.json — версии, этапы, артефакты, статусы и SHA-256.
+- validation-report.json — машинный результат валидатора; вручную не редактировать.
 
-## Пример Source JSONL
+RAW не перезаписывай. Новый захват — отдельный файл/версия.
 
-    {"source_id":"S-0001","url":"<адрес источника>","title":"<название>","publisher":"<автор или организация>","source_type":"official_documentation","language":"en","published_at":null,"captured_at":"<ISO-8601>","access_method":"browser|web_search|crawl|api|cli|user_file","retrieval_status":"ok|empty|error|skipped","review_status":"not_reviewed|reviewed|relevant|not_relevant","coverage":"complete|partial|unknown","scope":"<страница, раздел или выборка>","authority":"primary","limitations":[]}
+## Source JSONL
 
-## Пример Claim JSONL
+Одна JSON-запись на строку. Пример:
 
-    {"claim_id":"C-0001","statement":"<проверяемое утверждение>","type":"FACT","evidence_ids":["E-0003"],"confidence":"high|medium|low","scope":"<модель или версия>","valid_as_of":"<дата>","notes":[]}
+    {"source_id":"S-001","title":"Manufacturer specification","locator":"https://example.org/spec","scope":"model X, rated voltage section","access_method":"browser","captured_at":"2026-11-27T12:00:00Z","retrieval_status":"ok","coverage":"complete","query_or_request":"Open rated-voltage section","capture_policy":"raw_artifact","artifact_path":"raw/web/S-001.html","artifact_sha256":"<real SHA-256>","authority":"primary","independence_group":"manufacturer-site"}
 
-## Пример Unknown JSONL
+retrieval_status: ok, empty, error, skipped. coverage: complete, partial, unknown.
 
-    {"unknown_id":"U-0001","question":"<что неизвестно>","priority":"critical|high|medium|low","why_it_matters":"<почему важно>","what_would_resolve":"<какое свидетельство нужно>","supporting_evidence_ids":[],"contradicting_evidence_ids":[],"status":"open|in_progress|resolved|blocked","revision":1}
+- error/skipped требуют reason.
+- empty требует точного query_or_request и ограниченного scope.
+- ok требует capture_policy и либо artifact_path с файлом, либо retention_reason для reference-only сохранения.
+- Не утверждай, что весь источник сохранён, если сохранена только ссылка.
 
-## Manifest
+## Evidence JSONL
 
-manifest.json должен содержать:
-- schema_version;
-- target_id и понятное имя объекта;
-- дату создания и последнего обновления;
-- модель/версию/регион объекта, если известны;
-- перечень файлов;
-- статусы исследовательских этапов;
-- coverage и существенные ограничения;
-- историю обновлений и устаревшие claims.
+    {"evidence_id":"E-001","source_id":"S-001","kind":"quote","locator":"section 2, paragraph 3","captured_at":"2026-11-27T12:03:00Z","excerpt_or_observation":"Rated voltage: 12 V","context":"Manufacturer specification for model X","applicability":{"target_scope":"model X, revision 1","status":"current"}}
+
+Каждое Evidence ссылается на существующий Source. applicability.status: current, historical, unknown. historical/unknown не подтверждает актуальный Claim как VERIFIED. Нельзя создавать Evidence из error/skipped. empty допускает только bounded_search_result/empty_result, относящийся к ограниченному запросу.
+
+## Claim JSONL
+
+    {"claim_id":"C-001","statement":"Model X has a rated voltage of 12 V.","type":"FACT","evidence_ids":["E-001"],"scope":"model X, revision 1","status":"VERIFIED","confidence":"high","include_in_report":true,"criticality":"high","numeric_claim":true,"verification":{"mode":"independent_agent","reviewer_id":"reviewer-1","review_session_id":"session-2","checked_at":"2026-11-27T12:20:00Z","checks":{"source_reopened":true,"exact_locator_checked":true,"scope_version_checked":true,"quote_or_observation_matches":true,"counter_evidence_search":true,"numbers_units_rechecked":true},"independent_source_ids":[],"single_source_rationale":"The manufacturer datasheet is the authoritative primary specification for its own rated value."}}
+
+type: FACT, OBSERVATION, INFERENCE, HYPOTHESIS, UNKNOWN, CONFLICT.
+status: VERIFIED, PARTIALLY_VERIFIED, UNVERIFIED, CONFLICTED, REJECTED.
+
+FACT/OBSERVATION требуют Evidence. INFERENCE требует Evidence и reasoning. VERIFIED требует независимого агента или человека. Повторная проверка тем же агентом требует PARTIALLY_VERIFIED и не даёт итоговый PASS. Для critical/high/numeric Claim нужны контрдоказательства, повторная проверка чисел/единиц и независимый источник или single_source_rationale. При partial/unknown coverage укажи scope_limitations. Пустой результат — только ограниченное отрицательное OBSERVATION/UNKNOWN с polarity=negative и negative_scope.
+
+## Unknown JSONL
+
+    {"unknown_id":"U-001","question":"Does voltage differ by regional model?","priority":"medium","status":"open","supporting_evidence_ids":[],"contradicting_evidence_ids":[],"what_would_resolve":"Regional model datasheet","include_in_report":true}
+
+priority: critical, high, medium, low. status: open, in_progress, resolved, blocked. Критический открытый Unknown переводит gate в PARTIAL.
+
+## coverage.json
+
+Включает каждую исследовательскую ветку и её статус. Пример:
+
+    {"questions":[{"question_id":"Q-001","question":"What is the rated voltage?","priority":"critical","applicability":"applicable","status":"PASS","source_ids":["S-001"],"evidence_ids":["E-001"],"claim_ids":["C-001"]},{"question_id":"Q-002","question":"Is video analysis needed?","priority":"low","applicability":"not_applicable","status":"NOT_APPLICABLE","reason":"No video is part of this investigation."}]}
+
+PASS требует ссылку на source/evidence/claim. Другой применимый статус требует reason. NOT_APPLICABLE требует объяснение.
+
+## manifest.json
+
+Минимальный пример:
+
+    {"schema_version":"1.0","research_id":"research-device-x-2026-11","target":{"name":"Device X","version":"revision 1"},"created_at":"2026-11-27T12:00:00Z","updated_at":"2026-11-27T12:30:00Z","research_status":"COMPLETE","skill_version":"1.2.0","researcher_id":"agent-a","research_session_id":"session-a","pipeline":[{"step_id":"scope","status":"PASS"},{"step_id":"plan","status":"PASS"},{"step_id":"tool_preflight","status":"PASS"},{"step_id":"reconnaissance","status":"PASS"},{"step_id":"normalization","status":"NOT_APPLICABLE","reason":"No normalized dataset is needed for one value."},{"step_id":"specialist_analysis","status":"PASS"},{"step_id":"claim_verification","status":"PASS"},{"step_id":"archive","status":"PASS"},{"step_id":"report_generation","status":"PASS"}],"artifacts":[]}
+
+research_status: COMPLETE, PARTIAL, BLOCKED. pipeline содержит девять обязательных step_id из примера. status: PASS, PARTIAL, BLOCKED, NOT_STARTED, NOT_APPLICABLE. NOT_APPLICABLE всегда имеет reason.
+
+После подготовки запусти validator с --refresh-manifest. Он вычисляет SHA-256 файлов архива, кроме manifest.json и validation-report.json. Не вводи хеши вручную.
 
 ## Продолжение исследования
 
-1. Найди досье по target slug/ID.
-2. Прочитай manifest и README.
-3. Проверь модель/версию объекта и актуальность нужных данных.
-4. Ответь по сохранённым Evidence и Claims.
-5. Выполни точечное обновление только там, где есть пробел или устаревшая информация.
-6. Сохрани новые сведения и обнови manifest.
+1. Прочитай README, manifest и прошлые реестры.
+2. Сверь target/version и актуальность Evidence.
+3. Повторно используй только подходящие current Evidence.
+4. Старые данные помечай historical.
+5. Новые захваты сохраняй отдельно.
+6. Обнови coverage, report, manifest и validation-report после повторной проверки.
