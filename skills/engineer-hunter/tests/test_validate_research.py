@@ -31,7 +31,15 @@ class ResearchValidatorTests(unittest.TestCase):
         raw.write_text("Manufacturer specification: rated voltage 12 V.", encoding="utf-8")
         raw_hash = hashlib.sha256(raw.read_bytes()).hexdigest()
         (self.root / "README.md").write_text("# Demo dossier\n", encoding="utf-8")
-        (self.root / "tool-preflight.json").write_text('{"capabilities": []}\n', encoding="utf-8")
+        dump_json(self.root / "tool-preflight.json", {
+            "platform": "test-harness", "checked_at": NOW,
+            "capabilities": [
+                {"capability": "python3", "required": True, "status": "AVAILABLE_VERIFIED",
+                 "verification_method": "python3 --version", "observed_result": "Python 3.12"},
+                {"capability": "persistent_file_write", "required": True, "status": "AVAILABLE_VERIFIED",
+                 "verification_method": "temporary file write/read", "observed_result": "Read-back matched."}
+            ]
+        })
         (self.root / "analysis").mkdir()
         (self.root / "analysis" / "object-model.md").write_text("# Model\nVerified object model.\n", encoding="utf-8")
         dump_json(self.root / "brief.json", {"target": "Device X", "objective": "Verify its rated voltage"})
@@ -242,6 +250,24 @@ class ResearchValidatorTests(unittest.TestCase):
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "BLOCKED")
         self.assertTrue(any("missing step: claim_verification" in e for e in result["errors"]))
+
+    def test_required_tool_not_verified_makes_archive_partial(self):
+        doc = json.loads((self.root / "tool-preflight.json").read_text())
+        doc["capabilities"][0].update({"status": "AVAILABLE_NOT_TESTED", "reason": "Runtime call not tested"})
+        doc["capabilities"][0].pop("verification_method", None)
+        doc["capabilities"][0].pop("observed_result", None)
+        dump_json(self.root / "tool-preflight.json", doc); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "PARTIAL")
+        self.assertTrue(any("Required capability python3 is AVAILABLE_NOT_TESTED" in e for e in result["partial_reasons"]))
+
+    def test_available_verified_tool_requires_observed_result(self):
+        doc = json.loads((self.root / "tool-preflight.json").read_text())
+        doc["capabilities"][0].pop("observed_result", None)
+        dump_json(self.root / "tool-preflight.json", doc); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("AVAILABLE_VERIFIED requires verification_method and observed_result" in e for e in result["errors"]))
 
     def test_pass_pipeline_step_requires_real_output_artifact(self):
         doc = json.loads((self.root / "manifest.json").read_text())
