@@ -49,7 +49,7 @@ class ResearchValidatorTests(unittest.TestCase):
             "evidence_id": "E-001", "source_id": "S-001", "kind": "quote",
             "locator": "https://example.invalid/spec#voltage, paragraph 2", "captured_at": NOW,
             "excerpt_or_observation": "Rated voltage: 12 V.",
-            "applicability": {"target_scope": "Device X, revision 1", "status": "current"}
+            "applicability": {"target_scope": "Device X, revision 1", "target_name": "Device X", "target_version": "revision 1", "status": "current"}
         }])
         dump_jsonl(self.root / "claims.jsonl", [{
             "claim_id": "C-001", "statement": "Device X has a rated voltage of 12 V.",
@@ -109,6 +109,22 @@ class ResearchValidatorTests(unittest.TestCase):
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "BLOCKED")
         self.assertTrue(any("cannot be produced from source status=error" in e for e in result["errors"]))
+
+    def test_current_evidence_for_wrong_version_blocks_gate(self):
+        rows = [json.loads(x) for x in (self.root / "evidence.jsonl").read_text().splitlines()]
+        rows[0]["applicability"]["target_version"] = "revision 0"
+        dump_jsonl(self.root / "evidence.jsonl", rows); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("target_version does not match" in e for e in result["errors"]))
+
+    def test_reviewer_identity_must_differ_from_researcher(self):
+        claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
+        claims[0]["verification"]["reviewer_id"] = "research-agent"
+        dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("reviewer/session must be independent" in e for e in result["errors"]))
 
     def test_empty_result_only_supports_bounded_negative_observation(self):
         sources = [json.loads(x) for x in (self.root / "sources.jsonl").read_text().splitlines()]
