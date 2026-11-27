@@ -70,7 +70,8 @@ class ResearchValidatorTests(unittest.TestCase):
             "reviewer_id": "reviewer-agent", "review_session_id": "review-session-2",
             "reviewer_mode": "independent_agent", "decision": "confirm", "checked_at": NOW,
             "checks": {"source_reopened": True, "exact_locator_checked": True,
-                       "scope_version_checked": True, "quote_or_observation_matches": True}
+                       "scope_version_checked": True, "quote_or_observation_matches": True,
+                       "counter_evidence_search": True, "numbers_units_rechecked": True}
         })
         dump_jsonl(self.root / "claims.jsonl", [{
             "claim_id": "C-001", "statement": "Device X has a rated voltage of 12 V.",
@@ -262,6 +263,14 @@ class ResearchValidatorTests(unittest.TestCase):
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "BLOCKED")
         self.assertTrue(any("missing step: claim_verification" in e for e in result["errors"]))
+
+    def test_required_tool_cannot_be_marked_not_required(self):
+        doc = json.loads((self.root / "tool-preflight.json").read_text())
+        doc["capabilities"][0].update({"status": "NOT_REQUIRED", "reason": "Contradictory flag"})
+        dump_json(self.root / "tool-preflight.json", doc); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("required capability cannot be NOT_REQUIRED" in e for e in result["errors"]))
 
     def test_required_tool_not_verified_makes_archive_partial(self):
         doc = json.loads((self.root / "tool-preflight.json").read_text())
