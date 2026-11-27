@@ -13,7 +13,7 @@ import json
 import re
 import sys
 import zipfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_ROOT = ROOT / "skills" / "engineer-hunter"
@@ -80,8 +80,11 @@ def build(output: Path) -> tuple[str, int]:
     version = skill_version()
     files = collect_files()
     output = output.expanduser().resolve()
-    if output == ROOT or ROOT in output.parents and output.suffix.lower() != ".zip":
-        raise ValueError("Output must be a ZIP file outside the source tree or inside dist/")
+    if output.suffix.lower() != ".zip":
+        raise ValueError("Output file must have a .zip extension")
+    dist_dir = (ROOT / "dist").resolve()
+    if ROOT in output.parents and dist_dir not in output.parents:
+        raise ValueError("When output is inside the repository, it must be placed in dist/")
 
     entries: list[tuple[str, bytes]] = []
     manifest_files = []
