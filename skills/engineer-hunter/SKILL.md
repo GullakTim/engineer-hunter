@@ -259,7 +259,7 @@ metadata:
 - report.md — прикладной итог;
 - manifest.json — версия досье, файлы, статусы и даты обновления.
 
-Добавляй BOM, process map, sourcing, competitors, transcript, timeline, frames, API map и runtime observations только когда они нужны.
+Для итогового отчёта используй templates/report.md. Добавляй BOM, process map, sourcing, competitors, transcript, timeline, frames, API map и runtime observations только когда они нужны.
 
 Не сохраняй в архив пароли, API keys, cookies, session tokens и приватные данные, не относящиеся к исследованию.
 
