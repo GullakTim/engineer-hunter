@@ -56,7 +56,10 @@ class ResearchValidatorTests(unittest.TestCase):
         }])
         (self.root / "reviews").mkdir()
         dump_json(self.root / "reviews" / "C-001.json", {
-            "claim_id": "C-001", "reviewer_id": "reviewer-agent", "review_session_id": "review-session-2",
+            "claim_id": "C-001", "claim_statement": "Device X has a rated voltage of 12 V.",
+            "claim_scope": "Device X, revision 1", "evidence_ids": ["E-001"],
+            "independent_source_ids": [], "independent_evidence_ids": [],
+            "reviewer_id": "reviewer-agent", "review_session_id": "review-session-2",
             "reviewer_mode": "independent_agent", "decision": "confirm", "checked_at": NOW,
             "checks": {"source_reopened": True, "exact_locator_checked": True,
                        "scope_version_checked": True, "quote_or_observation_matches": True}
@@ -135,6 +138,14 @@ class ResearchValidatorTests(unittest.TestCase):
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "BLOCKED")
         self.assertTrue(any("requires an existing review_artifact_path" in e for e in result["errors"]))
+
+    def test_claim_cannot_be_changed_after_reviewer_confirmation(self):
+        claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
+        claims[0]["statement"] = "Device X has a rated voltage of 24 V."
+        dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("review artifact field claim_statement does not match" in e for e in result["errors"]))
 
     def test_reviewer_artifact_must_match_claim_and_reviewer(self):
         dump_json(self.root / "reviews" / "C-001.json", {
@@ -257,6 +268,9 @@ class ResearchValidatorTests(unittest.TestCase):
         claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
         claims[0]["verification"]["independent_source_ids"] = ["S-002"]
         claims[0]["verification"].pop("single_source_rationale", None)
+        review_doc = json.loads((self.root / "reviews" / "C-001.json").read_text())
+        review_doc["independent_source_ids"] = ["S-002"]
+        dump_json(self.root / "reviews" / "C-001.json", review_doc)
         dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "BLOCKED")
@@ -278,6 +292,10 @@ class ResearchValidatorTests(unittest.TestCase):
         claims[0]["verification"]["independent_source_ids"] = ["S-002"]
         claims[0]["verification"]["independent_evidence_ids"] = ["E-002"]
         claims[0]["verification"].pop("single_source_rationale", None)
+        review_doc = json.loads((self.root / "reviews" / "C-001.json").read_text())
+        review_doc["independent_source_ids"] = ["S-002"]
+        review_doc["independent_evidence_ids"] = ["E-002"]
+        dump_json(self.root / "reviews" / "C-001.json", review_doc)
         claims[0]["criticality"] = "high"
         claims[0]["numeric_claim"] = True
         dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
