@@ -442,7 +442,19 @@ def validate(root: Path):
         if state not in {"PASS", "PARTIAL", "BLOCKED", "NOT_STARTED"}: errors.append(f"Question {qid}: invalid status")
         if state == "PASS":
             passed += 1
-            if not row.get("evidence_ids") and not row.get("claim_ids"): errors.append(f"Question {qid}: PASS requires evidence_ids or claim_ids")
+            if not row.get("evidence_ids") and not row.get("claim_ids"):
+                errors.append(f"Question {qid}: PASS requires evidence_ids or claim_ids")
+            for cid in row.get("claim_ids", []):
+                claim = claim_by_id.get(cid)
+                if claim is not None and claim.get("status") != "VERIFIED":
+                    errors.append(f"Question {qid}: PASS cannot rely on Claim {cid} with status={claim.get('status')}")
+            if row.get("evidence_ids") and not row.get("claim_ids"):
+                for eid in row.get("evidence_ids", []):
+                    item = evidence_by_id.get(eid)
+                    if item is not None:
+                        source = source_by_id.get(item.get("source_id"), {})
+                        if source.get("retrieval_status") in {"error", "skipped"}:
+                            errors.append(f"Question {qid}: PASS relies on Evidence {eid} from source status={source.get('retrieval_status')}")
         else:
             partial.append(f"Question {qid} is {state}")
             if not row.get("reason"): errors.append(f"Question {qid}: non-PASS requires reason")
