@@ -1,0 +1,16 @@
+# Local research archives and raw media
+research/
+*.mp4
+*.mkv
+*.mov
+*.wav
+*.mp3
+*.sqlite
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+.DS_Store
+Thumbs.db
