@@ -237,7 +237,10 @@ class ResearchValidatorTests(unittest.TestCase):
         claims[0]["verification"]["reviewer_id"] = "research-agent"
         claims[0]["verification"]["review_session_id"] = "research-session-1"
         claims[0]["status"] = "PARTIALLY_VERIFIED"
-        dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
+        dump_jsonl(self.root / "claims.jsonl", claims)
+        coverage = json.loads((self.root / "coverage.json").read_text())
+        coverage["questions"][0].update({"status": "PARTIAL", "reason": "The claim received only a same-agent second pass."})
+        dump_json(self.root / "coverage.json", coverage); refresh_manifest(self.root)
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "PARTIAL", result.get("errors"))
         self.assertEqual(result["semantic_verification_status"], "PARTIAL")
