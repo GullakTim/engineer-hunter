@@ -138,6 +138,8 @@ def validate(root: Path):
         if not isinstance(capability, dict) or not capability.get("capability"):
             errors.append(f"tool-preflight capability #{index + 1}: capability name required")
             continue
+        if not isinstance(capability.get("required"), bool):
+            errors.append(f"tool-preflight {capability.get('capability')}: required must be a boolean")
         status = capability.get("status")
         if status not in allowed_tool_states:
             errors.append(f"tool-preflight {capability.get('capability')}: invalid status")
