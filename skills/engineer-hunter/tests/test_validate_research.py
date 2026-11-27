@@ -239,7 +239,7 @@ class ResearchValidatorTests(unittest.TestCase):
         claims[0]["status"] = "PARTIALLY_VERIFIED"
         dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
         result = validate_archive(self.root)
-        self.assertEqual(result["final_gate"], "PARTIAL")
+        self.assertEqual(result["final_gate"], "PARTIAL", result.get("errors"))
         self.assertEqual(result["semantic_verification_status"], "PARTIAL")
 
     def test_fake_second_reviewer_identity_on_same_agent_pass_blocks(self):
