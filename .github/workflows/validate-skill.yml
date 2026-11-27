@@ -1,0 +1,32 @@
+name: Validate Engineer Hunter
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/engineer-hunter/**"
+      - ".github/workflows/validate-skill.yml"
+  pull_request:
+    paths:
+      - "skills/engineer-hunter/**"
+      - ".github/workflows/validate-skill.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validator-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile validator
+        run: python -m py_compile skills/engineer-hunter/scripts/validate_research.py
+      - name: Run regression tests
+        run: python -m unittest discover -s skills/engineer-hunter/tests -v
+      - name: Check validator CLI
+        run: python skills/engineer-hunter/scripts/validate_research.py --help
