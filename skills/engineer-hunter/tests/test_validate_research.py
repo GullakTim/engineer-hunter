@@ -185,6 +185,18 @@ class ResearchValidatorTests(unittest.TestCase):
         self.assertEqual(result["final_gate"], "BLOCKED")
         self.assertTrue(any("review artifact field claim_id does not match" in e for e in result["errors"]))
 
+    def test_reviewer_artifact_requires_reviewer_session_id_name(self):
+        review_doc = json.loads((self.root / "reviews" / "C-001.json").read_text())
+        review_doc["review_session_id"] = review_doc.pop("reviewer_session_id")
+        dump_json(self.root / "reviews" / "C-001.json", review_doc)
+        refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any(
+            "internal review artifact field reviewer_session_id does not match verification record" in e
+            for e in result["errors"]
+        ))
+
     def test_internal_reviewer_can_use_same_research_session(self):
         claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
         claims[0]["verification"]["reviewer_id"] = "research-agent/internal-reviewer"
