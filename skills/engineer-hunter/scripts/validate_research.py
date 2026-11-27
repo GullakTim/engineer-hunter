@@ -282,6 +282,34 @@ def validate(root: Path):
                 same_agent += 1; warnings.append(f"Claim {cid}: same-agent second pass is not independent")
             else:
                 errors.append(f"Claim {cid}: VERIFIED must use independent_agent or human review")
+            if mode in {"independent_agent", "human"}:
+                review_rel = review.get("review_artifact_path")
+                review_path = inside(root, str(review_rel)) if review_rel else None
+                if review_path is None or not review_path.is_file():
+                    errors.append(f"Claim {cid}: independent/human review requires an existing review_artifact_path")
+                else:
+                    try:
+                        review_doc = json.loads(review_path.read_text(encoding="utf-8"))
+                        if not isinstance(review_doc, dict):
+                            raise ValueError("review artifact must be a JSON object")
+                        expected = {
+                            "claim_id": cid,
+                            "reviewer_id": review.get("reviewer_id"),
+                            "review_session_id": review.get("review_session_id"),
+                            "reviewer_mode": mode,
+                            "decision": "confirm",
+                        }
+                        for field, value in expected.items():
+                            if review_doc.get(field) != value:
+                                errors.append(f"Claim {cid}: review artifact field {field} does not match verification record")
+                        if not valid_time(review_doc.get("checked_at")):
+                            errors.append(f"Claim {cid}: review artifact checked_at must be ISO-8601")
+                        artifact_checks = review_doc.get("checks", {})
+                        for check in required_checks:
+                            if artifact_checks.get(check) is not True:
+                                errors.append(f"Claim {cid}: review artifact failed check {check}")
+                    except (OSError, json.JSONDecodeError, ValueError) as exc:
+                        errors.append(f"Claim {cid}: invalid review artifact: {exc}")
             if row.get("criticality") in {"critical", "high"} or row.get("numeric_claim") is True:
                 if checks.get("counter_evidence_search") is not True or checks.get("numbers_units_rechecked") is not True:
                     errors.append(f"Claim {cid}: high/critical/numeric claim needs counter-evidence and number/unit checks")
@@ -362,6 +390,9 @@ def validate(root: Path):
     # Execution checklist: every stage must exist, and N/A must be justified.
     pipeline = manifest.get("pipeline")
     if not isinstance(pipeline, list): errors.append("manifest.pipeline must be a list"); pipeline = []
+    pipeline_ids = [x.get("step_id") for x in pipeline if isinstance(x, dict)]
+    if len(pipeline_ids) != len(set(pipeline_ids)):
+        errors.append("manifest.pipeline contains duplicate step_id values")
     by_step = {x.get("step_id"): x for x in pipeline if isinstance(x, dict)}
     for step in STEPS:
         item = by_step.get(step)
