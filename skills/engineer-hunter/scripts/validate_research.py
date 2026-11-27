@@ -176,7 +176,9 @@ def validate(root: Path):
         if artifact:
             file = inside(root, str(artifact))
             if file is None or not file.is_file(): errors.append(f"Source {sid}: artifact_path missing or outside archive")
-            elif row.get("artifact_sha256") and sha(file) != row["artifact_sha256"]:
+            elif not row.get("artifact_sha256"):
+                errors.append(f"Source {sid}: artifact_path requires artifact_sha256")
+            elif sha(file) != row["artifact_sha256"]:
                 errors.append(f"Source {sid}: artifact SHA-256 mismatch")
         elif status == "ok" and not row.get("retention_reason"):
             errors.append(f"Source {sid}: no raw artifact; retention_reason is required")
@@ -203,10 +205,10 @@ def validate(root: Path):
             errors.append(f"Evidence {eid}: applicability target_scope and status are required")
         elif app.get("status") == "current":
             target = manifest.get("target", {})
-            if app.get("target_name") and target.get("name") and app["target_name"] != target["name"]:
-                errors.append(f"Evidence {eid}: current applicability target_name does not match manifest target")
-            if app.get("target_version") and target.get("version") and app["target_version"] != target["version"]:
-                errors.append(f"Evidence {eid}: current applicability target_version does not match manifest target")
+            if target.get("name") and app.get("target_name") != target["name"]:
+                errors.append(f"Evidence {eid}: current applicability target_name missing or does not match manifest target")
+            if target.get("version") and app.get("target_version") != target["version"]:
+                errors.append(f"Evidence {eid}: current applicability target_version missing or does not match manifest target")
 
     # Claims and report traceability.
     claim_by_id, report_ids = {}, set(ID_RE.findall(report))
@@ -245,14 +247,14 @@ def validate(root: Path):
                 errors.append(f"Claim {cid}: historical/unknown Evidence cannot verify current claim")
         if row.get("include_in_report", True) and cid not in report_ids:
             errors.append(f"Claim {cid}: include_in_report=true but missing from report.md")
-        if ctype in {"FACT", "OBSERVATION"} and state != "VERIFIED":
+        if ctype in {"FACT", "OBSERVATION", "INFERENCE"} and state != "VERIFIED":
             unverified_facts += 1; partial.append(f"Claim {cid} is not VERIFIED")
             review = row.get("verification")
             if isinstance(review, dict) and review.get("mode") == "same_agent_second_pass":
                 if review.get("reviewer_id") != manifest.get("researcher_id") or review.get("review_session_id") != manifest.get("research_session_id"):
                     errors.append(f"Claim {cid}: same-agent second pass must retain researcher identity and session")
                 same_agent += 1; warnings.append(f"Claim {cid}: same-agent second pass is not independent")
-        if ctype in {"FACT", "OBSERVATION"} and state == "VERIFIED":
+        if ctype in {"FACT", "OBSERVATION", "INFERENCE"} and state == "VERIFIED":
             review = row.get("verification")
             if not isinstance(review, dict): errors.append(f"Claim {cid}: VERIFIED requires verification record"); continue
             mode = review.get("mode")
@@ -285,16 +287,18 @@ def validate(root: Path):
                     errors.append(f"Claim {cid}: high/critical/numeric claim needs counter-evidence and number/unit checks")
                 primary = {ev.get("source_id") for ev in linked if ev}
                 primary_groups = {
-                    source_by_id[sid].get("independence_group") or sid
-                    for sid in primary if sid in source_by_id
+                    source_by_id[sid].get("independence_group")
+                    for sid in primary if sid in source_by_id and source_by_id[sid].get("independence_group")
                 }
                 independent_groups = set()
                 for sid in review.get("independent_source_ids", []):
                     other = source_by_id.get(sid)
                     if not other: errors.append(f"Claim {cid}: unknown independent source {sid}")
                     elif sid not in primary and other.get("retrieval_status") == "ok":
-                        candidate_group = other.get("independence_group") or sid
-                        if candidate_group not in primary_groups:
+                        candidate_group = other.get("independence_group")
+                        if not candidate_group:
+                            errors.append(f"Claim {cid}: independent source {sid} requires independence_group")
+                        elif candidate_group not in primary_groups:
                             independent_groups.add(candidate_group)
                 if not independent_groups and not review.get("single_source_rationale"):
                     errors.append(f"Claim {cid}: needs independent source or justified single_source_rationale")
@@ -384,13 +388,24 @@ def validate(root: Path):
     if research_state == "PARTIAL": partial.append("manifest.research_status is PARTIAL")
     if research_state == "BLOCKED": partial.append("manifest.research_status is BLOCKED")
     gate = "BLOCKED" if errors else ("PARTIAL" if partial or warnings else "PASS")
+    source_status_counts = {status: sum(1 for x in sources if x.get("retrieval_status") == status) for status in sorted(RETRIEVAL)}
+    question_status_counts = {status: sum(1 for x in questions if x.get("status") == status) for status in ("PASS", "PARTIAL", "BLOCKED", "NOT_STARTED", "NOT_APPLICABLE")}
+    claim_status_counts = {status: sum(1 for x in claims if x.get("status") == status) for status in sorted(CLAIM_STATES)}
+    review_counts = {
+        mode: sum(1 for x in claims if isinstance(x.get("verification"), dict) and x["verification"].get("mode") == mode)
+        for mode in ("independent_agent", "human", "same_agent_second_pass", "not_run")
+    }
+    raw_artifact_count = sum(1 for x in sources if x.get("artifact_path") and str(x["artifact_path"]).startswith("raw/"))
+    reference_only_count = sum(1 for x in sources if x.get("retrieval_status") == "ok" and not x.get("artifact_path"))
     return {"validator": "Engineer Hunter Research Validator", "validator_version": VERSION,
             "research_id": manifest.get("research_id"), "final_gate": gate,
             "structural_status": "FAIL" if errors else "PASS",
             "traceability_status": "FAIL" if errors else "PASS",
-            "semantic_verification_status": "PARTIAL" if same_agent or unverified_facts else ("PASS" if any(x.get("type") in {"FACT", "OBSERVATION"} for x in claims) else "NOT_APPLICABLE"),
+            "semantic_verification_status": "PARTIAL" if same_agent or unverified_facts else ("PASS" if any(x.get("type") in {"FACT", "OBSERVATION", "INFERENCE"} for x in claims) else "NOT_APPLICABLE"),
             "coverage_pct": pct,
-            "counts": {"sources": len(sources), "evidence": len(evidence), "claims": len(claims), "unknowns": len(unknowns), "questions": len(questions)},
+            "counts": {"sources": len(sources), "evidence": len(evidence), "claims": len(claims), "unknowns": len(unknowns), "questions": len(questions),
+                       "source_status": source_status_counts, "question_status": question_status_counts, "claim_status": claim_status_counts,
+                       "review_modes": review_counts, "raw_artifacts": raw_artifact_count, "reference_only_sources": reference_only_count},
             "errors": errors, "warnings": warnings, "partial_reasons": partial, "generated_at": now()}
 
 
