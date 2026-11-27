@@ -247,6 +247,21 @@ class ResearchValidatorTests(unittest.TestCase):
         self.assertEqual(result["final_gate"], "BLOCKED")
         self.assertTrue(any("Untracked artifact missing from manifest" in e for e in result["errors"]))
 
+    def test_independent_source_id_without_evidence_is_not_corroboration(self):
+        sources = [json.loads(x) for x in (self.root / "sources.jsonl").read_text().splitlines()]
+        second = dict(sources[0])
+        second.update({"source_id": "S-002", "title": "Independent source", "locator": "https://independent.invalid/spec",
+                       "independence_group": "independent-publisher", "artifact_path": None,
+                       "artifact_sha256": None, "retention_reason": "Reference only"})
+        sources.append(second); dump_jsonl(self.root / "sources.jsonl", sources)
+        claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
+        claims[0]["verification"]["independent_source_ids"] = ["S-002"]
+        claims[0]["verification"].pop("single_source_rationale", None)
+        dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("no linked corroborating Evidence" in e for e in result["errors"]))
+
     def test_same_origin_duplicate_does_not_count_as_independent(self):
         sources = [json.loads(x) for x in (self.root / "sources.jsonl").read_text().splitlines()]
         second = dict(sources[0])
@@ -254,8 +269,14 @@ class ResearchValidatorTests(unittest.TestCase):
                        "independence_group": "manufacturer-docs", "artifact_path": None,
                        "artifact_sha256": None, "retention_reason": "Reference only; same origin"})
         sources.append(second); dump_jsonl(self.root / "sources.jsonl", sources)
+        evidence = [json.loads(x) for x in (self.root / "evidence.jsonl").read_text().splitlines()]
+        corroborating = dict(evidence[0])
+        corroborating.update({"evidence_id": "E-002", "source_id": "S-002",
+                              "locator": "https://mirror.invalid/copied-spec#voltage"})
+        evidence.append(corroborating); dump_jsonl(self.root / "evidence.jsonl", evidence)
         claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
         claims[0]["verification"]["independent_source_ids"] = ["S-002"]
+        claims[0]["verification"]["independent_evidence_ids"] = ["E-002"]
         claims[0]["verification"].pop("single_source_rationale", None)
         claims[0]["criticality"] = "high"
         claims[0]["numeric_claim"] = True
