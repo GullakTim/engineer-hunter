@@ -252,6 +252,8 @@ def validate(root: Path):
                 elif review.get("reviewer_id") == manifest.get("researcher_id") or review.get("review_session_id") == manifest.get("research_session_id"):
                     errors.append(f"Claim {cid}: reviewer/session must be independent")
             elif mode == "same_agent_second_pass":
+                if state == "VERIFIED":
+                    errors.append(f"Claim {cid}: same-agent second pass cannot be labeled VERIFIED; use PARTIALLY_VERIFIED")
                 same_agent += 1; warnings.append(f"Claim {cid}: same-agent second pass is not independent")
             else:
                 errors.append(f"Claim {cid}: VERIFIED must use independent_agent or human review")
