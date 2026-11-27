@@ -1,0 +1,179 @@
+from __future__ import annotations
+import hashlib, json, sys, tempfile, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+from validate_research import refresh_manifest, validate_archive
+
+NOW = "2026-11-27T12:00:00Z"
+HEADINGS = [
+    "## 1. Главный вывод",
+    "## 2. Паспорт объекта и границы исследования",
+    "## 3. Методика и фактическое покрытие",
+    "## 4. Подтверждённые факты и доказательства",
+    "## 5. Анализ, выводы и практический результат",
+    "## 6. Неизвестное, противоречия и ограничения",
+    "## 7. Контроль выполнения и финальная валидация",
+]
+
+def dump_json(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+def dump_jsonl(path, rows):
+    path.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8")
+
+class ResearchValidatorTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name) / "research-demo"
+        self.root.mkdir()
+        (self.root / "raw").mkdir()
+        raw = self.root / "raw" / "source-1.txt"
+        raw.write_text("Manufacturer specification: rated voltage 12 V.", encoding="utf-8")
+        raw_hash = hashlib.sha256(raw.read_bytes()).hexdigest()
+        (self.root / "README.md").write_text("# Demo dossier\n", encoding="utf-8")
+        dump_json(self.root / "brief.json", {"target": "Device X", "objective": "Verify its rated voltage"})
+        (self.root / "plan.md").write_text("# Plan\nVerify the manufacturer specification and check contradictions.\n", encoding="utf-8")
+        dump_json(self.root / "coverage.json", {"questions": [{
+            "question_id": "Q-001", "question": "What is the rated voltage?", "priority": "critical",
+            "applicability": "applicable", "status": "PASS", "source_ids": ["S-001"],
+            "evidence_ids": ["E-001"], "claim_ids": ["C-001"]
+        }]})
+        dump_jsonl(self.root / "sources.jsonl", [{
+            "source_id": "S-001", "title": "Manufacturer specification", "locator": "https://example.invalid/spec#voltage",
+            "scope": "Rated voltage section", "access_method": "browser", "captured_at": NOW,
+            "retrieval_status": "ok", "coverage": "complete", "query_or_request": "Open rated voltage section",
+            "capture_policy": "raw_artifact", "artifact_path": "raw/source-1.txt", "artifact_sha256": raw_hash,
+            "authority": "primary", "independence_group": "manufacturer-docs"
+        }])
+        dump_jsonl(self.root / "evidence.jsonl", [{
+            "evidence_id": "E-001", "source_id": "S-001", "kind": "quote",
+            "locator": "https://example.invalid/spec#voltage, paragraph 2", "captured_at": NOW,
+            "excerpt_or_observation": "Rated voltage: 12 V.",
+            "applicability": {"target_scope": "Device X, revision 1", "status": "current"}
+        }])
+        dump_jsonl(self.root / "claims.jsonl", [{
+            "claim_id": "C-001", "statement": "Device X has a rated voltage of 12 V.",
+            "type": "FACT", "evidence_ids": ["E-001"], "scope": "Device X, revision 1",
+            "status": "VERIFIED", "confidence": "high", "include_in_report": True,
+            "verification": {
+                "mode": "independent_agent", "reviewer_id": "reviewer-agent", "review_session_id": "review-session-2",
+                "checked_at": NOW,
+                "checks": {"source_reopened": True, "exact_locator_checked": True,
+                           "scope_version_checked": True, "quote_or_observation_matches": True,
+                           "counter_evidence_search": True, "numbers_units_rechecked": True},
+                "independent_source_ids": [],
+                "single_source_rationale": "The manufacturer datasheet is the authoritative primary specification for its own rated value."
+            }
+        }])
+        dump_jsonl(self.root / "unknowns.jsonl", [{
+            "unknown_id": "U-001", "question": "Does the value differ by regional model?",
+            "priority": "medium", "status": "open", "supporting_evidence_ids": [],
+            "contradicting_evidence_ids": [], "what_would_resolve": "Regional model datasheet"
+        }])
+        report = "# Research report\n\n" + "\n\n".join(HEADINGS)
+        report += "\n\nThe rated voltage is 12 V [C-001]. Regional differences remain open [U-001].\n\nThe generated validation-report.json is the machine validation record.\n"
+        (self.root / "report.md").write_text(report, encoding="utf-8")
+        dump_json(self.root / "manifest.json", {
+            "schema_version": "1.0", "research_id": "demo-001", "target": {"name": "Device X", "version": "revision 1"},
+            "created_at": NOW, "updated_at": NOW, "research_status": "COMPLETE", "skill_version": "1.2.0",
+            "researcher_id": "research-agent", "research_session_id": "research-session-1",
+            "pipeline": [
+                {"step_id": "scope", "status": "PASS"}, {"step_id": "plan", "status": "PASS"},
+                {"step_id": "tool_preflight", "status": "PASS"}, {"step_id": "reconnaissance", "status": "PASS"},
+                {"step_id": "normalization", "status": "NOT_APPLICABLE", "reason": "A single specification value requires no normalized dataset."},
+                {"step_id": "specialist_analysis", "status": "PASS"}, {"step_id": "claim_verification", "status": "PASS"},
+                {"step_id": "archive", "status": "PASS"}, {"step_id": "report_generation", "status": "PASS"}
+            ], "artifacts": []
+        })
+        refresh_manifest(self.root)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_valid_archive_passes(self):
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "PASS", result["errors"])
+        self.assertEqual(result["structural_status"], "PASS")
+        self.assertEqual(result["semantic_verification_status"], "PASS")
+
+    def test_artifact_hash_change_blocks_gate(self):
+        (self.root / "raw" / "source-1.txt").write_text("tampered", encoding="utf-8")
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("SHA-256 mismatch" in e for e in result["errors"]))
+
+    def test_error_source_cannot_support_fact(self):
+        rows = [json.loads(x) for x in (self.root / "sources.jsonl").read_text().splitlines()]
+        rows[0]["retrieval_status"] = "error"; rows[0]["reason"] = "HTTP 503"
+        dump_jsonl(self.root / "sources.jsonl", rows); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("cannot be produced from source status=error" in e for e in result["errors"]))
+
+    def test_empty_result_only_supports_bounded_negative_observation(self):
+        sources = [json.loads(x) for x in (self.root / "sources.jsonl").read_text().splitlines()]
+        sources[0].update({"retrieval_status": "empty", "query_or_request": "Exact search on this one page", "capture_policy": "bounded_result"})
+        dump_jsonl(self.root / "sources.jsonl", sources)
+        evidence = [json.loads(x) for x in (self.root / "evidence.jsonl").read_text().splitlines()]
+        evidence[0].update({"kind": "bounded_search_result", "excerpt_or_observation": "The exact query returned zero matches within the support page."})
+        dump_jsonl(self.root / "evidence.jsonl", evidence)
+        claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
+        claims[0].update({"type": "OBSERVATION", "polarity": "negative", "negative_scope": "No exact matches returned for the stated query on the support page only."})
+        dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
+        self.assertNotEqual(validate_archive(self.root)["final_gate"], "BLOCKED")
+
+    def test_empty_result_cannot_support_general_fact(self):
+        sources = [json.loads(x) for x in (self.root / "sources.jsonl").read_text().splitlines()]
+        sources[0].update({"retrieval_status": "empty", "query_or_request": "Search model page", "capture_policy": "bounded_result"})
+        dump_jsonl(self.root / "sources.jsonl", sources)
+        evidence = [json.loads(x) for x in (self.root / "evidence.jsonl").read_text().splitlines()]
+        evidence[0]["kind"] = "bounded_search_result"
+        dump_jsonl(self.root / "evidence.jsonl", evidence); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("empty result cannot support a general FACT/INFERENCE" in e for e in result["errors"]))
+
+    def test_report_must_reference_reported_claim(self):
+        path = self.root / "report.md"
+        path.write_text(path.read_text().replace("[C-001]", "[C-999]"), encoding="utf-8")
+        refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("include_in_report=true" in e for e in result["errors"]))
+
+    def test_not_applicable_requires_reason(self):
+        doc = json.loads((self.root / "coverage.json").read_text())
+        doc["questions"][0].update({"applicability": "not_applicable", "status": "NOT_APPLICABLE"})
+        doc["questions"][0].pop("reason", None)
+        dump_json(self.root / "coverage.json", doc); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("NOT_APPLICABLE needs reason" in e for e in result["errors"]))
+
+    def test_same_agent_second_pass_is_partial_not_pass(self):
+        claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
+        claims[0]["verification"]["mode"] = "same_agent_second_pass"
+        dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "PARTIAL")
+        self.assertEqual(result["semantic_verification_status"], "PARTIAL")
+
+    def test_missing_required_pipeline_step_blocks(self):
+        doc = json.loads((self.root / "manifest.json").read_text())
+        doc["pipeline"] = [x for x in doc["pipeline"] if x["step_id"] != "claim_verification"]
+        dump_json(self.root / "manifest.json", doc); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("missing step: claim_verification" in e for e in result["errors"]))
+
+    def test_critical_open_unknown_makes_result_partial(self):
+        rows = [json.loads(x) for x in (self.root / "unknowns.jsonl").read_text().splitlines()]
+        rows[0]["priority"] = "critical"
+        dump_jsonl(self.root / "unknowns.jsonl", rows); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "PARTIAL")
+        self.assertTrue(any("Critical unknown" in x for x in result["partial_reasons"]))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
