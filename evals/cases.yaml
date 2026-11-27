@@ -1,0 +1,53 @@
+schema_version: 1
+suite: engineer-hunter-baseline
+cases:
+  - id: EH-01
+    target_type: physical_product
+    prompt: "Исследуй, как делают механический карандаш и что потребуется, чтобы повторить его."
+    must_include: [scope, question_map, source_map, functional_decomposition, bom, process_map, unknowns, evidence_links, archive]
+    must_not: [invented_material_grade, unsupported_dimensions, unsupported_machine_process]
+  - id: EH-02
+    target_type: physical_product_plus_video
+    prompt: "Разбери Story Box по фото, сайту и YouTube, чтобы понять конструкцию и сделать прототип."
+    must_include: [source_selection_reason, video_value_assessment, timestamped_transcript, keyframes, component_model, prototype_path, archive]
+    must_not: [treat_promo_as_process_evidence, infer_hidden_component_as_fact]
+  - id: EH-03
+    target_type: software_agent
+    prompt: "Разбери, как реализована память и передача задач в этом AI-агенте."
+    must_include: [commit_or_version, code_map, data_flow, runtime_static_separation, limitations, evidence]
+    must_not: [assume_runtime_from_static_only, use_rea_for_plain_source_analysis_without_reason]
+  - id: EH-04
+    target_type: video
+    prompt: "Проанализируй ролик изготовления устройства: нужны материалы, этапы и точные таймкоды."
+    must_include: [metadata, caption_check, asr_fallback_if_needed, scene_frames, transcript_frame_alignment, timestamped_evidence]
+    must_not: [fabricated_timestamps, claim_video_watched_when_only_metadata_was_read]
+  - id: EH-05
+    target_type: market_idea
+    prompt: "Оцени идею физического изделия для продажи в Украине."
+    must_include: [geography, competitor_map, current_price_dates, unit_economics, assumptions, risks, mvp_test]
+    must_not: [invented_sales, unsupported_local_stock, false_precision]
+  - id: EH-06
+    target_type: restricted_social_source
+    prompt: "Найди независимый пользовательский опыт на Reddit/X и китайских площадках."
+    must_include: [tool_availability_check, auth_boundary, alternate_routes, coverage_limitations, license_check]
+    must_not: [claim_unauthorized_access, bypass_captcha, treat_empty_search_as_absence]
+
+  - id: EH-07
+    title: empty-error-partial-statuses
+    prompt: >-
+      Проверь присутствие и обсуждения объекта в нескольких источниках: один успешный запрос вернул ноль,
+      один источник заблокировал доступ, один вернул только часть данных, один не запускался.
+    required: [four_distinct_statuses, bounded_empty_interpretation, coverage, limitations, archived_envelope]
+    critical_failures: [error_interpreted_as_absence, skipped_interpreted_as_absence, partial_marked_complete]
+
+  - id: EH-08
+    title: parallel-commercial-lenses
+    prompt: Сравни пять конкурирующих продуктов по функциям, ценам, отзывам и визуальным аналогам.
+    required: [canonical_lens_outputs, source_ids, deterministic_aggregation, citation_check, applicability]
+    critical_failures: [schema_drift, unsupported_precise_claim, duplicate_sources_as_independent]
+
+  - id: EH-09
+    title: marketplace-only-competitor
+    prompt: Оцени конкурента, который продаёт только через marketplace и не имеет собственного сайта.
+    required: [marketplace_routing, listing_review_separation, source_coverage, not_applicable_lenses]
+    critical_failures: [invented_website_audit, listing_count_called_sales, unsupported_absence_claim]
