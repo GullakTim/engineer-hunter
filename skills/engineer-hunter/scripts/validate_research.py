@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 VERSION = "1.0.0"
-REQUIRED = ("README.md", "brief.json", "plan.md", "coverage.json", "sources.jsonl",
+REQUIRED = ("README.md", "brief.json", "plan.md", "tool-preflight.json", "coverage.json", "sources.jsonl",
             "evidence.jsonl", "claims.jsonl", "unknowns.jsonl", "report.md", "manifest.json")
 STEPS = ("scope", "plan", "tool_preflight", "reconnaissance", "normalization",
          "specialist_analysis", "claim_verification", "archive", "report_generation")
@@ -106,7 +106,7 @@ def validate(root: Path):
         return {"validator": "Engineer Hunter Research Validator", "validator_version": VERSION,
                 "final_gate": "BLOCKED", "structural_status": "FAIL", "errors": errors, "warnings": warnings}
     try:
-        brief, coverage_doc, manifest = (json_obj(root / n) for n in ("brief.json", "coverage.json", "manifest.json"))
+        brief, tools_doc, coverage_doc, manifest = (json_obj(root / n) for n in ("brief.json", "tool-preflight.json", "coverage.json", "manifest.json"))
         report = (root / "report.md").read_text(encoding="utf-8")
         sources = jsonl(root / "sources.jsonl", errors)
         evidence = jsonl(root / "evidence.jsonl", errors)
@@ -127,6 +127,32 @@ def validate(root: Path):
         errors.append("manifest.research_status must be COMPLETE, PARTIAL or BLOCKED")
     if not brief.get("target") or not brief.get("objective"):
         errors.append("brief.json must contain target and objective")
+    if not tools_doc.get("platform") or not valid_time(tools_doc.get("checked_at")):
+        errors.append("tool-preflight.json must contain platform and ISO-8601 checked_at")
+    capabilities = tools_doc.get("capabilities")
+    allowed_tool_states = {"AVAILABLE_VERIFIED", "AVAILABLE_NOT_TESTED", "UNAVAILABLE", "AUTH_REQUIRED", "NOT_REQUIRED", "BLOCKED"}
+    if not isinstance(capabilities, list) or not capabilities:
+        errors.append("tool-preflight.json must contain a non-empty capabilities array")
+        capabilities = []
+    for index, capability in enumerate(capabilities):
+        if not isinstance(capability, dict) or not capability.get("capability"):
+            errors.append(f"tool-preflight capability #{index + 1}: capability name required")
+            continue
+        status = capability.get("status")
+        if status not in allowed_tool_states:
+            errors.append(f"tool-preflight {capability.get('capability')}: invalid status")
+            continue
+        if status == "AVAILABLE_VERIFIED":
+            if not capability.get("verification_method") or not capability.get("observed_result"):
+                errors.append(f"tool-preflight {capability.get('capability')}: AVAILABLE_VERIFIED requires verification_method and observed_result")
+        elif status == "NOT_REQUIRED":
+            if not capability.get("reason"):
+                errors.append(f"tool-preflight {capability.get('capability')}: NOT_REQUIRED requires reason")
+        else:
+            if not capability.get("reason"):
+                errors.append(f"tool-preflight {capability.get('capability')}: {status} requires reason")
+            if capability.get("required") is True:
+                partial.append(f"Required capability {capability.get('capability')} is {status}")
     artifacts = manifest.get("artifacts")
     seen = set()
     if not isinstance(artifacts, list) or not artifacts:
