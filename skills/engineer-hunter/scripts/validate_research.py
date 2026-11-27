@@ -148,6 +148,8 @@ def validate(root: Path):
             if not capability.get("verification_method") or not capability.get("observed_result"):
                 errors.append(f"tool-preflight {capability.get('capability')}: AVAILABLE_VERIFIED requires verification_method and observed_result")
         elif status == "NOT_REQUIRED":
+            if capability.get("required") is True:
+                errors.append(f"tool-preflight {capability.get('capability')}: required capability cannot be NOT_REQUIRED")
             if not capability.get("reason"):
                 errors.append(f"tool-preflight {capability.get('capability')}: NOT_REQUIRED requires reason")
         else:
@@ -338,6 +340,9 @@ def validate(root: Path):
                         if not valid_time(review_doc.get("checked_at")):
                             errors.append(f"Claim {cid}: review artifact checked_at must be ISO-8601")
                         artifact_checks = review_doc.get("checks", {})
+                        for check_name, expected_value in checks.items():
+                            if artifact_checks.get(check_name) != expected_value:
+                                errors.append(f"Claim {cid}: review artifact check {check_name} does not match verification record")
                         for check in required_checks:
                             if artifact_checks.get(check) is not True:
                                 errors.append(f"Claim {cid}: review artifact failed check {check}")
