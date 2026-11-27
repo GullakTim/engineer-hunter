@@ -301,6 +301,14 @@ class ResearchValidatorTests(unittest.TestCase):
         self.assertEqual(result["final_gate"], "BLOCKED")
         self.assertTrue(any("AVAILABLE_VERIFIED requires verification_method and observed_result" in e for e in result["errors"]))
 
+    def test_pass_question_cannot_rely_on_unverified_claim(self):
+        claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
+        claims[0]["status"] = "PARTIALLY_VERIFIED"
+        dump_jsonl(self.root / "claims.jsonl", claims); refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "BLOCKED")
+        self.assertTrue(any("PASS cannot rely on Claim C-001" in e for e in result["errors"]))
+
     def test_pass_pipeline_step_requires_real_output_artifact(self):
         doc = json.loads((self.root / "manifest.json").read_text())
         step = next(x for x in doc["pipeline"] if x["step_id"] == "reconnaissance")
