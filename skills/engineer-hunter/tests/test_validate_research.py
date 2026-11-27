@@ -1,5 +1,5 @@
 from __future__ import annotations
-import hashlib, json, sys, tempfile, unittest
+import hashlib, json, subprocess, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from validate_research import refresh_manifest, validate_archive
@@ -110,6 +110,18 @@ class ResearchValidatorTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_cli_generates_machine_validation_report_and_pass_exit(self):
+        script = Path(__file__).resolve().parents[1] / "scripts" / "validate_research.py"
+        result = subprocess.run(
+            [sys.executable, str(script), str(self.root), "--refresh-manifest"],
+            capture_output=True, text=True, check=False
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        output = self.root / "validation-report.json"
+        self.assertTrue(output.is_file())
+        report = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(report["final_gate"], "PASS")
 
     def test_valid_archive_passes(self):
         result = validate_archive(self.root)
