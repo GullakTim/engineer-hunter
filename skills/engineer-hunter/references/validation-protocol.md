@@ -112,7 +112,7 @@ error/skipped не означают отсутствие информации. e
 
 ## Финальная проверка
 
-Создай coverage.json, manifest.json, report.md и validation-report.json. Запусти из рабочей среды:
+Создай tool-preflight.json, coverage.json, manifest.json, report.md и validation-report.json. tool-preflight.json обязателен: фиксируй platform, checked_at, capabilities, required, фактический status, verification_method/observed_result или reason. Требуемая capability без AVAILABLE_VERIFIED переводит итог как минимум в PARTIAL. Запусти из рабочей среды:
 
     python3 <путь-к-Skill>/scripts/validate_research.py <путь-к-архиву> --refresh-manifest
 
