@@ -98,6 +98,10 @@ skills/engineer-hunter/
   evals/
 ```
 
+## Исследования Engineering-Hanter-Framework
+
+Материалы по аналогам на GitHub, архитектурным подходам и элементам существующих инженерных фреймворков собраны отдельно: [исследовательская папка Engineering-Hanter-Framework](research/engineering-hanter-framework/README.md). Это база для последующей адаптации прототипа Autopilot; сама по себе она не означает, что архитектурные решения уже утверждены.
+
 ## Версия и контроль качества
 
 Версия Skill указана в front matter файла `skills/engineer-hunter/SKILL.md`. При обновлении берите весь пакет из одной версии/одного commit, не смешивайте файлы из разных ревизий.
