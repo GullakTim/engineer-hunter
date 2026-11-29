@@ -1,22 +1,24 @@
 # ARCHITECTURE-V1-PROPOSAL
 
-**Статус:** предложение к утверждению владельцем. Не Implementation Spec и не разрешение на реализацию.
+**Статус:** предложение к утверждению владельцем, редакция 5. Не разрешение на реализацию.
 
-**Срез:** `main`, `5e58cba04878a8403f537804951a3174cccf653e`; Skill 1.3.2, валидатор 1.1.0, схема архивов 1.0.
+**Срез:** ветка `feature/human-interaction-protocol` от `2ce991712f3cd7ae811bd3dc4c3b9dbf56be9ca0`; Skill 1.3.2, валидатор 1.1.0, схема архивов 1.0.
 
-**Основа:** `ARCHITECTURE.md` v0.1, `AUTOPILOT-ANALYSIS.md`, `CONSILIUM-ROUND-01-REVIEW.md`, `SCENARIO-FIT-ROUND-01.md`.
+**Основа:** `ARCHITECTURE.md` v0.1, `AUTOPILOT-ANALYSIS.md`, `CONSILIUM-ROUND-01-REVIEW.md`, `SCENARIO-FIT-ROUND-01.md`, `PRIOR-ART-HUMAN-INTERACTION.md`.
 
-**Заменяет:** архитектурные разделы v0.1 после утверждения; исторические документы не переписываются. **Редакция 4:** закрывает E6; добавляет `Evidence.offer`/`measurement`; фиксирует рынок UA и TCO; разделяет пороги профилей и риска; отделяет исследовательский `FINAL` от допуска к действию; устраняет двойственность `progress/pipeline`; разделяет выбранный вариант и отсутствие решения; вводит проверку безопасности бездействия; разделяет TCO и финансовую потерю `L`; запрещает автоматический `allowed` для R3 до утверждения компетенции; уточняет, что `action_gate` — флаг Framework, а не официальный допуск.
+**Implementation Spec:** [BRIEF-AND-INTERVIEW-SPEC.md](BRIEF-AND-INTERVIEW-SPEC.md) — нормативный контракт взаимодействия; этот документ задаёт принципы и границы, Spec — структуры и поведение.
 
-Документ не пересказывает три отчёта. Он фиксирует целевую конструкцию: какие объекты существуют, кто и когда их создаёт, что проверяется машинно, а что остаётся суждением ревьюера.
+**Заменяет:** архитектурные разделы v0.1 после утверждения; исторические документы не переписываются. **Редакция 5:** вводит сквозной протокол взаимодействия S0–S6 (Brief v2, `owner_inputs`, `coverage.owner_questions`, `ImpactReport`, три уровня достаточности); сохраняет доказательный слой, финансовую модель, safety-инварианты и `action_gate` как флаг Framework. **Редакция 4:** закрывала E6; добавляла `Evidence.offer`/`measurement`; фиксировала рынок UA и TCO; разделяла пороги профилей и риска; отделяла исследовательский `FINAL` от допуска к действию; устраняла двойственность `progress/pipeline`; вводила проверку безопасности бездействия; разделяла TCO и `L`; запрещала автоматический `allowed` для R3 до утверждения компетенции.
+
+Документ не пересказывает исходные отчёты и prior-art. Он фиксирует целевую конструкцию: какие объекты существуют, кто и когда их создаёт, что проверяется машинно, а что остаётся суждением ревьюера.
 
 ## 1. Положение и главный тезис
 
 **FACT.** Engineer Hunter 1.3.2 собирает и прослеживает доказательства, но не принуждает к выбору между вариантами и не фиксирует решение. Эксперименты E1–E9 (`SCENARIO-FIT-ROUND-01.md` §3) показали ложные PASS на архивах без альтернатив, со старой ценой, с невидимой гипотезой и с необоснованным выводом.
 
-**Архитектурный тезис.** Доказательный слой сохраняется. Поверх него добавляется слой решения: `Option` → `Decision Question` с планкой → `Decision` со статусом. Отдельный runtime для MVP не требуется: объекты живут в файлах архива, валидатор проверяет их наличие, связи и обязательные свойства.
+**Архитектурный тезис.** Доказательный слой сохраняется. Поверх него добавляются слой решения (`Option` → `Decision Question` с планкой → `Decision` со статусом) и сквозной слой взаимодействия (Brief v2 → вопрос → ответ/делегирование → impact → достаточность). Отдельный runtime для MVP не требуется: объекты живут в файлах архива, валидатор проверяет их наличие, связи и обязательные свойства.
 
-**Что меняется по сравнению с v0.1.** Варианты, вопросы с планками и решение становятся первоклассными объектами; риск и строгость доказательств разделяются; происхождение данных не смешивается со способом вывода; у решения появляется явный статус; продолжение получает файловый контракт.
+**Что меняется по сравнению с v0.1.** Варианты, вопросы с планками и решение становятся первоклассными объектами; риск и строгость доказательств разделяются; происхождение данных не смешивается со способом вывода; у решения появляется явный статус; взаимодействие получает канонический журнал, impact и три уровня достаточности; продолжение получает файловый контракт.
 
 **Что не меняется.** Четыре реестра, Source → Evidence → Claim, `applicability`, SHA-манифест, tool preflight, внутренний ревьюер, запрет выдавать расчёт за измерение.
 
@@ -29,7 +31,9 @@
 5. **Происхождение и способ получения — разные поля.** Откуда данные и как получен вывод не сливаются в одно значение.
 6. **Владелец — авторитет в своих фактах и предпочтениях, но не во внешнем мире.** Его сообщения не становятся `ASSUMPTION` автоматически.
 7. **Статус решения явный.** Окончательное, условное, ожидающее предварительного условия, предварительное, недостаточное и заблокированное — разные результаты.
-8. **Один объект — одно каноническое место.** Варианты только в `options.json`, решение только в `decision.json`, прогресс только в `manifest.progress`.
+8. **Один объект — одно каноническое место.** Варианты только в `options.json`, решение только в `decision.json`, прогресс только в `manifest.progress`, вопросы владельцу только в `coverage.owner_questions[]`.
+9. **Сырьё неизменно, понимание версионируется.** Слова, файлы и измерения владельца сохраняются как получены; нормализованный Brief — отдельная версия, а не замена сырья.
+10. **Вопрос — событие, а не анкета.** Вопрос задаётся только при реальной неопределённости, которую нельзя закрыть исследованием, расчётом, тестом или делегированием; ответ меняет зависимые объекты, а не перезапускает всё.
 
 ## 3. Жизненный цикл
 
@@ -37,7 +41,7 @@
 
 | # | Стадия | Действие | Канонический выход | Гейт |
 |---|---|---|---|---|
-| S0 | Приём | сохранить слова, потребность, ограничения, предпочтения, наблюдения; предложить `risk_class` и пороги | `brief.json` (`story_raw`, `need_statement`, `owner_inputs[]`, `constraints`, `success_criteria`, `risk`, `thresholds`) | EH-0 Intake |
+| S0 | Приём | сохранить слова, потребность, ограничения, предпочтения, наблюдения; нормализовать Brief; предложить `risk_class` и пороги; зафиксировать Unknown/вопрос, если данных не хватает | `brief.json` v2 (`story_raw`, `need_statement`, `owner_inputs[]`, `fields`, `constraints`, `success_criteria`, `risk`, `thresholds`) | EH-0 Intake → `research_ready` |
 | S1 | Повестка | Decision Questions первого среза, классы вариантов как `candidate`, черновик планок | `plan.md`, `coverage.json` (`questions[]`), `options.json` | EH-1 Clarity |
 | S2 | Разведка и развилка | источники, предложения, варианты; проверка реальной развилки; при развилке второй раунд ≤3 вопросов | `sources.jsonl`, `evidence.jsonl`, `options.json`, `coverage.json` (`phase=second`) | EH-2 Landscape |
 | S3 | Сравнение и TCO | привести варианты к общим полям, посчитать владение, зафиксировать несопоставимость | `options.json` (`cost_model`), `claims.jsonl` | EH-3 Compare |
@@ -51,6 +55,18 @@
 - Второй раунд — только при `trigger`: найден вариант, меняющий выбор, или несопоставимость. Вопрос без `trigger_option_ids`/`trigger_evidence_ids` не считается вторым раундом.
 - Возврат назад разрешён, но `manifest.progress.stage` фиксирует фактическую позицию.
 - `manifest.progress` обновляется на каждом гейте и остаётся единственным источником истины о текущем прогрессе.
+
+### 3.1. Сквозной протокол взаимодействия
+
+Протокол из [BRIEF-AND-INTERVIEW-SPEC.md](BRIEF-AND-INTERVIEW-SPEC.md) не добавляет восьмую стадию и не меняет порядок S0–S6. Он задаёт, как владелец и агент обмениваются сведениями внутри существующих стадий:
+
+- **S0/EH-0.** Сырой вход сохраняется неизменным; Brief нормализуется и версионируется; `research_ready` означает, что можно начинать полезное исследование, а не что решение готово. `owner_inputs[]` — append-only журнал сообщений, ответов, делегирований, отказов и директив.
+- **S1–S2.** `coverage.questions[]` остаётся планом Decision Questions; `coverage.owner_questions[]` — канонический журнал вопросов владельцу. Один активный `waiting` максимум; `can_continue_meanwhile=true` запрещает паузу. R1 ≤4, R2 ≤3 только при реальной развилке, R3 ≤2 на событие.
+- **S3/EH-3.** `compare_ready` требует сопоставимых вариантов, TCO и видимых Unknown; оно не означает `decision_ready`.
+- **S4–S5.** Новые факты, тесты, поставщики и противоречия создают `ImpactReport`, а не полный перезапуск. Противоречия живут в `unknowns.jsonl` `type=contradiction`.
+- **S6/EH-6.** `decision_ready` и `action_gate` — разные проверки; `FINAL` остаётся исследовательским статусом, а `action_gate` — флагом Framework, не официальным допуском.
+
+Три уровня достаточности — `research_ready` (EH-0), `compare_ready` (EH-3), `decision_ready` + `action_gate` (EH-6) — не взаимозаменяемы. Подробные структуры, статусы, лимиты и 18 приёмочных сценариев — в Spec.
 
 ## 4. Option — вариант решения
 
@@ -101,8 +117,10 @@
 - `status` — гейтовое поле, `assessment.result` — семантическое. Валидатор проверяет согласованность: `PASS` ↔ `met` + ревью, если `review_required=true`; `PARTIAL` ↔ `partially_met`; `BLOCKED` ↔ `not_met`; `NOT_STARTED` ↔ `insufficient`; `NOT_APPLICABLE` — только с причиной. Двух независимых истин нет.
 - Влияющий на решение вопрос без ревью не закрыт; critical-вопрос в таком состоянии запрещает `FINAL`.
 - Вопрос, использующий HYPOTHESIS или ASSUMPTION, обязан перечислить их в `hypothesis_ids`/`assumption_ids`; иначе планка не может быть `met`.
-- Второй раунд: ≤3 вопросов, каждый с `trigger_*`; вопросы без развилки запрещены.
+- Второй раунд: ≤3 вопросов, каждый с `trigger_*`; вопросы без развилки запрещены. R3 на S4/S5 — только по событию (тест, поставщик, противоречие, safety), ≤2 на событие; это не третье плановое интервью.
 - Вопросы можно добавлять на S2/S5 с `origin` и причиной; удалять нельзя, можно помечать `not_applicable`.
+- `coverage.questions[]` — Decision Questions исследования. `coverage.owner_questions[]` — отдельный журнал взаимодействия с владельцем (Spec §7): текст, раунд, статус, ссылки на ответ/делегирование/отказ. Это не второй план исследования и не пятый реестр.
+- `pending_questions` не хранится: это производный список из `owner_questions[]` со статусами `queued/presented/deferred/waiting`, отсортированный по `information_value.score`. `manifest.progress.waiting_for_user` содержит только ссылку на один вопрос, а не его текст.
 
 ## 6. Доказательная модель
 
@@ -129,7 +147,8 @@
 - `origin=owner` + `reported`/`observed` → `ACCEPTED`; `owner` + `calculated` — расчёт, не `ACCEPTED`; `ASSUMPTION` с `origin=owner` запрещён.
 - Базовые пары: `owner` ↔ `reported`/`observed`/`hypothesized`/`calculated`; `external` ↔ `reported`/`observed`/`hypothesized`/`calculated`; `measurement` ↔ `measured`/`calculated`; `mixed` ↔ `calculated`/`inferred`; `agent` ↔ `inferred`/`assumed`/`hypothesized`/`calculated`.
 - Поле `basis` упраздняется и не пишется; если оно встретилось в старом архиве, оно игнорируется, а не переинтерпретируется.
-- `Unknown.blocking = {scope: option|question|decision, target_ids[], reason}`: `decision` запрещает `FINAL`/`CONDITIONAL`; `option` исключает вариант; `question` блокирует планку.
+- `Unknown.blocking = {scope: option|question|decision, target_ids[], reason}`: `decision` запрещает `FINAL`/`CONDITIONAL`; `option` исключает вариант; `question` блокирует планку. Блокировка не останавливает всё исследование: она останавливает только указанный объект, пока нет полезного следующего действия.
+- `Unknown.type` включает `fact`, `preference`, `requirement`, `risk`, `measurement`, `external`, `decision`, `contradiction`. Противоречия живут здесь же, с `type=contradiction`; отдельный `contradictions.jsonl` не вводится. Обе стороны, условия, `owner_visible` и `resolution_status` сохраняются; материальное противоречие нельзя молча усреднить или перезаписать.
 
 **Evidence: offer, measurement и document.** Evidence остаётся записью в `evidence.jsonl`; новые блоки не создают пятого реестра.
 
@@ -153,6 +172,8 @@
 | Внешнее утверждение со слов владельца | `origin=external`, проверка по режиму | по режиму | только после проверки |
 
 `ACCEPTED` — новый статус рядом с `VERIFIED`: владелец авторитетен для своих фактов, но не для внешнего мира. Валидатор запрещает `ACCEPTED` без `origin=owner`; `ACCEPTED` не считается независимо проверенным и раскрывается в решении и отчёте.
+
+Сырые сообщения, файлы и измерения владельца сохраняются в `raw/inputs/` и перечислены в `brief.owner_inputs[]`; нормализованный Brief — отдельная версия. Новый ответ не удаляет старый: он создаёт новую запись и `ImpactReport`. «Не знаю» — валидный ответ, а «выбери сам» — делегирование с границами, а не отсутствующий ответ и не `ASSUMPTION`.
 
 ### 6.1 HYPOTHESIS и ASSUMPTION
 
@@ -203,7 +224,7 @@
 | `mode` | `action` (выбор действия) или `analysis` (teardown/технический разбор без действия) |
 | `outcome` | `buy`, `adapt`, `build`, `hybrid`, `repair`, `process_change`, `wait`, `refuse`, `inform`, `undecided` |
 | `status` | `FINAL`, `CONDITIONAL`, `PENDING`, `PRELIMINARY`, `INSUFFICIENT`, `BLOCKED`; исследовательский статус, не допуск |
-| `action_gate` | `allowed`, `conditional`, `competent_confirmation_required`, `forbidden`; производный флаг выполнения требований Framework, пересчитывается и не редактируется вручную; не юридический допуск, не сертификация и не гарантия безопасности |
+| `action_gate` | `allowed`, `allowed_with_conditions`, `requires_owner_decision`, `competent_confirmation_required`, `blocked`; производный флаг выполнения требований Framework, пересчитывается и не редактируется вручную; не юридический допуск, не сертификация и не гарантия безопасности |
 | `chosen_option_id` | `O-…` только для реально выбранного варианта в `FINAL`/`CONDITIONAL`; `null` для `mode=analysis/outcome=inform`, черновика, `PENDING`/`PRELIMINARY`, `INSUFFICIENT`/`BLOCKED`; `do_nothing` не используется как заглушка |
 | `leading_option_id` | `O-…` или `null`; только предварительный ведущий вариант для `PENDING`/`PRELIMINARY`; не выбор и не допуск |
 | `no_action_reason` | `draft`, `analysis`, `insufficient`, `blocked`, `pending`, `preliminary`; объясняет `chosen_option_id=null`; не ссылка на Option |
@@ -221,15 +242,15 @@
 | Статус | Когда допустим | Практический эффект |
 |---|---|---|
 | `FINAL` | исследование завершено: decision claims `VERIFIED`/`ACCEPTED`; существенные H `VERIFIED`/`REJECTED`; нет существенных A; нет открытых preconditions; нет decision-scope Unknown; mandatory `met`; обязательные ревью и компетенция закрыты; для action — выбранный вариант, для analysis — `outcome=inform`; отсутствие выбора не `FINAL` | по `action_gate`; `FINAL` сам по себе не разрешение |
-| `CONDITIONAL` | исследование условно завершено: выбранный вариант задан; условия ограничены и видимы; открытых preconditions нет; mandatory `met`; нет decision-scope Unknown | `action_gate=conditional` |
-| `PENDING` | исследование ждёт precondition/измерение или обязательное подтверждение; `chosen_option_id=null`, `outcome=undecided`, `no_action_reason=pending`, `leading_option_id` может быть назван | `competent_confirmation_required` или `forbidden`; действие запрещено |
-| `PRELIMINARY` | ведущий вариант есть, но доказательств/компетентного ревью недостаточно; `chosen_option_id=null`, `outcome=undecided`, `no_action_reason=preliminary` | `competent_confirmation_required` или `forbidden` |
-| `INSUFFICIENT` | защищаемого выбора нет; `chosen_option_id=null`, `outcome=undecided`, `no_action_reason=insufficient` | `forbidden` |
-| `BLOCKED` | обязательное требование безопасности/закона не выполнено или нарушено; `chosen_option_id=null`, `outcome=undecided`, `no_action_reason=blocked` | `forbidden`; возможна альтернатива и безопасный следующий шаг |
+| `CONDITIONAL` | исследование условно завершено: выбранный вариант задан; условия ограничены и видимы; открытых preconditions нет; mandatory `met`; нет decision-scope Unknown | `action_gate=allowed_with_conditions` |
+| `PENDING` | исследование ждёт precondition/измерение, D2-решение владельца или обязательное подтверждение; `chosen_option_id=null`, `outcome=undecided`, `no_action_reason=pending`, `leading_option_id` может быть назван | `requires_owner_decision`, `competent_confirmation_required` или `blocked`; действие запрещено |
+| `PRELIMINARY` | ведущий вариант есть, но доказательств/компетентного ревью недостаточно; `chosen_option_id=null`, `outcome=undecided`, `no_action_reason=preliminary` | `requires_owner_decision`, `competent_confirmation_required` или `blocked` |
+| `INSUFFICIENT` | защищаемого выбора нет; `chosen_option_id=null`, `outcome=undecided`, `no_action_reason=insufficient` | `blocked` |
+| `BLOCKED` | обязательное требование безопасности/закона не выполнено или нарушено; `chosen_option_id=null`, `outcome=undecided`, `no_action_reason=blocked` | `blocked`; возможна альтернатива и безопасный следующий шаг |
 
-`action_gate` производен, не второй статус: `allowed` — `FINAL` + mandatory met + обязательные ревью/компетенция закрыты + для action задан `chosen_option_id`; `conditional` — `CONDITIONAL` + выбранный вариант + условия ограничены; `competent_confirmation_required` — исследование выдано, но не хватает обязательного компетентного подтверждения; `forbidden` — действие недопустимо или выбора нет. Для `mode=analysis` `allowed`/`conditional` не применяются.
+`action_gate` производен, не второй статус: `allowed` — `FINAL` + mandatory met + обязательные ревью/компетенция закрыты + для action задан `chosen_option_id`; `allowed_with_conditions` — `CONDITIONAL` + выбранный вариант + условия ограничены; `requires_owner_decision` — исследование выдано, но осталось D2-решение владельца (цель, приоритет, бюджет, допустимый риск, окончательное действие); `competent_confirmation_required` — исследование выдано, но не хватает обязательного компетентного подтверждения; `blocked` — действие недопустимо или выбора нет. Для `mode=analysis` `allowed`/`allowed_with_conditions` не применяются.
 
-**Смысл `action_gate`.** `allowed` и `conditional` означают только, что выполнены требования этого Framework и собраны предусмотренные подтверждения. Это не юридическое разрешение, не официальная сертификация, не гарантия безопасности изделия и не замена заключению лицензированного специалиста, регулятора или иного уполномоченного лица. Если норма/закон/процедура требует такого заключения, `allowed` невозможно без него.
+**Смысл `action_gate`.** `allowed` и `allowed_with_conditions` означают только, что выполнены требования этого Framework и собраны предусмотренные подтверждения. Это не юридическое разрешение, не официальная сертификация, не гарантия безопасности изделия и не замена заключению лицензированного специалиста, регулятора или иного уполномоченного лица. Если норма/закон/процедура требует такого заключения, `allowed` невозможно без него.
 
 **Границы, которые нельзя смешивать.**
 
@@ -243,12 +264,12 @@
 
 **Правила.**
 
-- Framework считает практическое действие (`buy`/`adapt`/`build`/`hybrid`/`repair`/`process_change`) допустимым только при `action_gate=allowed` или `conditional` и заданном `chosen_option_id`; `FINAL`/`CONDITIONAL` сами по себе действия не разрешают, `PENDING` может назвать ведущий вариант, но не разрешает действие. `allowed`/`conditional` не являются официальным допуском.
+- Framework считает практическое действие (`buy`/`adapt`/`build`/`hybrid`/`repair`/`process_change`) допустимым только при `action_gate=allowed` или `allowed_with_conditions` и заданном `chosen_option_id`; `FINAL`/`CONDITIONAL` сами по себе действия не разрешают, `PENDING` может назвать ведущий вариант, но не разрешает действие. `allowed`/`allowed_with_conditions` не являются официальным допуском. `requires_owner_decision` не является `blocked`: исследование полезно, но окончательное D2-решение не получено; агент не подменяет его своим.
 - `CONDITIONAL` без условий — ошибка; условие без Claim/Unknown и триггера — ошибка. Открытый precondition в `CONDITIONAL` — ошибка: это `PENDING`; `precondition.status=failed` — `BLOCKED`; `mandatory_requirements.status=open` — `PENDING` с `action_gate=competent_confirmation_required`, если не хватает подтверждения.
 - `BLOCKED` не маскируется под `CONDITIONAL`: обязательное измерение/сертификат нельзя «принять как риск»; отсутствие компетентного подтверждения — не condition, а `action_gate=competent_confirmation_required`.
 - `PARTIALLY_VERIFIED` в `claim_ids` понижает статус до `CONDITIONAL`/`PENDING`/`PRELIMINARY`; существенная непроверенная H — `PENDING`/`PRELIMINARY` (только коммерческая/качественная — `CONDITIONAL`); существенная A — не `FINAL`, A о безопасности/совместимости/реализуемости — `PENDING`.
 - Если required review отсутствует, результат выдаётся, но `FINAL` запрещён: для E2/E3 decision claims — `PRELIMINARY`, для необязательного ревью — `CONDITIONAL` с `review_limitation`.
-- `mode=analysis`: `outcome=inform`, `chosen_option_id=null`, `leading_option_id=null`, `no_action_reason=analysis`, `action_gate=forbidden` (режим не даёт допуска к действию); `FINAL` разрешён при закрытых вопросах, полных claim/hypothesis ids и отсутствии существенных A; искусственные `wait`/`refuse` не добавляются. Для задач выбора `Decision` обязателен.
+- `mode=analysis`: `outcome=inform`, `chosen_option_id=null`, `leading_option_id=null`, `no_action_reason=analysis`, `action_gate=blocked` (режим не даёт допуска к действию); `FINAL` разрешён при закрытых вопросах, полных claim/hypothesis ids и отсутствии существенных A; искусственные `wait`/`refuse` не добавляются. Для задач выбора `Decision` обязателен.
 - Если решения нет, `chosen_option_id=null`, `outcome=undecided`, а `no_action_reason` объясняет причину (`insufficient`, `blocked`, `pending`, `preliminary`, `draft`, `analysis`). Для `PENDING`/`PRELIMINARY` ведущий вариант может быть указан в `leading_option_id`, но это не выбор и не допуск. `INSUFFICIENT`/`BLOCKED` не ссылаются на `do_nothing` и не маскируют отсутствие выбора.
 - `wait`/`refuse` допустимы только при выбранном включённом `do_nothing`, который прошёл проверку безопасности §4, не создаёт недопустимого R3-риска и не нарушает `mandatory_requirements`/`preconditions`. `wait` недействителен без триггера/даты возврата; `refuse` — только если бездействие окончательно. Если `do_nothing` исключён, небезопасен или недопустим, `wait`/`refuse` недействительны; используются `undecided` и соответствующий статус (`BLOCKED`/`INSUFFICIENT`/`PENDING`), а отчёт указывает безопасный следующий шаг.
 - При `chosen_option_id!=null` `no_action_reason=null`, а `leading_option_id=null`; `no_action_reason` и `leading_option_id` заполняются только при отсутствии выбора. `FINAL`/`CONDITIONAL` с `outcome=undecided` или `chosen_option_id=null` для action недопустимы; `outcome=inform` допустим только для `mode=analysis`, а `FINAL` для analysis требует `outcome=inform`. `leading_option_id` никогда не подменяет выбор.
@@ -316,17 +337,17 @@
 
 | Ситуация | Минимальная проверка | Флаг `action_gate` |
 |---|---|---|
-| R1/R2 без безопасности и закона | adversarial second pass или fresh context | `allowed`/`conditional` как флаг Framework, не официальный допуск |
+| R1/R2 без безопасности и закона | adversarial second pass или fresh context | `allowed`/`allowed_with_conditions` как флаг Framework, не официальный допуск |
 | R3; норма/сертификация/процедура требует внешнего заключения | внешний компетентный специалист | только после заключения; иначе `competent_confirmation_required` |
 | R3; внешняя норма не требует, но характер риска требует компетентности | компетентный специалист; внутренний — только в домене, утверждённом владельцем, иначе внешний | после подтверждения; иначе `competent_confirmation_required` |
 | R3; измерение закрыто, норма не требует внешнего | документированная внутренняя компетентная проверка только в домене, утверждённом владельцем; до утверждения — `competent_confirmation_required` | `allowed` только после такого подтверждения и если scope/процедура позволяют; до утверждения `allowed` не выставляется |
-| компетентности/проверки нет | исследование выдаётся с `review_limitation` | `competent_confirmation_required` или `forbidden` |
+| компетентности/проверки нет | исследование выдаётся с `review_limitation` | `competent_confirmation_required` или `blocked` |
 
 **Правила.**
 
 - Самостоятельный повторный проход не называется независимым ревью; в артефакте фиксируются `reviewer_context` (`adversarial_second_pass`/`fresh_context`/`external`), `competence` (`general`/`competent`) и `independence` (`internal`/`external`).
 - E2 требует `fresh_context`; E3 — `fresh_context` + компетентное подтверждение. Внешний эксперт обязателен, если это предписано нормой/сертификацией/процедурой или требуется характером риска; `fresh_context` сам по себе не является компетентностью для безопасности. Для остальных R3 платный эксперт не обязателен только при подтверждённой владельцем применимости внутренней проверки; иначе действует `competent_confirmation_required`.
-- Если требуемого ревью или компетентности нет, исследование всё равно выдаётся; статус ограничивается (`PRELIMINARY`/`PENDING` + `review_limitation`), `action_gate=competent_confirmation_required` или `forbidden`, без формулировок «безопасно/разрешено».
+- Если требуемого ревью или компетентности нет, исследование всё равно выдаётся; статус ограничивается (`PRELIMINARY`/`PENDING` + `review_limitation`), `action_gate=competent_confirmation_required` или `blocked`, без формулировок «безопасно/разрешено».
 - Артефакт ревью привязан к тексту Claim (хеш), `question_id` и критерию, SHA `decision.json`; изменение объекта аннулирует ревью. Автор не ревьюит свой артефакт в E2/E3.
 - Компетентность ревьюера объявляется (`domain`, `basis`, `competence`), но не проверяется машинно; качество ревью оценивает владелец или внешний эксперт. Внутренняя документированная проверка достаточна только в домене, который владелец явно утвердил, и только там, где нет обязательного внешнего заключения; до утверждения она не даёт `allowed`.
 - Валидатор не объявляется доказательством истинности: он подтверждает процедуру и связи, а не правильность инженерного вывода.
@@ -339,9 +360,9 @@
 
 ## 12. Пауза и продолжение
 
-`manifest.progress` — единственный источник истины о текущем прогрессе: `stage`, `completed_steps[]`, `remaining_steps[]`, `next_action{type,description,target}`, `waiting_for_user{question,needed_since}`, `stale_evidence_ids[]`, `updated_at`. Остальные файлы на прогресс не претендуют.
+`manifest.progress` — единственный источник истины о текущем прогрессе: `stage`, `completed_steps[]`, `remaining_steps[]`, `next_action{type,description,target}`, `waiting_for_user{question_id,batch_id,needed_since,resume_action}`, `last_impact_id`, `stale_evidence_ids[]`, `updated_at`. Остальные файлы на прогресс не претендуют.
 
-**Правила.** Продолжение читает `brief` → `progress` → `decision` → реестры, затем перепроверяет свежесть и статусы. `manifest.pipeline` в 2.0 — журнал/проекция девяти шагов, а не второе состояние: он не может независимо менять `progress`; при расхождении `progress` побеждает, проекция перестраивается. Если `progress` отсутствует (старый архив), он восстанавливается из `pipeline` и не пишется, пока не пройден следующий гейт; двух конкурирующих состояний нет. Устаревший decision claim или новый Unknown понижает решение до `CONDITIONAL`/`PENDING`/`PRELIMINARY` и попадает в `next_action`. `waiting_for_user` содержит один вопрос, без которого нельзя двигаться. Runtime B остаётся точкой расширения при измеренной потребности.
+**Правила.** Продолжение читает `brief` → `progress` → `decision` → реестры, затем перепроверяет свежесть и статусы. `manifest.pipeline` в 2.0 — журнал/проекция девяти шагов, а не второе состояние: он не может независимо менять `progress`; при расхождении `progress` побеждает, проекция перестраивается. Если `progress` отсутствует (старый архив), он восстанавливается из `pipeline` и не пишется, пока не пройден следующий гейт; двух конкурирующих состояний нет. Устаревший decision claim или новый Unknown понижает решение до `CONDITIONAL`/`PENDING`/`PRELIMINARY` и попадает в `next_action`. `waiting_for_user` содержит ссылку на один вопрос, без которого нельзя двигаться, и не дублирует его текст; при наличии полезного действия он `null`, даже если вопрос `queued`. Ответ владельца применяется идемпотентно, создаёт `ImpactReport` и не перезапускает всё исследование. Runtime B остаётся точкой расширения при измеренной потребности.
 
 ## 13. Что берём из Autopilot
 
@@ -349,36 +370,37 @@
 
 ## 14. Граница MVP
 
-**Входит.** Семь стадий; `options.json`; Decision Questions с планками; происхождение Claim `origin/method`; `Evidence.offer/measurement/document`; HYPOTHESIS/ASSUMPTION с falsifier и materiality; `decision.json` со статусами, `action_gate`, отсутствием выбора (`chosen_option_id=null`/`outcome=undecided`) и границами `CONDITIONAL`/`PENDING`/`BLOCKED`; проверка безопасности `do_nothing`; риск/режим; TCO/`L`/`upfront_action_cost`; `p0/p1` и `r2/r3`; рынок UA; P0/P1/P2; MEMO-профиль; `report.md` с двумя уровнями; `manifest.progress`; совместимость схем 1.0/2.0; фикстуры E1–E9.
+**Входит.** Семь стадий; `options.json`; Decision Questions с планками; происхождение Claim `origin/method`; `Evidence.offer/measurement/document`; HYPOTHESIS/ASSUMPTION с falsifier и materiality; `decision.json` со статусами, `action_gate`, отсутствием выбора (`chosen_option_id=null`/`outcome=undecided`) и границами `CONDITIONAL`/`PENDING`/`BLOCKED`; проверка безопасности `do_nothing`; риск/режим; TCO/`L`/`upfront_action_cost`; `p0/p1` и `r2/r3`; рынок UA; P0/P1/P2; MEMO-профиль; `report.md` с двумя уровнями; `manifest.progress`; **Brief v2 с `owner_inputs[]`; `coverage.owner_questions[]`; `ImpactReport`; три уровня достаточности; противоречия в `unknowns.jsonl`**; совместимость схем 1.0/2.0; фикстуры E1–E9.
 
-**Отложено.** Runtime B; параллельные исследователи; автоматический обход рынка; полный парсинг чисел; внешние крипто-аттестации; доменные протоколы испытаний; дашборды. Параллельные исследователи не входят: не решены слияние источников и конфликтов, уникальность Claim ID, атрибуция авторства; выигрыш не измерен. Один исследователь + отдельный ревьюер покрывает MVP. База — Skill 1.3.2 и валидатор 1.1.0; расширение, не замена.
+**Отложено.** Runtime B; параллельные исследователи; автоматический обход рынка; полный парсинг чисел; внешние крипто-аттестации; доменные протоколы испытаний; дашборды. Параллельные исследователи не входят: не решены слияние источников и конфликтов, уникальность Claim ID, атрибуция авторства; выигрыш не измерен. Один исследователь + отдельный ревьюер покрывает MVP. База — Skill 1.3.2 и валидатор 1.1.0; расширение, не замена. Протокол взаимодействия — файловый, без нового runtime.
 
 ## 15. Соответствие Skill и совместимость архивов
 
 | Сейчас | В v1 | Изменение |
 |---|---|---|
-| `brief.json` | + `owner_inputs[]`, `constraints`, `risk`, `thresholds`, `freshness_policy` | расширение |
+| `brief.json` | + `schema_version=2.0`, `brief_version`, `owner_inputs[]`, `fields`, `constraints`, `success_criteria`, `risk`, `thresholds`, `freshness_policy`, `impact_reports[]` | расширение; `story_raw`/`target`/`objective` legacy сохраняются |
 | `plan.md` | план с Decision Questions и планками | содержание |
-| `coverage.json` | поля `question`, `status`, `applicability` сохраняются; + `bar`, `assessment`, `review`, `hypothesis_ids`, `assumption_ids` | расширение |
+| `coverage.json` | поля `question`, `status`, `applicability` сохраняются; + `bar`, `assessment`, `review`, `hypothesis_ids`, `assumption_ids`; + `owner_questions[]` | расширение; `questions[]` — Decision Questions, `owner_questions[]` — взаимодействие |
 | `sources.jsonl` | `authority`, `independence_group` переиспользуются; + `source_type`, `region`, `publisher`; нет `independence_group` — не независимый источник, не автозаполняется | аддитивно |
 | `claims.jsonl` | + `origin`, `method`, `derived_from`, `origin_mix`, `materiality`, `falsifier`; + тип `ASSUMPTION`; `ACCEPTED` — только owner, не ASSUMPTION; `basis` упразднено | аддитивно |
-| `unknowns.jsonl` | + `blocking{scope,target_ids,reason}` | аддитивно |
+| `unknowns.jsonl` | + `type`, `priority`, `resolution`, `decision_right`, `risk_authority`, `next_action`, `test_plan`, `blocking{scope,target_ids,reason}`, `contradiction` | аддитивно; противоречия — `type=contradiction` |
 | `reviews/*.json` | + привязка к вопросу/решению, `reviewer_context`, `competence`, `independence` | расширение |
 | `report.md` | §0, §8, таблицы гипотез/допущений | расширение |
-| `manifest.json` | + `progress`, `validator_version`, `schema_version=2.0`; `pipeline` — 9 шагов, журнал/проекция, не второе состояние | аддитивно |
+| `manifest.json` | + `progress{stage,next_action,waiting_for_user{question_id,batch_id,needed_since,resume_action},last_impact_id}`, `validator_version`, `schema_version=2.0`; `pipeline` — 9 шагов, журнал/проекция, не второе состояние | аддитивно |
 | валидатор | профиль MEMO, новые проверки, ветка legacy 1.0 | расширение |
 | шаблоны | `options.json`, `decision.json`, отчёт | новые |
 
-**Совместимость.** 11 существующих корневых файлов остаются; `options.json` и `decision.json` добавляются как обязательные только для P2/schema 2.0. Девять шагов `manifest.pipeline` не меняются: `decision` создаётся внутри `report_generation`, десятого шага нет. Старый архив схемы 1.0 читается в режиме legacy: без `origin/method` (они `unknown`, не `external`), без `progress`, без новых проверок; старые HYPOTHESIS без falsifier остаются legacy и не поддерживают новое decision; автоматически архив не переписывается и не получает `FINAL`. Миграция — только при осознанном переводе в 2.0: добавить поля, не подставляя происхождение автоматически. `skill_version`, `validator_version`, `schema_version` — разные поля. Единственный источник истины о прогрессе — `manifest.progress`; `pipeline` в 2.0 — производная проекция, а не независимо изменяемое состояние; при расхождении `progress` побеждает. При отсутствии `progress` (legacy 1.0) он восстанавливается из `pipeline`, но не оба одновременно.
+**Совместимость.** 11 существующих корневых файлов остаются; `options.json` и `decision.json` добавляются как обязательные только для P2/schema 2.0. Девять шагов `manifest.pipeline` не меняются: `decision` создаётся внутри `report_generation`, десятого шага нет. `coverage.owner_questions[]` — аддитивный массив внутри существующего `coverage.json`, а не новый корневой файл; `pending_questions` не хранится. Нормативный контракт полей и статусов — [BRIEF-AND-INTERVIEW-SPEC.md](BRIEF-AND-INTERVIEW-SPEC.md). Старый архив схемы 1.0 читается в режиме legacy: без `origin/method` (они `unknown`, не `external`), без `progress`, без новых проверок; старые HYPOTHESIS без falsifier остаются legacy и не поддерживают новое decision; автоматически архив не переписывается и не получает `FINAL`. Миграция — только при осознанном переводе в 2.0: добавить поля, не подставляя происхождение автоматически. `skill_version`, `validator_version`, `schema_version` — разные поля. Единственный источник истины о прогрессе — `manifest.progress`; `pipeline` в 2.0 — производная проекция, а не независимо изменяемое состояние; при расхождении `progress` побеждает. При отсутствии `progress` (legacy 1.0) он восстанавливается из `pipeline`, но не оба одновременно.
 
 ## 16. Принятые решения, гипотезы и Implementation Spec
 
-**Принято:** C+ без runtime; семь стадий; четыре реестра; `options.json`/`decision.json`; `origin`+`method` вместо `basis`; HYPOTHESIS и ASSUMPTION существенны по умолчанию; `CONDITIONAL` разрешает только отслеживаемое условие, предварительное требование — `PENDING`, обязательное — `BLOCKED`; `Evidence.offer`/`measurement`/`document`; рынок UA и landed cost/TCO; TCO и `L` разделены, `upfront_action_cost` ограничивает P0/P1; `p0/p1` — профили, `r2/r3` — риск; `action_gate` — флаг Framework, не официальный допуск; R3-внутреннее ревью — только после утверждения владельцем, до этого `competent_confirmation_required`; `progress` — единственный источник, `pipeline` — проекция; `do_nothing` — только выбранный и безопасный вариант, отсутствие выбора — `chosen_option_id=null`/`outcome=undecided`; `wait/refuse` — только безопасный включённый `do_nothing`; P1 — отдельный MEMO, P2 — `analysis` без искусственного `wait`; старые архивы — legacy без автоподстановки происхождения.
+**Принято:** C+ без runtime; семь стадий; четыре реестра; `options.json`/`decision.json`; `origin`+`method` вместо `basis`; HYPOTHESIS и ASSUMPTION существенны по умолчанию; `CONDITIONAL` разрешает только отслеживаемое условие, предварительное требование — `PENDING`, обязательное — `BLOCKED`; `Evidence.offer`/`measurement`/`document`; рынок UA и landed cost/TCO; TCO и `L` разделены, `upfront_action_cost` ограничивает P0/P1; `p0/p1` — профили, `r2/r3` — риск; `action_gate` — флаг Framework, не официальный допуск; R3-внутреннее ревью — только после утверждения владельцем, до этого `competent_confirmation_required`; `progress` — единственный источник, `pipeline` — проекция; `do_nothing` — только выбранный и безопасный вариант, отсутствие выбора — `chosen_option_id=null`/`outcome=undecided`; `wait/refuse` — только безопасный включённый `do_nothing`; P1 — отдельный MEMO, P2 — `analysis` без искусственного `wait`; **Brief v2 с неизменным сырьём и версионируемой нормализацией; `coverage.owner_questions[]` и не более одного активного `waiting`; `ImpactReport` вместо полного перезапуска; три уровня `research_ready`/`compare_ready`/`decision_ready`; противоречия в `unknowns.jsonl`; `action_gate` с `requires_owner_decision` и `blocked`**; старые архивы — legacy без автоподстановки происхождения.
 
 **Гипотезы к проверке:** (1) связка «планка + ревью» убирает ложные PASS E1/E6/E7c; (2) подмножество `decision_claims` не скрывает риск; (3) дефолты свежести не создают ложных блокировок; (4) MEMO принимается без потери доверия; (5) разделение `FINAL` и `action_gate` не создаёт ложного впечатления допуска. Вопрос о достаточности внутренней R3-проверки — не гипотеза, а решение владельца §17.3; до него действует default `competent_confirmation_required` без `allowed`.
 
 **В Implementation Spec (обязательно):**
 
+- точные JSON-схемы и enum Brief v2, `owner_inputs`, `coverage.owner_questions`, `ImpactReport`, Unknown/противоречий и трёх уровней достаточности;
 - точные JSON-схемы и enum, включая `Evidence.offer/measurement/document`, `decision.outcome/status/chosen_option_id/leading_option_id/no_action_reason/action_gate`, `financial_loss` и пороги;
 - матрица достаточности документации, сертификата, сертифицированного испытания и реального измерения; условия, когда достаточно одного, когда нужны оба; область действия сертификата и правила приёмки;
 - арифметика TCO на 1 и 3 года: периодичность затрат, базовая валюта и курс, НДС, таможня, исключение двойного учёта с `landed_total`, `N/A`/`Unknown`, округление;
@@ -386,7 +408,7 @@
 - правила `L` и `upfront_action_cost` для всех классов Option (`buy`, `adapt`, `build`, `hybrid`, `repair`, `process_change`, `do_nothing`), включая возвратную часть и `Unknown`;
 - правила валидатора и сообщения; миграция 1.0→2.0; обновление шаблонов; фикстуры E1–E9 и приёмочные тесты; версии; критерии готовности.
 
-Реализация не начинается до утверждения архитектуры и Spec.
+Implementation Spec [BRIEF-AND-INTERVIEW-SPEC.md](BRIEF-AND-INTERVIEW-SPEC.md) подготовлен как нормативный контракт; реализация не начинается до утверждения архитектуры и Spec.
 
 ## 17. Решения владельца
 
@@ -394,6 +416,6 @@
 2. Принять дефолты свежести §6 или задать свои по категориям.
 3. Утвердить, в каких доменах R3 достаточно документированной внутренней компетентной проверки, а где обязателен внешний специалист; определить критерии компетентности, независимости и документирования. До утверждения любой R3, требующий компетенции, получает `competent_confirmation_required`; внутреннее ревью не даёт `allowed`; это определяет `action_gate`.
 
-После утверждения — Implementation Spec. Реализация не начинается раньше.
+Эти три пункта — не новые вопросы редакции 5: они уже были открыты в редакции 4 и перенесены в Spec §19 без изменения смысла. После утверждения архитектуры и Spec начинается реализация; до утверждения она не начинается. Новых обязательных вопросов владельцу протокол не создаёт.
 
-**Итог.** Framework сохраняет доказательный слой Engineer Hunter и добавляет слой решения: варианты, проверяемые планки, происхождение данных, гипотезы/допущения и явный статус выбора. Валидатор проверяет процедуру и связи; ревьюер — смысл; пользователь получает рекомендацию с ценой, условиями и честно названным неизвестным.
+**Итог.** Framework сохраняет доказательный слой Engineer Hunter и добавляет слой решения и взаимодействия: варианты, проверяемые планки, происхождение данных, гипотезы/допущения, канонический журнал вопросов, impact и явный статус выбора. Валидатор проверяет процедуру и связи; ревьюер — смысл; пользователь получает рекомендацию с ценой, условиями и честно названным неизвестным.
