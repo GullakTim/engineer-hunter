@@ -1,0 +1,99 @@
+{
+  "schema_version": "2.0",
+  "research_id": "EH-PILOT-001",
+  "currency": "UAH",
+  "observed_at": "2026-11-29T19:00:00+02:00",
+  "options": [
+    {
+      "option_id": "O-001",
+      "class": "buy",
+      "label": "REPLACE",
+      "summary": "REPLACE",
+      "status": "shortlisted",
+      "key_claim_ids": [
+        "C-001"
+      ],
+      "unknown_ids": [],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 0,
+        "upfront_action_cost": 0,
+        "tco_1y": 0,
+        "tco_3y": 0,
+        "tco_components": [
+          {
+            "name": "Purchase",
+            "period": "upfront",
+            "amount": 0,
+            "basis": "offer"
+          }
+        ],
+        "tco_assumptions": [
+          "REPLACE"
+        ],
+        "tco_basis": "known-cost lower bound",
+        "unknown_cost_ids": []
+      }
+    },
+    {
+      "option_id": "O-002",
+      "class": "buy",
+      "label": "REPLACE",
+      "summary": "REPLACE",
+      "status": "candidate",
+      "key_claim_ids": [
+        "C-002"
+      ],
+      "unknown_ids": [],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 0,
+        "upfront_action_cost": 0,
+        "tco_1y": 0,
+        "tco_3y": 0,
+        "tco_components": [
+          {
+            "name": "Purchase",
+            "period": "upfront",
+            "amount": 0,
+            "basis": "offer"
+          }
+        ],
+        "tco_assumptions": [
+          "REPLACE"
+        ],
+        "tco_basis": "known-cost lower bound",
+        "unknown_cost_ids": []
+      }
+    },
+    {
+      "option_id": "O-003",
+      "class": "do_nothing",
+      "label": "Do nothing",
+      "summary": "Keep the current cleaning process.",
+      "status": "candidate",
+      "key_claim_ids": [],
+      "unknown_ids": [],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 0,
+        "upfront_action_cost": 0,
+        "tco_1y": 0,
+        "tco_3y": 0,
+        "tco_components": [
+          {
+            "name": "No purchase",
+            "period": "upfront",
+            "amount": 0,
+            "basis": "no_action"
+          }
+        ],
+        "tco_assumptions": [
+          "No device purchase; existing cleaning effort continues."
+        ],
+        "tco_basis": "explicit no-action baseline",
+        "unknown_cost_ids": []
+      }
+    }
+  ]
+}

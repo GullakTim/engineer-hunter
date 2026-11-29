@@ -1,0 +1,971 @@
+#!/usr/bin/env python3
+"""Executable P2 pilot contract and deterministic archive validator.
+
+Scope: P2_READY_DEVICE_PILOT. This is deliberately narrower than all of P2:
+one ready-made product decision, R2, no safety/legal, no P0/P1, no runtime.
+The canonical state remains files in the archive. The agent is the runtime.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+SCHEMA_VERSION = '2.0'
+VALIDATOR_VERSION = '2.0.0'
+SUPPORT_SCOPE = 'P2_READY_DEVICE_PILOT'
+REQUIRED = (
+    'README.md', 'brief.json', 'plan.md', 'tool-preflight.json', 'coverage.json',
+    'sources.jsonl', 'evidence.jsonl', 'claims.jsonl', 'unknowns.jsonl',
+    'options.json', 'decision.json', 'report.md', 'manifest.json',
+)
+REQUIRED_STEPS = ('S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6')
+STAGES = set(REQUIRED_STEPS)
+CLAIM_TYPES = {'FACT', 'OBSERVATION', 'INFERENCE', 'HYPOTHESIS', 'ASSUMPTION', 'UNKNOWN', 'CONFLICT'}
+CLAIM_STATES = {'VERIFIED', 'PARTIALLY_VERIFIED', 'UNVERIFIED', 'CONFLICTED', 'REJECTED', 'ACCEPTED'}
+ORIGINS = {'owner', 'external', 'measurement', 'agent', 'mixed'}
+METHODS = {'reported', 'observed', 'measured', 'calculated', 'inferred', 'assumed', 'hypothesized'}
+RISK_CLASSES = {'R1', 'R2', 'R3'}
+REGIMES = {'E1', 'E2', 'E3'}
+GATES = {'allowed', 'allowed_with_conditions', 'requires_owner_decision', 'competent_confirmation_required', 'blocked'}
+DECISION_STATES = {'FINAL', 'CONDITIONAL', 'PENDING', 'PRELIMINARY', 'INSUFFICIENT', 'BLOCKED'}
+OPTION_STATES = {'candidate', 'shortlisted', 'rejected', 'invalidated'}
+OPTION_CLASSES = {'buy', 'repair', 'build', 'adapt', 'hybrid', 'process_change', 'do_nothing'}
+SOURCE_TYPES = {'manufacturer', 'retailer', 'independent_review', 'owner_document', 'other'}
+EVIDENCE_KINDS = {'quote', 'observation', 'offer', 'measurement', 'document', 'empty_result'}
+
+
+class Report:
+    def __init__(self):
+        self.errors = []
+        self.warnings = []
+        self.partial = []
+
+    def error(self, message):
+        self.errors.append(message)
+
+    def warn(self, message):
+        self.warnings.append(message)
+
+    def partly(self, message):
+        self.partial.append(message)
+
+
+def now_iso():
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
+
+
+def is_iso(value):
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        datetime.fromisoformat(value.replace('Z', '+00:00'))
+        return True
+    except ValueError:
+        return False
+
+
+def is_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def is_id(value, prefix):
+    return isinstance(value, str) and re.fullmatch(prefix + r'-[A-Za-z0-9_-]+', value) is not None
+
+
+def sha_file(path: Path):
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def safe_path(root: Path, relative):
+    if not isinstance(relative, str) or not relative.strip():
+        return None
+    try:
+        path = (root / relative).resolve()
+        path.relative_to(root.resolve())
+        return path
+    except (OSError, ValueError):
+        return None
+
+
+def read_json(root: Path, name: str, report: Report):
+    path = root / name
+    try:
+        value = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, json.JSONDecodeError) as exc:
+        report.error(f'{name}: cannot read JSON: {exc}')
+        return None
+    if not isinstance(value, dict):
+        report.error(f'{name}: top-level value must be an object')
+        return None
+    return value
+
+
+def read_jsonl(root: Path, name: str, report: Report):
+    path = root / name
+    rows = []
+    try:
+        text = path.read_text(encoding='utf-8')
+    except OSError as exc:
+        report.error(f'{name}: cannot read: {exc}')
+        return rows
+    for line_no, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            report.error(f'{name}:{line_no}: invalid JSONL: {exc}')
+            continue
+        if not isinstance(row, dict):
+            report.error(f'{name}:{line_no}: record must be an object')
+            continue
+        rows.append(row)
+    return rows
+
+
+def require_text(obj, key, label, report):
+    if not is_text(obj.get(key)):
+        report.error(f'{label}.{key} must be a non-empty string')
+        return False
+    return True
+
+
+def require_time(obj, key, label, report):
+    if not is_iso(obj.get(key)):
+        report.error(f'{label}.{key} must be ISO-8601')
+        return False
+    return True
+
+
+def require_ids(obj, key, label, report, prefixes=None):
+    value = obj.get(key)
+    if not isinstance(value, list) or not all(isinstance(x, str) for x in value):
+        report.error(f'{label}.{key} must be an array of strings')
+        return []
+    if prefixes:
+        for item in value:
+            if not any(is_id(item, prefix) for prefix in prefixes):
+                report.error(f'{label}.{key}: invalid id {item!r}')
+    return value
+
+
+def unique_ids(rows, key, label, report):
+    seen = set()
+    for index, row in enumerate(rows, 1):
+        value = row.get(key)
+        if not is_text(value):
+            report.error(f'{label} #{index}: {key} is required')
+            continue
+        if value in seen:
+            report.error(f'{label}: duplicate {key} {value}')
+        seen.add(value)
+    return seen
+
+
+def index_by(rows, key):
+    return {row.get(key): row for row in rows if isinstance(row.get(key), str)}
+
+
+def validate_brief(root: Path, brief: dict, manifest: dict, report: Report):
+    if brief.get('schema_version') != SCHEMA_VERSION:
+        report.error(f'brief.schema_version must be {SCHEMA_VERSION!r}')
+    if not isinstance(brief.get('brief_version'), int) or brief.get('brief_version', 0) < 1:
+        report.error('brief.brief_version must be an integer >= 1')
+    if brief.get('research_id') != manifest.get('research_id'):
+        report.error('brief.research_id must match manifest.research_id')
+    for key in ('need_statement', 'objective'):
+        require_text(brief, key, 'brief', report)
+    if not isinstance(brief.get('target'), dict) or not is_text(brief['target'].get('name')):
+        report.error('brief.target.name is required')
+    if not isinstance(brief.get('story_raw'), dict) or not is_text(brief['story_raw'].get('input_id')):
+        report.error('brief.story_raw.input_id is required')
+    fields = brief.get('fields')
+    if not isinstance(fields, dict):
+        report.error('brief.fields must be an object')
+        fields = {}
+    if not is_number(fields.get('budget')) or fields.get('budget', 0) <= 0:
+        report.error('brief.fields.budget must be a positive number')
+    if not is_text(fields.get('currency')) or len(fields['currency']) != 3:
+        report.error('brief.fields.currency must be a three-letter code')
+    if not is_text(fields.get('region')):
+        report.error('brief.fields.region is required')
+    if not isinstance(fields.get('has_pets'), bool):
+        report.error('brief.fields.has_pets must be boolean')
+    if not isinstance(brief.get('constraints'), list) or not brief['constraints']:
+        report.error('brief.constraints must be a non-empty array')
+    if not isinstance(brief.get('success_criteria'), list) or not brief['success_criteria']:
+        report.error('brief.success_criteria must be a non-empty array')
+    status = brief.get('status')
+    if status not in {'research_ready', 'compare_ready', 'decision_ready'}:
+        report.error('brief.status must be research_ready, compare_ready or decision_ready')
+    thresholds = brief.get('thresholds')
+    if not isinstance(thresholds, dict) or thresholds.get('status') != 'unconfigured':
+        report.error('brief.thresholds.status must be unconfigured in this pilot')
+    else:
+        for key in ('p0_purchase', 'p1_purchase', 'r2_financial', 'r3_financial'):
+            if thresholds.get(key) is not None:
+                report.error(f'brief.thresholds.{key} must be null while unconfigured')
+    risk = brief.get('risk')
+    if not isinstance(risk, dict):
+        report.error('brief.risk must be an object')
+        return
+    if risk.get('class') not in RISK_CLASSES:
+        report.error('brief.risk.class must be R1, R2 or R3')
+    if risk.get('class') != 'R2':
+        report.error('P2_READY_DEVICE_PILOT supports only R2 in this release')
+    if risk.get('evidence_regime') != 'E2':
+        report.error('brief.risk.evidence_regime must be E2 in this pilot')
+    if risk.get('safety_or_legal') is not False:
+        report.error('brief.risk.safety_or_legal must be false; R3 is outside this pilot')
+    require_text(risk, 'rationale', 'brief.risk', report)
+    if risk.get('risk_authority') != 'owner':
+        report.error('brief.risk.risk_authority must be owner for R2')
+    inputs = brief.get('owner_inputs')
+    if not isinstance(inputs, list) or not inputs:
+        report.error('brief.owner_inputs must be a non-empty array')
+        return
+    input_ids = unique_ids(inputs, 'input_id', 'brief.owner_inputs', report)
+    raw_hashes = set()
+    for input_row in inputs:
+        label = 'brief.owner_inputs.' + str(input_row.get('input_id'))
+        if not is_id(input_row.get('input_id'), 'IN'):
+            report.error(f'{label}: invalid input_id')
+        for key in ('kind', 'language', 'raw_path', 'raw_sha256'):
+            require_text(input_row, key, label, report)
+        if not require_time(input_row, 'received_at', label, report):
+            pass
+        if not isinstance(input_row.get('verbatim'), bool):
+            report.error(f'{label}.verbatim must be boolean')
+        if not isinstance(input_row.get('bytes'), int) or input_row.get('bytes', -1) < 0:
+            report.error(f'{label}.bytes must be a non-negative integer')
+        if not isinstance(input_row.get('affected_ids'), list):
+            report.error(f'{label}.affected_ids must be an array')
+        raw_path = safe_path(root, input_row.get('raw_path'))
+        if raw_path is None or not raw_path.is_file():
+            report.error(f'{label}.raw_path does not exist or escapes the archive')
+        else:
+            if raw_path.stat().st_size != input_row.get('bytes'):
+                report.error(f'{label}.bytes does not match raw file size')
+            if sha_file(raw_path) != input_row.get('raw_sha256'):
+                report.error(f'{label}.raw_sha256 does not match raw file')
+            digest = input_row.get('raw_sha256')
+            if digest in raw_hashes:
+                report.error(f'{label}.raw_sha256 duplicates another owner input')
+            raw_hashes.add(digest)
+        if input_row.get('delegation') is not None:
+            delegation = input_row.get('delegation')
+            if not isinstance(delegation, dict):
+                report.error(f'{label}.delegation must be an object or null')
+            else:
+                if delegation.get('level') != 'D1':
+                    report.error(f'{label}.delegation.level must be D1')
+                require_text(delegation, 'scope', label + '.delegation', report)
+                if not isinstance(delegation.get('bounds'), list) or not delegation['bounds']:
+                    report.error(f'{label}.delegation.bounds must be a non-empty array')
+                if delegation.get('owner_input_id') != input_row.get('input_id'):
+                    report.error(f'{label}.delegation.owner_input_id must match input_id')
+        if input_row.get('risk_acceptance') is not None:
+            report.error(f'{label}.risk_acceptance is outside this pilot; use a separate owner decision')
+    story = brief.get('story_raw', {}).get('input_id') if isinstance(brief.get('story_raw'), dict) else None
+    if story not in input_ids:
+        report.error('brief.story_raw.input_id must reference owner_inputs')
+
+
+def validate_coverage(coverage: dict, brief: dict, manifest: dict, report: Report):
+    if coverage.get('schema_version') != SCHEMA_VERSION:
+        report.error(f'coverage.schema_version must be {SCHEMA_VERSION!r}')
+    questions = coverage.get('questions')
+    if not isinstance(questions, list) or not questions:
+        report.error('coverage.questions must be a non-empty array')
+        questions = []
+    qids = unique_ids(questions, 'question_id', 'coverage.questions', report)
+    for q in questions:
+        label = 'coverage.questions.' + str(q.get('question_id'))
+        if not is_id(q.get('question_id'), 'Q'):
+            report.error(f'{label}: invalid question_id')
+        for key in ('question', 'criterion', 'bar'):
+            require_text(q, key, label, report)
+        if q.get('priority') not in {'critical', 'high', 'medium', 'low'}:
+            report.error(f'{label}.priority is invalid')
+        if q.get('status') not in {'PASS', 'PARTIAL', 'BLOCKED', 'NOT_APPLICABLE'}:
+            report.error(f'{label}.status is invalid')
+        for key, prefix in (('source_ids', 'S'), ('evidence_ids', 'E'), ('claim_ids', 'C')):
+            require_ids(q, key, label, report, (prefix,))
+        if q.get('status') == 'PASS' and not (q.get('claim_ids') or q.get('evidence_ids')):
+            report.error(f'{label}: PASS requires evidence_ids or claim_ids')
+        if q.get('status') == 'PASS' and not q.get('claim_ids'):
+            report.warn(f'{label}: PASS without a linked claim is only evidence-level coverage')
+        if q.get('status') == 'NOT_APPLICABLE' and not is_text(q.get('reason')):
+            report.error(f'{label}: NOT_APPLICABLE requires reason')
+    owner_questions = coverage.get('owner_questions', [])
+    if not isinstance(owner_questions, list):
+        report.error('coverage.owner_questions must be an array')
+        owner_questions = []
+    unique_ids(owner_questions, 'question_id', 'coverage.owner_questions', report)
+    waiting = [q for q in owner_questions if q.get('status') == 'waiting']
+    if len(waiting) > 1:
+        report.error('coverage.owner_questions: at most one question may be waiting')
+    progress_waiting = manifest.get('progress', {}).get('waiting_for_user') if isinstance(manifest.get('progress'), dict) else None
+    if waiting and not isinstance(progress_waiting, dict):
+        report.error('manifest.progress.waiting_for_user must reference the waiting owner question')
+    if not waiting and progress_waiting is not None:
+        report.error('manifest.progress.waiting_for_user must be null when no question is waiting')
+    if waiting and isinstance(progress_waiting, dict):
+        if progress_waiting.get('question_id') != waiting[0].get('question_id'):
+            report.error('manifest.progress.waiting_for_user.question_id must match the waiting question')
+    for q in owner_questions:
+        label = 'coverage.owner_questions.' + str(q.get('question_id'))
+        if not is_id(q.get('question_id'), 'Q'):
+            report.error(f'{label}: invalid question_id')
+        if q.get('class') not in {'blocking', 'advisory'}:
+            report.error(f'{label}.class is invalid')
+        if q.get('round') not in {'R0', 'R1', 'R2', 'R3'}:
+            report.error(f'{label}.round is invalid')
+        if q.get('status') not in {'draft', 'queued', 'presented', 'waiting', 'answered', 'deferred', 'withdrawn', 'superseded', 'not_needed'}:
+            report.error(f'{label}.status is invalid')
+        for key in ('text', 'why_now', 'impact_if_unanswered', 'resume_action'):
+            require_text(q, key, label, report)
+        for key in ('basis_event_ids', 'linked_unknown_ids', 'linked_field_ids', 'linked_decision_question_ids', 'linked_option_ids', 'blocks_ids', 'answer_input_ids'):
+            require_ids(q, key, label, report)
+        for key in ('batch_id', 'fingerprint'):
+            require_text(q, key, label, report)
+        if not isinstance(q.get('can_continue_meanwhile'), bool):
+            report.error(f'{label}.can_continue_meanwhile must be boolean')
+        if q.get('blocking_scope') not in {'none', 'research', 'option', 'decision', 'action'}:
+            report.error(f'{label}.blocking_scope is invalid')
+        if not isinstance(q.get('information_value'), dict):
+            report.error(f'{label}.information_value must be an object')
+        else:
+            info = q['information_value']
+            for key in ('uncertainty', 'impact_weight', 'irreversibility_weight', 'score'):
+                if not is_number(info.get(key)):
+                    report.error(f'{label}.information_value.{key} must be numeric')
+        default = q.get('default')
+        if not isinstance(default, dict) or default.get('kind') not in {'recommended', 'assumption', 'none'}:
+            report.error(f'{label}.default is invalid')
+        if not require_time(q, 'created_at', label, report):
+            pass
+
+
+def validate_sources(root: Path, sources, report: Report):
+    ids = unique_ids(sources, 'source_id', 'sources', report)
+    for source in sources:
+        label = 'sources.' + str(source.get('source_id'))
+        if not is_id(source.get('source_id'), 'S'):
+            report.error(f'{label}: invalid source_id')
+        for key in ('title', 'locator', 'scope', 'access_method'):
+            require_text(source, key, label, report)
+        require_time(source, 'captured_at', label, report)
+        if source.get('retrieval_status') not in {'ok', 'empty', 'error', 'skipped'}:
+            report.error(f'{label}.retrieval_status is invalid')
+        if source.get('coverage') not in {'complete', 'partial', 'unknown'}:
+            report.error(f'{label}.coverage is invalid')
+        if source.get('source_type') not in SOURCE_TYPES:
+            report.error(f'{label}.source_type is invalid')
+        if source.get('authority') not in {'primary', 'secondary', 'owner', 'unknown'}:
+            report.error(f'{label}.authority is invalid')
+        require_text(source, 'independence_group', label, report)
+        if source.get('retrieval_status') in {'error', 'skipped', 'empty'} and not is_text(source.get('reason')):
+            report.error(f'{label}: {source.get("retrieval_status")} requires reason')
+        if source.get('retrieval_status') == 'ok':
+            if not is_text(source.get('capture_policy')):
+                report.error(f'{label}.capture_policy is required')
+            artifact = safe_path(root, source.get('artifact_path'))
+            if artifact is None or not artifact.is_file():
+                report.error(f'{label}.artifact_path must reference a captured file')
+            else:
+                if sha_file(artifact) != source.get('artifact_sha256'):
+                    report.error(f'{label}.artifact_sha256 does not match artifact')
+        if source.get('freshness_status') not in {None, 'current', 'stale', 'unknown'}:
+            report.error(f'{label}.freshness_status is invalid')
+        if source.get('freshness_status') == 'stale':
+            report.partly(f'{label} is stale; decision cannot claim freshness')
+    return ids
+
+
+def validate_coverage_links(coverage, sources_by_id, evidence_by_id, claims_by_id, report: Report):
+    questions = coverage.get('questions', []) if isinstance(coverage.get('questions'), list) else []
+    for q in questions:
+        label = 'coverage.questions.' + str(q.get('question_id'))
+        for sid in q.get('source_ids', []):
+            if sid not in sources_by_id:
+                report.error(f'{label}.source_ids references unknown {sid}')
+        for eid in q.get('evidence_ids', []):
+            if eid not in evidence_by_id:
+                report.error(f'{label}.evidence_ids references unknown {eid}')
+        for cid in q.get('claim_ids', []):
+            claim = claims_by_id.get(cid)
+            if claim is None:
+                report.error(f'{label}.claim_ids references unknown {cid}')
+            elif q.get('status') == 'PASS' and claim.get('status') not in {'VERIFIED', 'ACCEPTED'}:
+                report.error(f'{label}: PASS cannot rely on {cid} with status={claim.get("status")}')
+
+
+def validate_evidence(evidence, sources_by_id, report: Report):
+    ids = unique_ids(evidence, 'evidence_id', 'evidence', report)
+    for item in evidence:
+        label = 'evidence.' + str(item.get('evidence_id'))
+        if not is_id(item.get('evidence_id'), 'E'):
+            report.error(f'{label}: invalid evidence_id')
+        if item.get('source_id') not in sources_by_id:
+            report.error(f'{label}.source_id does not reference a source')
+            continue
+        source = sources_by_id[item['source_id']]
+        if source.get('retrieval_status') in {'error', 'skipped'}:
+            report.error(f'{label}: cannot create evidence from an {source.get("retrieval_status")} source')
+        if item.get('kind') not in EVIDENCE_KINDS:
+            report.error(f'{label}.kind is invalid')
+        for key in ('locator', 'excerpt_or_observation', 'context'):
+            require_text(item, key, label, report)
+        require_time(item, 'captured_at', label, report)
+        applicability = item.get('applicability')
+        if not isinstance(applicability, dict) or applicability.get('status') not in {'current', 'historical', 'unknown'}:
+            report.error(f'{label}.applicability.status is invalid')
+        if item.get('kind') == 'offer':
+            if not is_number(item.get('price')) or not is_text(item.get('currency')):
+                report.error(f'{label}: offer evidence needs a numeric price and currency')
+    return ids
+
+
+def validate_claim_review(root: Path, claim: dict, review_path: str, reviewer_id: str, regime: str, report: Report):
+    path = safe_path(root, review_path)
+    if path is None or not path.is_file():
+        report.error(f'claims.{claim.get("claim_id")}: review artifact is missing')
+        return
+    try:
+        review = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, json.JSONDecodeError) as exc:
+        report.error(f'claims.{claim.get("claim_id")}: invalid review artifact: {exc}')
+        return
+    if not isinstance(review, dict):
+        report.error(f'claims.{claim.get("claim_id")}: review artifact must be an object')
+        return
+    if review.get('claim_id') != claim.get('claim_id'):
+        report.error(f'claims.{claim.get("claim_id")}: review claim_id mismatch')
+    if review.get('decision') != 'confirm':
+        report.error(f'claims.{claim.get("claim_id")}: review decision must be confirm for VERIFIED')
+    if review.get('reviewer_id') == reviewer_id:
+        report.error(f'claims.{claim.get("claim_id")}: reviewer must differ from researcher')
+    if review.get('reviewer_mode') != 'internal_reviewer':
+        report.error(f'claims.{claim.get("claim_id")}: reviewer_mode must be internal_reviewer')
+    if review.get('reviewer_relationship') not in {'internal', 'external'}:
+        report.error(f'claims.{claim.get("claim_id")}: reviewer_relationship is invalid')
+    if review.get('execution_mode') not in {'fresh_context', 'adversarial_second_pass', 'subagent'}:
+        report.error(f'claims.{claim.get("claim_id")}: execution_mode is invalid')
+    if regime == 'E2' and claim.get('decision_relevant') is True and review.get('execution_mode') not in {'fresh_context', 'subagent'}:
+        report.error(f'claims.{claim.get("claim_id")}: E2 decision claim needs fresh-context review')
+    checks = review.get('checks')
+    if not isinstance(checks, dict):
+        report.error(f'claims.{claim.get("claim_id")}: review.checks is required')
+    review_ids = review.get('independent_source_ids')
+    if not isinstance(review_ids, list):
+        report.error(f'claims.{claim.get("claim_id")}: review.independent_source_ids must be an array')
+    claim_evidence = set(claim.get('evidence_ids', []))
+    for evidence_id in review.get('independent_evidence_ids', []) if isinstance(review.get('independent_evidence_ids'), list) else []:
+        if evidence_id not in claim_evidence:
+            report.error(f'claims.{claim.get("claim_id")}: review cites evidence not in claim')
+
+
+def validate_claims(root: Path, claims, evidence_by_id, sources_by_id, inputs_by_id, manifest: dict, report: Report, regime: str):
+    ids = unique_ids(claims, 'claim_id', 'claims', report)
+    for claim in claims:
+        label = 'claims.' + str(claim.get('claim_id'))
+        if not is_id(claim.get('claim_id'), 'C'):
+            report.error(f'{label}: invalid claim_id')
+        if claim.get('type') not in CLAIM_TYPES:
+            report.error(f'{label}.type is invalid')
+        if claim.get('status') not in CLAIM_STATES:
+            report.error(f'{label}.status is invalid')
+        for key in ('statement', 'scope'):
+            require_text(claim, key, label, report)
+        if claim.get('origin') not in ORIGINS:
+            report.error(f'{label}.origin is invalid')
+        if claim.get('method') not in METHODS:
+            report.error(f'{label}.method is invalid')
+        if not isinstance(claim.get('decision_relevant'), bool):
+            report.error(f'{label}.decision_relevant must be boolean')
+        if not isinstance(claim.get('numeric_claim'), bool):
+            report.error(f'{label}.numeric_claim must be boolean')
+        evidence_ids = require_ids(claim, 'evidence_ids', label, report, ('E',))
+        for evidence_id in evidence_ids:
+            if evidence_id not in evidence_by_id:
+                report.error(f'{label}.evidence_ids references unknown {evidence_id}')
+        applicability = claim.get('applicability')
+        if not isinstance(applicability, dict) or applicability.get('status') not in {'current', 'historical', 'unknown'}:
+            report.error(f'{label}.applicability.status is invalid')
+        if claim.get('type') in {'FACT', 'OBSERVATION'} and not evidence_ids and claim.get('status') != 'ACCEPTED':
+            report.error(f'{label}: {claim.get("type")} requires evidence unless owner-ACCEPTED')
+        if claim.get('type') == 'INFERENCE' and (not evidence_ids or not is_text(claim.get('reasoning'))):
+            report.error(f'{label}: INFERENCE requires evidence and reasoning')
+        if claim.get('type') in {'HYPOTHESIS', 'ASSUMPTION'} and not is_text(claim.get('falsifier')):
+            report.error(f'{label}: {claim.get("type")} requires falsifier')
+        if claim.get('status') == 'ACCEPTED':
+            if claim.get('origin') != 'owner':
+                report.error(f'{label}: ACCEPTED requires origin=owner')
+            if claim.get('method') not in {'reported', 'observed'}:
+                report.error(f'{label}: ACCEPTED requires method=reported or observed')
+            if claim.get('type') not in {'FACT', 'OBSERVATION'}:
+                report.error(f'{label}: ACCEPTED is only for owner FACT/OBSERVATION')
+            if claim.get('owner_input_id') not in inputs_by_id:
+                report.error(f'{label}: ACCEPTED requires a valid owner_input_id')
+        if claim.get('status') == 'VERIFIED':
+            review_path = claim.get('verification', {}).get('review_artifact_path') if isinstance(claim.get('verification'), dict) else None
+            if not is_text(review_path):
+                report.error(f'{label}: VERIFIED requires verification.review_artifact_path')
+            else:
+                validate_claim_review(root, claim, review_path, manifest.get('researcher_id', 'researcher'), regime, report)
+        if claim.get('status') in {'CONFLICTED', 'REJECTED'} and claim.get('decision_relevant') is True:
+            report.error(f'{label}: a decision-relevant {claim.get("status")} claim cannot support a decision')
+        if claim.get('decision_relevant') is True and claim.get('status') not in {'VERIFIED', 'ACCEPTED'}:
+            report.partly(f'{label}: decision claim is {claim.get("status")}')
+    return ids
+
+
+def validate_unknowns(unknowns, report: Report):
+    ids = unique_ids(unknowns, 'unknown_id', 'unknowns', report)
+    for item in unknowns:
+        label = 'unknowns.' + str(item.get('unknown_id'))
+        if not is_id(item.get('unknown_id'), 'U'):
+            report.error(f'{label}: invalid unknown_id')
+        if item.get('type') not in {'unknown', 'contradiction'}:
+            report.error(f'{label}.type is invalid')
+        for key in ('question', 'status', 'priority'):
+            require_text(item, key, label, report)
+        if item.get('priority') not in {'critical', 'high', 'medium', 'low'}:
+            report.error(f'{label}.priority is invalid')
+        if item.get('status') not in {'open', 'in_progress', 'resolved', 'blocked', 'accepted_risk'}:
+            report.error(f'{label}.status is invalid')
+        blocking = item.get('blocking')
+        if blocking is not None and not isinstance(blocking, dict):
+            report.error(f'{label}.blocking must be an object or null')
+        if item.get('status') == 'open' and item.get('priority') == 'critical':
+            report.partly(f'{label}: open critical unknown')
+    return ids
+
+
+def validate_manifest_artifacts(root: Path, manifest: dict, report: Report):
+    artifacts = manifest.get('artifacts')
+    if not isinstance(artifacts, list) or not artifacts:
+        report.error('manifest.artifacts must be refreshed before validation')
+        return
+    recorded = {}
+    for item in artifacts:
+        if not isinstance(item, dict) or not is_text(item.get('path')):
+            report.error('manifest.artifacts contains an invalid entry')
+            continue
+        recorded[item['path']] = item
+    for rel, item in recorded.items():
+        path = safe_path(root, rel)
+        if path is None or not path.is_file():
+            report.error(f'manifest.artifacts references missing file: {rel}')
+            continue
+        if sha_file(path) != item.get('sha256'):
+            report.error(f'manifest.artifacts hash mismatch: {rel}')
+    actual = set()
+    for path in root.rglob('*'):
+        if path.is_file() and path.name not in {'manifest.json', 'validation-report.json'}:
+            actual.add(path.relative_to(root).as_posix())
+    if set(recorded) != actual:
+        missing = sorted(actual - set(recorded))
+        extra = sorted(set(recorded) - actual)
+        if missing:
+            report.error('manifest.artifacts does not list: ' + ', '.join(missing[:8]))
+        if extra:
+            report.error('manifest.artifacts lists missing files: ' + ', '.join(extra[:8]))
+
+
+def refresh_manifest_v2(root: Path):
+    path = root / 'manifest.json'
+    manifest = json.loads(path.read_text(encoding='utf-8'))
+    items = []
+    for file in sorted(p for p in root.rglob('*') if p.is_file() and not p.is_symlink()):
+        rel = file.relative_to(root).as_posix()
+        if rel in {'manifest.json', 'validation-report.json'}:
+            continue
+        items.append({'path': rel, 'sha256': sha_file(file), 'size_bytes': file.stat().st_size})
+    manifest['artifacts'] = items
+    manifest['updated_at'] = now_iso()
+    atomic_write(path, json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+    return manifest
+
+
+def atomic_write(path: Path, content: str):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix='.tmp-', dir=str(path.parent))
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8', newline='') as stream:
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_name, path)
+    finally:
+        if os.path.exists(temp_name):
+            try:
+                os.unlink(temp_name)
+            except OSError:
+                pass
+
+
+def validate_v2(root: Path):
+    report = Report()
+    if not root.is_dir():
+        return _result(report, 'BLOCKED', manifest={})
+    for name in REQUIRED:
+        if not (root / name).is_file():
+            report.error(f'Missing required file: {name}')
+    if report.errors:
+        return _result(report, 'BLOCKED', manifest={})
+    manifest = read_json(root, 'manifest.json', report)
+    brief = read_json(root, 'brief.json', report)
+    coverage = read_json(root, 'coverage.json', report)
+    options = read_json(root, 'options.json', report)
+    decision = read_json(root, 'decision.json', report)
+    tool_preflight = read_json(root, 'tool-preflight.json', report)
+    if not all(isinstance(x, dict) for x in (manifest, brief, coverage, options, decision, tool_preflight)):
+        return _result(report, 'BLOCKED', manifest=manifest or {})
+    sources = read_jsonl(root, 'sources.jsonl', report)
+    evidence = read_jsonl(root, 'evidence.jsonl', report)
+    claims = read_jsonl(root, 'claims.jsonl', report)
+    unknowns = read_jsonl(root, 'unknowns.jsonl', report)
+    if manifest.get('schema_version') != SCHEMA_VERSION:
+        report.error(f'manifest.schema_version must be {SCHEMA_VERSION!r}')
+    if manifest.get('profile') != 'P2':
+        report.error('manifest.profile must be P2 in this pilot')
+    if manifest.get('support_scope') != SUPPORT_SCOPE:
+        report.error(f'manifest.support_scope must be {SUPPORT_SCOPE!r}')
+    for key in ('research_id', 'researcher_id'):
+        require_text(manifest, key, 'manifest', report)
+    if not isinstance(manifest.get('target'), dict) or not is_text(manifest['target'].get('name')):
+        report.error('manifest.target.name is required')
+    require_time(manifest, 'created_at', 'manifest', report)
+    require_time(manifest, 'updated_at', 'manifest', report)
+    if manifest.get('research_status') not in {'COMPLETE', 'PARTIAL', 'BLOCKED'}:
+        report.error('manifest.research_status is invalid')
+    progress = manifest.get('progress')
+    if not isinstance(progress, dict):
+        report.error('manifest.progress is required')
+        progress = {}
+    if progress.get('stage') not in STAGES:
+        report.error('manifest.progress.stage is invalid')
+    completed = progress.get('completed_steps')
+    if not isinstance(completed, list) or any(step not in STAGES for step in completed):
+        report.error('manifest.progress.completed_steps is invalid')
+    else:
+        if len(completed) != len(set(completed)):
+            report.error('manifest.progress.completed_steps contains duplicates')
+        if progress.get('stage') == 'S6' and not set(REQUIRED_STEPS).issubset(set(completed)):
+            report.partly('manifest.progress.stage is S6 but not all S0-S6 steps are completed')
+    if not isinstance(progress.get('remaining_steps'), list):
+        report.error('manifest.progress.remaining_steps must be an array')
+    if not isinstance(progress.get('stale_evidence_ids'), list):
+        report.error('manifest.progress.stale_evidence_ids must be an array')
+    if not isinstance(progress.get('next_action'), dict) or not is_text(progress['next_action'].get('type')):
+        report.error('manifest.progress.next_action is required')
+    require_time(progress, 'updated_at', 'manifest.progress', report)
+    validate_brief(root, brief, manifest, report)
+    validate_coverage(coverage, brief, manifest, report)
+    source_ids = validate_sources(root, sources, report)
+    sources_by_id = index_by(sources, 'source_id')
+    evidence_ids = validate_evidence(evidence, sources_by_id, report)
+    evidence_by_id = index_by(evidence, 'evidence_id')
+    inputs_by_id = index_by(brief.get('owner_inputs', []), 'input_id') if isinstance(brief.get('owner_inputs'), list) else {}
+    claims_ids = validate_claims(root, claims, evidence_by_id, sources_by_id, inputs_by_id, manifest, report, brief.get('risk', {}).get('evidence_regime', 'E2'))
+    claims_by_id = index_by(claims, 'claim_id')
+    validate_coverage_links(coverage, sources_by_id, evidence_by_id, claims_by_id, report)
+    unknowns_ids = validate_unknowns(unknowns, report)
+    validate_options(options, brief, claims, unknowns, report)
+    validate_decision(decision, brief, options, claims, unknowns, progress, report)
+    validate_tool_preflight(tool_preflight, root, report)
+    validate_report(root, decision, report)
+    validate_manifest_artifacts(root, manifest, report)
+    gate = 'BLOCKED' if report.errors else ('PARTIAL' if report.partial else 'PASS')
+    return _result(report, gate, manifest=manifest, brief=brief, decision=decision, counts={
+        'sources': len(sources), 'evidence': len(evidence), 'claims': len(claims),
+        'unknowns': len(unknowns), 'options': len(options.get('options', [])),
+    })
+
+
+def _result(report: Report, gate: str, manifest=None, brief=None, decision=None, counts=None):
+    return {
+        'validator': 'Engineer Hunter P2 Pilot Validator',
+        'validator_version': VALIDATOR_VERSION,
+        'schema_version': SCHEMA_VERSION,
+        'support_scope': SUPPORT_SCOPE,
+        'profile': (manifest or {}).get('profile', 'P2'),
+        'final_gate': gate,
+        'structural_status': 'FAIL' if report.errors else 'PASS',
+        'decision_status': (decision or {}).get('status'),
+        'action_gate': (decision or {}).get('action_gate'),
+        'counts': counts or {}, 
+        'errors': report.errors,
+        'warnings': report.warnings,
+        'partial_reasons': report.partial,
+    }
+
+
+def validate_tool_preflight(doc, root, report):
+    if not is_text(doc.get('platform')) or not is_iso(doc.get('checked_at')):
+        report.error('tool-preflight.json must contain platform and ISO-8601 checked_at')
+    capabilities = doc.get('capabilities')
+    if not isinstance(capabilities, list) or not capabilities:
+        report.error('tool-preflight.json must contain a non-empty capabilities array')
+        return
+    for cap in capabilities:
+        if not isinstance(cap, dict) or not is_text(cap.get('capability')):
+            report.error('tool-preflight capability name is required')
+            continue
+        if cap.get('status') not in {'AVAILABLE_VERIFIED', 'AVAILABLE_NOT_TESTED', 'UNAVAILABLE', 'AUTH_REQUIRED', 'NOT_REQUIRED', 'BLOCKED'}:
+            report.error(f'tool-preflight {cap.get("capability")}: invalid status')
+        if cap.get('status') == 'AVAILABLE_VERIFIED' and (not is_text(cap.get('verification_method')) or not is_text(cap.get('observed_result'))):
+            report.error(f'tool-preflight {cap.get("capability")}: verification is required')
+
+
+def validate_report(root, decision, report):
+    try:
+        text = (root / 'report.md').read_text(encoding='utf-8')
+    except OSError as exc:
+        report.error(f'report.md: cannot read: {exc}')
+        return
+    headings = ('## 0.', '## 1.', '## 2.', '## 3.', '## 4.', '## 5.', '## 6.', '## 7.', '## 8.')
+    for heading in headings:
+        if heading not in text:
+            report.error(f'report.md is missing heading {heading}')
+    for key in ('decision_id', 'status', 'action_gate'):
+        value = decision.get(key)
+        if isinstance(value, str) and value not in text:
+            report.error(f'report.md must mention decision {key}={value}')
+    chosen = decision.get('chosen_option_id')
+    if isinstance(chosen, str) and chosen not in text:
+        report.error(f'report.md must mention chosen option {chosen}')
+    if not isinstance(decision.get('chosen_option_id'), str):
+        leading = decision.get('leading_option_id')
+        if isinstance(leading, str) and leading not in text:
+            report.error(f'report.md must mention leading option {leading}')
+
+
+def validate_options(options, brief, claims, unknowns, report):
+    if options.get('schema_version') != SCHEMA_VERSION:
+        report.error(f'options.schema_version must be {SCHEMA_VERSION!r}')
+    currency = options.get('currency')
+    if not is_text(currency) or len(currency) != 3:
+        report.error('options.currency must be a three-letter code')
+    elif isinstance(brief.get('fields'), dict) and options.get('currency') != brief['fields'].get('currency'):
+        report.error('options.currency must match brief.fields.currency')
+    rows = options.get('options')
+    if not isinstance(rows, list) or len(rows) < 3:
+        report.error('options.options must contain at least three options (including do_nothing)')
+        return
+    ids = unique_ids(rows, 'option_id', 'options.options', report)
+    claim_ids = {c.get('claim_id') for c in claims}
+    unknown_ids = {u.get('unknown_id') for u in unknowns}
+    active = []
+    for option in rows:
+        label = 'options.' + str(option.get('option_id'))
+        if not is_id(option.get('option_id'), 'O'):
+            report.error(f'{label}: invalid option_id')
+        if option.get('class') not in OPTION_CLASSES:
+            report.error(f'{label}.class is invalid')
+        if option.get('status') not in OPTION_STATES:
+            report.error(f'{label}.status is invalid')
+        for key in ('label', 'summary'):
+            require_text(option, key, label, report)
+        require_ids(option, 'key_claim_ids', label, report, ('C',))
+        require_ids(option, 'unknown_ids', label, report, ('U',))
+        for claim_id in option.get('key_claim_ids', []):
+            if claim_id not in claim_ids:
+                report.error(f'{label}.key_claim_ids references unknown {claim_id}')
+        for unknown_id in option.get('unknown_ids', []):
+            if unknown_id not in unknown_ids:
+                report.error(f'{label}.unknown_ids references unknown {unknown_id}')
+        if option.get('status') in {'candidate', 'shortlisted'}:
+            active.append(option)
+        if option.get('status') == 'rejected' and not is_text(option.get('rejection_reason')):
+            report.error(f'{label}: rejected option requires rejection_reason')
+        cost = option.get('cost_model')
+        if option.get('status') in {'candidate', 'shortlisted'} and not isinstance(cost, dict):
+            report.error(f'{label}.cost_model is required for active options')
+            continue
+        if not isinstance(cost, dict):
+            continue
+        if cost.get('currency') != currency:
+            report.error(f'{label}.cost_model.currency must match options.currency')
+        for key in ('price_uah', 'upfront_action_cost'):
+            if not is_number(cost.get(key)) or cost.get(key, -1) < 0:
+                report.error(f'{label}.cost_model.{key} must be a non-negative number')
+        for key in ('tco_1y', 'tco_3y'):
+            if not is_number(cost.get(key)) or cost.get(key, -1) < 0:
+                report.error(f'{label}.cost_model.{key} must be a non-negative number; use an explicit unknown, not a silent zero')
+        if is_number(cost.get('tco_1y')) and is_number(cost.get('tco_3y')) and cost['tco_3y'] < cost['tco_1y']:
+            report.error(f'{label}: tco_3y cannot be below tco_1y')
+        components = cost.get('tco_components')
+        if not isinstance(components, list) or not components:
+            report.error(f'{label}.cost_model.tco_components must be a non-empty array')
+        else:
+            for component in components:
+                if not isinstance(component, dict):
+                    report.error(f'{label}.tco_components must contain objects')
+                    continue
+                for key in ('name', 'period', 'basis'):
+                    if not is_text(component.get(key)):
+                        report.error(f'{label}.tco_components.{key} is required')
+                if not is_number(component.get('amount')) or component.get('amount', -1) < 0:
+                    report.error(f'{label}.tco_components.amount must be non-negative')
+        if not isinstance(cost.get('tco_assumptions'), list) or not cost['tco_assumptions']:
+            report.error(f'{label}.cost_model.tco_assumptions must be a non-empty array')
+        if not is_text(cost.get('tco_basis')):
+            report.error(f'{label}.cost_model.tco_basis is required')
+        if not isinstance(cost.get('unknown_cost_ids'), list):
+            report.error(f'{label}.cost_model.unknown_cost_ids must be an array')
+    active_ids = {o.get('option_id') for o in active}
+    if len(active) < 3:
+        report.error('at least three active options are required for compare_ready')
+    if not any(o.get('class') == 'do_nothing' for o in active):
+        report.error('a genuine do_nothing option must be active in this pilot')
+    if not any(o.get('class') != 'do_nothing' for o in active):
+        report.error('at least one action option must be active')
+    if not any(o.get('status') == 'shortlisted' and o.get('class') != 'do_nothing' for o in active):
+        report.error('at least one action option must be shortlisted')
+
+
+def validate_decision(decision, brief, options, claims, unknowns, progress, report):
+    if decision.get('schema_version') != SCHEMA_VERSION:
+        report.error(f'decision.schema_version must be {SCHEMA_VERSION!r}')
+    for key in ('decision_id', 'summary'):
+        require_text(decision, key, 'decision', report)
+    if not is_id(decision.get('decision_id'), 'DEC'):
+        report.error('decision.decision_id must use the DEC- prefix')
+    for alias in ('selected_option_id', 'unresolved_unknown_ids'):
+        if alias in decision:
+            report.error(f'decision.{alias} is a noncanonical alias; use chosen_option_id/leading_option_id and blocking_unknown_ids')
+    for key in ('created_at', 'updated_at'):
+        require_time(decision, key, 'decision', report)
+    if decision.get('status') not in DECISION_STATES:
+        report.error('decision.status is invalid')
+    if decision.get('mode') not in {'action', 'analysis'}:
+        report.error('decision.mode must be action or analysis')
+    if decision.get('outcome') not in {'recommend', 'inform', 'wait', 'refuse', 'no_action'}:
+        report.error('decision.outcome is invalid')
+    option_ids = {o.get('option_id') for o in options.get('options', []) if isinstance(o, dict)}
+    active_ids = {o.get('option_id') for o in options.get('options', []) if isinstance(o, dict) and o.get('status') in {'candidate', 'shortlisted'}}
+    chosen = decision.get('chosen_option_id')
+    leading = decision.get('leading_option_id')
+    if chosen is not None:
+        if chosen not in option_ids or chosen not in active_ids:
+            report.error('decision.chosen_option_id must reference an active option')
+    if leading is not None:
+        if leading not in option_ids or leading not in active_ids:
+            report.error('decision.leading_option_id must reference an active option')
+    if chosen is None and leading is None:
+        report.error('decision must contain chosen_option_id or leading_option_id')
+    if chosen is None and decision.get('status') in {'FINAL', 'CONDITIONAL'}:
+        report.error('decision.status FINAL/CONDITIONAL requires chosen_option_id')
+    if chosen is not None and leading is not None and chosen != leading:
+        report.warn('decision.leading_option_id differs from chosen_option_id')
+    delegations = []
+    for item in brief.get('owner_inputs', []) if isinstance(brief.get('owner_inputs'), list) else []:
+        if isinstance(item.get('delegation'), dict) and item['delegation'].get('level') == 'D1':
+            delegations.append(item)
+    if chosen is not None and not delegations:
+        report.error('chosen_option_id requires explicit D1 delegation from the owner')
+    if chosen is not None and not any(item['delegation'].get('scope') == 'choose_model' for item in delegations):
+        report.error('chosen_option_id requires D1 delegation with scope=choose_model')
+    right = decision.get('decision_right')
+    if not isinstance(right, dict) or right.get('level') not in {'D1', 'D2', 'D3'}:
+        report.error('decision.decision_right.level must be D1, D2 or D3')
+    else:
+        if right.get('level') == 'D1' and not delegations:
+            report.error('decision_right D1 requires an owner delegation input')
+        if right.get('level') == 'D3':
+            report.error('decision_right D3 is outside this pilot')
+    action_authority = decision.get('action_authority')
+    if not isinstance(action_authority, dict) or action_authority.get('level') not in {'D0', 'D1', 'D2', 'D3'}:
+        report.error('decision.action_authority.level must be D0, D1, D2 or D3')
+        action_authority = {}
+    action_gate = decision.get('action_gate')
+    if action_gate not in GATES:
+        report.error('decision.action_gate is invalid')
+    action = decision.get('action')
+    if not isinstance(action, dict) or action.get('type') not in {'buy', 'no_action', 'repair', 'build', 'adapt', 'process_change'}:
+        report.error('decision.action.type is invalid')
+        action = {}
+    if action.get('type') == 'buy':
+        if action_authority.get('level') != 'D2':
+            report.error('a purchase action must remain D2 (owner-only) in this pilot')
+        if action_gate != 'requires_owner_decision':
+            report.error('a purchase action in this pilot must have action_gate=requires_owner_decision')
+        if action_authority.get('authority') != 'owner':
+            report.error('a purchase action must be authorized by the owner')
+    if action_gate == 'allowed' and action.get('type') == 'buy':
+        report.error('this pilot never allows a purchase automatically')
+    if action_gate == 'allowed' and chosen is None:
+        report.error('action_gate=allowed requires chosen_option_id')
+    if action_gate in {'requires_owner_decision', 'competent_confirmation_required', 'blocked'} and decision.get('status') == 'FINAL':
+        report.error('decision.status FINAL is inconsistent with a non-allowed action gate')
+    conditions = decision.get('conditions')
+    if not isinstance(conditions, list):
+        report.error('decision.conditions must be an array')
+        conditions = []
+    if decision.get('status') == 'CONDITIONAL' and not conditions:
+        report.error('CONDITIONAL decision requires conditions')
+    if action_gate == 'allowed_with_conditions' and not conditions:
+        report.error('action_gate=allowed_with_conditions requires conditions')
+    for condition in conditions:
+        if not isinstance(condition, dict):
+            report.error('decision.conditions must contain objects')
+            continue
+        for key in ('condition_id', 'text', 'status', 'verification'):
+            require_text(condition, key, 'decision.conditions', report)
+        if condition.get('owner_required') is not None and not isinstance(condition.get('owner_required'), bool):
+            report.error('decision.conditions.owner_required must be boolean')
+    unknown_ids = {u.get('unknown_id'): u for u in unknowns if isinstance(u, dict)}
+    blocking = decision.get('blocking_unknown_ids')
+    if not isinstance(blocking, list):
+        report.error('decision.blocking_unknown_ids must be an array')
+        blocking = []
+    for unknown_id in blocking:
+        if unknown_id not in unknown_ids:
+            report.error(f'decision.blocking_unknown_ids references unknown {unknown_id}')
+        elif unknown_ids[unknown_id].get('status') in {'open', 'in_progress', 'blocked'} and decision.get('status') in {'FINAL', 'CONDITIONAL'}:
+            report.error(f'decision has open blocking unknown {unknown_id} but is FINAL/CONDITIONAL')
+    claim_ids = decision.get('claim_ids')
+    if not isinstance(claim_ids, list) or not claim_ids:
+        report.error('decision.claim_ids must be a non-empty array')
+        claim_ids = []
+    claims_by_id = {c.get('claim_id'): c for c in claims if isinstance(c, dict)}
+    for claim_id in claim_ids:
+        claim = claims_by_id.get(claim_id)
+        if claim is None:
+            report.error(f'decision.claim_ids references unknown {claim_id}')
+            continue
+        if claim.get('decision_relevant') is not True:
+            report.warn(f'decision claim {claim_id} is not marked decision_relevant')
+        if decision.get('status') in {'FINAL', 'CONDITIONAL'} and claim.get('status') not in {'VERIFIED', 'ACCEPTED'}:
+            report.error(f'decision claim {claim_id} is {claim.get("status")} but decision is FINAL/CONDITIONAL')
+        elif claim.get('status') not in {'VERIFIED', 'ACCEPTED'}:
+            report.partly(f'decision claim {claim_id} is {claim.get("status")}')
+    residual = decision.get('residual_risks')
+    if not isinstance(residual, list):
+        report.error('decision.residual_risks must be an array')
+    if decision.get('no_action_reason') is not None and not is_text(decision.get('no_action_reason')):
+        report.error('decision.no_action_reason must be a string or null')
+    if isinstance(progress, dict):
+        if decision.get('status') in {'FINAL', 'CONDITIONAL'} and progress.get('remaining_steps'):
+            report.partly('decision is final but manifest.progress.remaining_steps is not empty')
+        if decision.get('status') == 'PRELIMINARY':
+            report.partly('decision is PRELIMINARY; owner action remains open')
+
+
+

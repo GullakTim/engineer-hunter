@@ -11,7 +11,10 @@ import argparse, hashlib, json, re, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from protocol_v2 import SCHEMA_VERSION as V2_SCHEMA, refresh_manifest_v2, validate_v2
+
 VERSION = "1.1.0"
+CONTRACT_VERSION = "2.0.0"
 REQUIRED = ("README.md", "brief.json", "plan.md", "tool-preflight.json", "coverage.json", "sources.jsonl",
             "evidence.jsonl", "claims.jsonl", "unknowns.jsonl", "report.md", "manifest.json")
 STEPS = ("scope", "plan", "tool_preflight", "reconnaissance", "normalization",
@@ -84,6 +87,8 @@ def valid_time(value):
 def refresh_manifest(root: Path):
     path = root / "manifest.json"
     manifest = json_obj(path)
+    if manifest.get("schema_version") == V2_SCHEMA:
+        return refresh_manifest_v2(root)
     items = []
     for file in sorted(p for p in root.rglob("*") if p.is_file() and not p.is_symlink()):
         rel = file.relative_to(root).as_posix()
@@ -96,6 +101,13 @@ def refresh_manifest(root: Path):
 
 
 def validate(root: Path):
+    if root.is_dir() and (root / "manifest.json").is_file():
+        try:
+            manifest_doc = json_obj(root / "manifest.json")
+        except (OSError, json.JSONDecodeError, ValueError):
+            manifest_doc = {}
+        if manifest_doc.get("schema_version") == V2_SCHEMA:
+            return validate_v2(root)
     errors, warnings, partial = [], [], []
     if not root.is_dir():
         return {"final_gate": "BLOCKED", "errors": [f"Archive directory not found: {root}"], "warnings": []}
@@ -525,7 +537,8 @@ def main():
         output = args.output or root / "validation-report.json"
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        summary = {k: result.get(k) for k in ("final_gate", "structural_status", "semantic_verification_status", "coverage_pct", "counts", "errors", "warnings", "partial_reasons")}
+        keys = ("final_gate", "structural_status", "decision_status", "action_gate", "counts", "errors", "warnings", "partial_reasons") if result.get("schema_version") == V2_SCHEMA else ("final_gate", "structural_status", "semantic_verification_status", "coverage_pct", "counts", "errors", "warnings", "partial_reasons")
+        summary = {k: result.get(k) for k in keys}
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0 if result.get("final_gate") == "PASS" else 1
     except (OSError, json.JSONDecodeError, ValueError) as exc:

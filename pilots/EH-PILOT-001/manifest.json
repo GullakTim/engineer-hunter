@@ -1,0 +1,169 @@
+{
+  "schema_version": "2.0",
+  "validator_version": "2.0.0",
+  "skill_version": "1.4.0",
+  "research_id": "EH-PILOT-001",
+  "researcher_id": "engineer-hunter-agent-2026-11-29",
+  "target": {
+    "name": "Roborock Q7 Pro Max / MOVA E20s Pro / MOVA E20s Pro Plus"
+  },
+  "created_at": "2026-11-29T19:15:00+02:00",
+  "updated_at": "2026-11-29T17:41:33Z",
+  "research_status": "COMPLETE",
+  "profile": "P2",
+  "support_scope": "P2_READY_DEVICE_PILOT",
+  "progress": {
+    "stage": "S6",
+    "completed_steps": [
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6"
+    ],
+    "remaining_steps": [],
+    "next_action": {
+      "type": "owner_decision",
+      "description": "Владелец решает, покупать ли O-001; агент не оформляет покупку."
+    },
+    "waiting_for_user": null,
+    "last_impact_id": null,
+    "stale_evidence_ids": [],
+    "updated_at": "2026-11-29T19:30:00+02:00"
+  },
+  "pipeline": [],
+  "artifacts": [
+    {
+      "path": "analysis/comparison.md",
+      "sha256": "b97c6bb21dd26595bd1a3494aba871c2ad0d14d8d7fffbbbbcce648cd725183c",
+      "size_bytes": 1408
+    },
+    {
+      "path": "brief.json",
+      "sha256": "7a1ba7e1fac9c96901fe15dbd59f35800adc4a107149f7a98f2b5d1d1ed3a4e7",
+      "size_bytes": 3137
+    },
+    {
+      "path": "claims.jsonl",
+      "sha256": "941d5e5252e48594e0a94da1637f28f3a587536ffa7f3efa684e4d952c4b652b",
+      "size_bytes": 8302
+    },
+    {
+      "path": "coverage.json",
+      "sha256": "1ddd38cee93b62d52f52bd09e48f03800882ea172f735ef11e3a57e9c1201055",
+      "size_bytes": 4899
+    },
+    {
+      "path": "decision.json",
+      "sha256": "8e66d9e92e2473a6cf1b11f876a4c5e389f100be4e2def8f1955679f2bfc097d",
+      "size_bytes": 3773
+    },
+    {
+      "path": "evidence.jsonl",
+      "sha256": "e812b6868676478771f41d405c0a835e17b389a59e1cbba6a1d4ba8c4009c640",
+      "size_bytes": 6458
+    },
+    {
+      "path": "logs/clean-session-entry.md",
+      "sha256": "e41fc476900ae83adccbf00f219a6b6341df6eb90c2ed48022d493c679f4259e",
+      "size_bytes": 3572
+    },
+    {
+      "path": "logs/tool-preflight/python.txt",
+      "sha256": "be1ed785a328924219fc6a993bce384c3a93df799936ca9a688e59eb6d821645",
+      "size_bytes": 110
+    },
+    {
+      "path": "logs/tool-preflight/sha256.txt",
+      "sha256": "b0c2dddc3ad57e039c4f3b83da147eb70be8c27b6b26ec71c949df4350e75bf1",
+      "size_bytes": 672
+    },
+    {
+      "path": "logs/tool-preflight/web-fetch.txt",
+      "sha256": "e6bde523493dc3de65e25da646802865206d684f979d3a5b23d6fc8d8c9706a1",
+      "size_bytes": 953
+    },
+    {
+      "path": "options.json",
+      "sha256": "729d522dbedeb608e06aaba727a2ce79e51a44311e3da427020df60412e6cbec",
+      "size_bytes": 5941
+    },
+    {
+      "path": "plan.md",
+      "sha256": "36bb8a2609c8b6fc2d3fc86c874f6abfd5741a5596d3e3f734ec822add55fa48",
+      "size_bytes": 1617
+    },
+    {
+      "path": "raw/inputs/IN-001.txt",
+      "sha256": "e21911caa926e316b33f2793331a2ea8c9f3ea5c6c6b3bcd967c41d643a54e43",
+      "size_bytes": 275
+    },
+    {
+      "path": "raw/web/S-001.html",
+      "sha256": "139389edd3b91d00aa797ef8d8f38ced0b00bc70ef8863b6fb9663baa1e3817c",
+      "size_bytes": 123816
+    },
+    {
+      "path": "raw/web/S-002.html",
+      "sha256": "2875fca6fe1e47485e5e63a4c2db33c31d5f5a638bd7a3b475eab4174d126c0b",
+      "size_bytes": 120342
+    },
+    {
+      "path": "raw/web/S-003.md",
+      "sha256": "3bbf7fb03e331a4b6badf0d498dee384ab280a53f812e25e611107a4570a3c55",
+      "size_bytes": 13476
+    },
+    {
+      "path": "raw/web/S-004.md",
+      "sha256": "62a8de33110688ea6d2083e0165f202fdde8a86f522899dc11fa3f357bbe5f62",
+      "size_bytes": 29027
+    },
+    {
+      "path": "raw/web/S-005.md",
+      "sha256": "146eb236430d20c7bd806d75c0cd1d6a89f4503a610c8f6660df9c28d7ae24a8",
+      "size_bytes": 22253
+    },
+    {
+      "path": "raw/web/S-006.md",
+      "sha256": "bee6961202efc2ad063b907ffdb6f7b1dd5f5fbb40992a196e4ef88b0d5f40d3",
+      "size_bytes": 38820
+    },
+    {
+      "path": "raw/web/S-007.md",
+      "sha256": "43b3e272423bcaf4fbc3bf8cd18f92fb2a3aaed7cd6fe2c5c0cd962c2e06f35b",
+      "size_bytes": 37579
+    },
+    {
+      "path": "README.md",
+      "sha256": "1a64a6cd820bcb6f0000ef2fe131d78d8d48b1908892fb20a60700a9bfd93931",
+      "size_bytes": 2567
+    },
+    {
+      "path": "report.md",
+      "sha256": "050f34ce0a94aec3e95fc306e4510343d7c21e59c1936852f7144e48f74560b6",
+      "size_bytes": 19117
+    },
+    {
+      "path": "reviews/README.md",
+      "sha256": "31f60e77b2956a3393e457337458d05f2652a932bacc20d393b9e21d3d81e8c0",
+      "size_bytes": 600
+    },
+    {
+      "path": "sources.jsonl",
+      "sha256": "9f5a8ac7e0ce17fb7a59cf6d9f0e097da59c173cac1125a48959ff4f14535f56",
+      "size_bytes": 5498
+    },
+    {
+      "path": "tool-preflight.json",
+      "sha256": "78a65f1ef96a0d3860d5f7e75ad079a26120f23aab0bf16d967a5f2bcd93b633",
+      "size_bytes": 1307
+    },
+    {
+      "path": "unknowns.jsonl",
+      "sha256": "cd3f702f2a7b06d8398ea6a78e54177b5c78d036f2fc85f4a71d919ce3b68879",
+      "size_bytes": 1691
+    }
+  ]
+}

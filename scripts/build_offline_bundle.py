@@ -26,8 +26,13 @@ REQUIRED_SKILL_FILES = (
     "SKILL.md",
     "references/validation-protocol.md",
     "references/tool-requirements.md",
+    "references/p2-first-slice.md",
+    "references/archive-schema-v2.md",
     "scripts/validate_research.py",
+    "scripts/protocol_v2.py",
+    "scripts/owner_input.py",
     "tests/test_validate_research.py",
+    "tests/test_v2_contract.py",
     "evals/quality-cases.json",
 )
 REQUIRED_DIRS = ("references", "templates", "scripts", "tests", "evals")

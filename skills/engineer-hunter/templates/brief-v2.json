@@ -1,0 +1,79 @@
+{
+  "schema_version": "2.0",
+  "brief_version": 1,
+  "research_id": "EH-PILOT-001",
+  "created_at": "2026-11-29T19:00:00+02:00",
+  "updated_at": "2026-11-29T19:00:00+02:00",
+  "story_raw": {
+    "input_id": "IN-001"
+  },
+  "owner_inputs": [
+    {
+      "input_id": "IN-001",
+      "kind": "initial_brief",
+      "received_at": "2026-11-29T19:00:00+02:00",
+      "language": "ru",
+      "raw_path": "raw/inputs/IN-001.txt",
+      "raw_sha256": "REPLACE_WITH_SHA256",
+      "bytes": 0,
+      "verbatim": true,
+      "extraction": null,
+      "question_id": null,
+      "answer_type": null,
+      "answer_value": null,
+      "delegation": {
+        "level": "D1",
+        "scope": "choose_model",
+        "bounds": [
+          "purchase remains D2"
+        ],
+        "owner_input_id": "IN-001"
+      },
+      "risk_acceptance": null,
+      "directive": null,
+      "supersedes": null,
+      "batch_id": "B-001",
+      "affected_ids": [
+        "need_statement"
+      ],
+      "impact_id": null
+    }
+  ],
+  "need_statement": "REPLACE: normalized need in one sentence",
+  "target": {
+    "name": "REPLACE",
+    "category": "robot vacuum",
+    "region": "UA"
+  },
+  "objective": "REPLACE: what decision the owner needs",
+  "fields": {
+    "budget": 15000,
+    "currency": "UAH",
+    "region": "UA",
+    "room_area_m2": 60,
+    "has_pets": true
+  },
+  "constraints": [
+    "REPLACE: owner constraint"
+  ],
+  "success_criteria": [
+    "compare at least three active options",
+    "show 1-year and 3-year TCO"
+  ],
+  "risk": {
+    "class": "R2",
+    "rationale": "Ready-made consumer device; no safety or legal decision.",
+    "evidence_regime": "E2",
+    "safety_or_legal": false,
+    "risk_authority": "owner",
+    "confirmed_by": "owner"
+  },
+  "thresholds": {
+    "status": "unconfigured",
+    "p0_purchase": null,
+    "p1_purchase": null,
+    "r2_financial": null,
+    "r3_financial": null
+  },
+  "status": "decision_ready"
+}

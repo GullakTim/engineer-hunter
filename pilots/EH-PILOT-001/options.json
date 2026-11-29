@@ -1,0 +1,188 @@
+{
+  "schema_version": "2.0",
+  "research_id": "EH-PILOT-001",
+  "currency": "UAH",
+  "observed_at": "2026-11-29T19:30:00+02:00",
+  "options": [
+    {
+      "option_id": "O-001",
+      "class": "buy",
+      "label": "Roborock Q7 Pro Max",
+      "summary": "60 дБ явно указаны в описании продавца; у MOVA в видимых характеристиках шум пуст, но во встроенных данных указано 62 дБ. 13 000 Па, ручное опорожнение контейнера.",
+      "status": "shortlisted",
+      "key_claim_ids": [
+        "C-020",
+        "C-021",
+        "C-022",
+        "C-024",
+        "C-030",
+        "C-033",
+        "C-034"
+      ],
+      "unknown_ids": [
+        "U-002",
+        "U-004",
+        "U-005"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 8999,
+        "upfront_action_cost": 8999,
+        "tco_1y": 9898,
+        "tco_3y": 11696,
+        "tco_components": [
+          {
+            "name": "Purchase",
+            "amount": 8999,
+            "period": "once",
+            "basis": "SmartRobot offer 2026-11-29; JustBuy second offer 8 869 UAH"
+          },
+          {
+            "name": "Annual accessory kit",
+            "amount": 899,
+            "period": "per year",
+            "basis": "SmartRobot Q7 TF/Q7 Pro Max kit, 899 UAH"
+          }
+        ],
+        "tco_assumptions": [
+          "one 899 UAH accessory kit per year",
+          "no energy, delivery, repair or inflation cost asserted",
+          "prices captured 2026-11-29 and may change"
+        ],
+        "tco_basis": "purchase plus three annual kits; known-cost lower bound",
+        "unknown_cost_ids": [
+          "U-005"
+        ]
+      }
+    },
+    {
+      "option_id": "O-002",
+      "class": "buy",
+      "label": "MOVA E20s Pro Plus",
+      "summary": "Дешевле по акции, есть auto-empty dock и заявленная гарантия 36 месяцев; в видимой таблице шум не указан, во встроенных данных — 62 дБ.",
+      "status": "shortlisted",
+      "key_claim_ids": [
+        "C-010",
+        "C-011",
+        "C-012",
+        "C-031",
+        "C-034"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-003",
+        "U-004",
+        "U-005"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 8999,
+        "upfront_action_cost": 8999,
+        "tco_1y": 10199,
+        "tco_3y": 12599,
+        "tco_components": [
+          {
+            "name": "Purchase",
+            "amount": 8999,
+            "period": "once",
+            "basis": "official MOVA offer 2026-11-29"
+          },
+          {
+            "name": "Consumable allowance",
+            "amount": 1200,
+            "period": "per year",
+            "basis": "planning allowance; dust-bag price unavailable"
+          }
+        ],
+        "tco_assumptions": [
+          "1 200 UAH per year for filters/brushes/mop is an allowance, not a captured basket",
+          "MRDB15 dust bags are out of stock with no price in the captured KTC page",
+          "no energy, repair or inflation cost asserted"
+        ],
+        "tco_basis": "purchase plus allowance; dust-bag cost is an explicit unknown, not zero",
+        "unknown_cost_ids": [
+          "U-003"
+        ]
+      }
+    },
+    {
+      "option_id": "O-003",
+      "class": "buy",
+      "label": "MOVA E20s Pro",
+      "summary": "Самый дешёвый из трёх; 24 месяца гарантии и только зарядная станция без auto-empty; в видимой таблице шум не указан, во встроенных данных — 62 дБ.",
+      "status": "candidate",
+      "key_claim_ids": [
+        "C-013",
+        "C-014",
+        "C-032",
+        "C-034"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-004",
+        "U-005"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 6999,
+        "upfront_action_cost": 6999,
+        "tco_1y": 8199,
+        "tco_3y": 10599,
+        "tco_components": [
+          {
+            "name": "Purchase",
+            "amount": 6999,
+            "period": "once",
+            "basis": "official MOVA offer 2026-11-29"
+          },
+          {
+            "name": "Consumable allowance",
+            "amount": 1200,
+            "period": "per year",
+            "basis": "planning allowance"
+          }
+        ],
+        "tco_assumptions": [
+          "1 200 UAH per year consumable allowance",
+          "no auto-empty dock; manual bin emptying",
+          "no energy or repair cost asserted"
+        ],
+        "tco_basis": "purchase plus allowance; known-cost lower bound",
+        "unknown_cost_ids": [
+          "U-005"
+        ]
+      }
+    },
+    {
+      "option_id": "O-004",
+      "class": "do_nothing",
+      "label": "Не покупать сейчас",
+      "summary": "Оставить текущую ручную уборку; нулевые денежные затраты на прибор, но время и усилия не монетизированы.",
+      "status": "shortlisted",
+      "key_claim_ids": [],
+      "unknown_ids": [],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 0,
+        "upfront_action_cost": 0,
+        "tco_1y": 0,
+        "tco_3y": 0,
+        "tco_components": [
+          {
+            "name": "No device purchase",
+            "amount": 0,
+            "period": "3 years",
+            "basis": "explicit no-action baseline"
+          }
+        ],
+        "tco_assumptions": [
+          "no robot vacuum is purchased",
+          "manual cleaning time and effort continue and are not priced",
+          "no repair or consumable spend on a robot"
+        ],
+        "tco_basis": "explicit zero cash outlay; non-financial effort is not monetized",
+        "unknown_cost_ids": []
+      }
+    }
+  ]
+}

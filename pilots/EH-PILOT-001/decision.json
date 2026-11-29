@@ -1,0 +1,80 @@
+{
+  "schema_version": "2.0",
+  "decision_id": "DEC-001",
+  "created_at": "2026-11-29T19:30:00+02:00",
+  "updated_at": "2026-11-29T19:30:00+02:00",
+  "status": "PRELIMINARY",
+  "mode": "action",
+  "outcome": "recommend",
+  "summary": "Предварительная рекомендация — Roborock Q7 Pro Max (O-001): у его описания явно указаны 60 дБ, у MOVA в видимых характеристиках шум пуст, но во встроенных данных — 62 дБ. По известным расходам за 3 года Q7 стоит 11 696 UAH; MOVA E20s Pro дешевле (10 599 UAH), а MOVA E20s Pro Plus дороже (12 599 UAH). Покупка не совершена и остаётся решением владельца (D2).",
+  "chosen_option_id": "O-001",
+  "leading_option_id": "O-001",
+  "decision_right": {
+    "level": "D1",
+    "authority": "agent",
+    "basis": "Владелец явно написал «Выбери модель». Это делегирование выбора модели, но не разрешение на покупку.",
+    "owner_input_id": "IN-001"
+  },
+  "action_authority": {
+    "level": "D2",
+    "authority": "owner",
+    "basis": "Оплата, заказ и окончательное согласие на покупку остаются только за владельцем."
+  },
+  "action": {
+    "type": "buy",
+    "option_id": "O-001",
+    "currency": "UAH",
+    "upfront_action_cost": 8999,
+    "description": "Владелец решает, покупать ли Q7 Pro Max; агент не оформляет заказ и не платит."
+  },
+  "action_gate": "requires_owner_decision",
+  "conditions": [
+    {
+      "condition_id": "K-001",
+      "text": "Владелец явно подтверждает покупку и оплату.",
+      "status": "open",
+      "verification": "explicit owner confirmation in a later message",
+      "owner_required": true
+    },
+    {
+      "condition_id": "K-002",
+      "text": "Перед оплатой проверить срок гарантии Q7 Pro Max у продавца или производителя; если он меньше 12 месяцев, пересмотреть выбор в пользу O-002.",
+      "status": "open",
+      "verification": "written warranty term from seller/manufacturer",
+      "owner_required": true
+    },
+    {
+      "condition_id": "K-003",
+      "text": "Повторно проверить цену и наличие Q7 Pro Max; зафиксированная цена 8 999 UAH действует только на дату наблюдения.",
+      "status": "open",
+      "verification": "dated retailer page or checkout screen",
+      "owner_required": true
+    }
+  ],
+  "blocking_unknown_ids": [
+    "U-002",
+    "U-004"
+  ],
+  "claim_ids": [
+    "C-001",
+    "C-002",
+    "C-003",
+    "C-020",
+    "C-021",
+    "C-022",
+    "C-024",
+    "C-030",
+    "C-031",
+    "C-032",
+    "C-033",
+    "C-034"
+  ],
+  "residual_risks": [
+    "60 дБ — заявление продавца, а не независимое измерение в квартире владельца.",
+    "Срок гарантии Q7 Pro Max не подтверждён; гарантия JustBuy в один месяц не является гарантией производителя.",
+    "Цены и наличие могут измениться после 2026-11-29.",
+    "Расходники и ремонт после гарантии оценены только как нижняя граница.",
+    "Кот может требовать более частой чистки щётки и контейнера."
+  ],
+  "no_action_reason": null
+}

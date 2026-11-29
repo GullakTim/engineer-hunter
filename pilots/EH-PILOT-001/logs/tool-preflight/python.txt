@@ -1,0 +1,3 @@
+Python 3.12.8
+PowerShell 5.1.19041.1682
+Captured with: python --version; $PSVersionTable.PSVersion.ToString()

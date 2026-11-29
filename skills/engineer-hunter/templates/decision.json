@@ -1,0 +1,45 @@
+{
+  "schema_version": "2.0",
+  "decision_id": "DEC-001",
+  "created_at": "2026-11-29T19:00:00+02:00",
+  "updated_at": "2026-11-29T19:00:00+02:00",
+  "status": "PRELIMINARY",
+  "mode": "action",
+  "outcome": "recommend",
+  "summary": "REPLACE: one-paragraph recommendation and its limits.",
+  "chosen_option_id": "O-001",
+  "leading_option_id": "O-001",
+  "decision_right": {
+    "level": "D1",
+    "basis": "Explicit owner delegation to choose a model.",
+    "owner_input_id": "IN-001"
+  },
+  "action_authority": {
+    "level": "D2",
+    "authority": "owner",
+    "basis": "Purchase and payment remain owner-only."
+  },
+  "action": {
+    "type": "buy",
+    "option_id": "O-001",
+    "description": "Owner decides whether to buy."
+  },
+  "action_gate": "requires_owner_decision",
+  "conditions": [
+    {
+      "condition_id": "COND-001",
+      "text": "Verify current price, stock and warranty before payment.",
+      "status": "open",
+      "verification": "Owner checks the retailer page at purchase time.",
+      "owner_required": true
+    }
+  ],
+  "blocking_unknown_ids": [],
+  "claim_ids": [
+    "C-001"
+  ],
+  "residual_risks": [
+    "Prices and stock may change after the observation date."
+  ],
+  "no_action_reason": null
+}

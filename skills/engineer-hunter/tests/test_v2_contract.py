@@ -1,0 +1,234 @@
+from __future__ import annotations
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import owner_input
+from _test_support import cleanup_test_root, make_test_root
+from _v2_fixture import build
+from validate_research import refresh_manifest, validate_archive
+
+
+def load(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def dump(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+
+def append_jsonl(path, row):
+    with path.open('a', encoding='utf-8') as stream:
+        stream.write(json.dumps(row, ensure_ascii=False) + '\n')
+
+
+class V2ContractTests(unittest.TestCase):
+    def setUp(self):
+        self.root = make_test_root('v2-contract')
+        build(self.root)
+        refresh_manifest(self.root)
+
+    def tearDown(self):
+        cleanup_test_root(self.root)
+
+    def validate(self):
+        refresh_manifest(self.root)
+        return validate_archive(self.root)
+
+    def test_valid_pilot_is_pass(self):
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'PASS', result['errors'])
+        self.assertEqual(result['decision_status'], 'CONDITIONAL')
+        self.assertEqual(result['action_gate'], 'requires_owner_decision')
+        self.assertEqual(result['counts']['options'], 3)
+
+    def test_chosen_option_requires_choose_model_scope(self):
+        brief = load(self.root / 'brief.json')
+        brief['owner_inputs'][0]['delegation']['scope'] = 'choose_color'
+        dump(self.root / 'brief.json', brief)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('scope=choose_model' in e for e in result['errors']), result['errors'])
+
+    def test_invalid_accepted_origin(self):
+        append_jsonl(self.root / 'claims.jsonl', {
+            'claim_id': 'C-099', 'type': 'FACT', 'status': 'ACCEPTED',
+            'statement': 'Unsupported accepted fact.', 'scope': 'test',
+            'origin': 'external', 'method': 'reported', 'decision_relevant': False,
+            'numeric_claim': False, 'evidence_ids': [],
+            'applicability': {'status': 'current'}, 'owner_input_id': 'IN-001',
+        })
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('ACCEPTED requires origin=owner' in x for x in result['errors']), result['errors'])
+
+    def test_noncanonical_decision_alias_is_rejected(self):
+        path = self.root / 'decision.json'
+        decision = load(path)
+        decision['selected_option_id'] = 'O-001'
+        dump(path, decision)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('noncanonical alias' in x for x in result['errors']), result['errors'])
+
+    def test_unjustified_final_is_rejected(self):
+        path = self.root / 'decision.json'
+        decision = load(path)
+        decision['status'] = 'FINAL'
+        decision['action_gate'] = 'allowed'
+        dump(path, decision)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('purchase action' in x or 'FINAL' in x for x in result['errors']), result['errors'])
+
+    def test_unsupported_r3_is_rejected(self):
+        path = self.root / 'brief.json'
+        brief = load(path)
+        brief['risk']['class'] = 'R3'
+        dump(path, brief)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('supports only R2' in x for x in result['errors']), result['errors'])
+
+    def test_duplicate_owner_input_is_rejected(self):
+        path = self.root / 'brief.json'
+        brief = load(path)
+        brief['owner_inputs'].append(dict(brief['owner_inputs'][0]))
+        dump(path, brief)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('duplicate input_id' in x for x in result['errors']), result['errors'])
+
+    def test_multiple_waiting_questions_are_rejected(self):
+        path = self.root / 'coverage.json'
+        coverage = load(path)
+        question = {
+            'question_id': 'Q-101', 'class': 'blocking', 'round': 'R0', 'status': 'waiting',
+            'text': 'Question one?', 'why_now': 'Material fork.', 'impact_if_unanswered': 'No choice.',
+            'resume_action': 'Continue after answer.', 'basis_event_ids': [], 'linked_unknown_ids': [],
+            'linked_field_ids': [], 'linked_decision_question_ids': [], 'linked_option_ids': [],
+            'blocks_ids': [], 'answer_input_ids': [], 'batch_id': 'B-002', 'fingerprint': 'f-101',
+            'can_continue_meanwhile': False, 'blocking_scope': 'decision',
+            'information_value': {'uncertainty': 0.8, 'impact_weight': 0.8, 'irreversibility_weight': 0.7, 'score': 0.7},
+            'default': {'kind': 'none'}, 'created_at': '2026-11-29T12:00:00Z',
+        }
+        coverage['owner_questions'] = [dict(question), dict(question, question_id='Q-102', fingerprint='f-102')]
+        dump(path, coverage)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('at most one question may be waiting' in x for x in result['errors']), result['errors'])
+
+    def test_owner_input_append_writes_version_and_raw_file(self):
+        answer = 'Да, покупка после проверки гарантии.'
+        result = owner_input.record_owner_input(self.root, input_id='IN-002', kind='owner_answer', raw_text=answer)
+        self.assertEqual(result['status'], 'appended')
+        brief = load(self.root / 'brief.json')
+        self.assertEqual(brief['brief_version'], 2)
+        self.assertEqual((self.root / 'raw/inputs/IN-002.txt').read_text(encoding='utf-8'), answer)
+        self.assertTrue((self.root / 'brief/revisions/BRIEF-0001.json').is_file())
+        again = owner_input.record_owner_input(self.root, input_id='IN-002', kind='owner_answer', raw_text=answer)
+        self.assertEqual(again['status'], 'unchanged')
+
+    def _owner_question(self):
+        return {
+            'question_id': 'Q-101', 'class': 'blocking', 'round': 'R0', 'status': 'waiting',
+            'text': 'Question one?', 'why_now': 'Material fork.', 'impact_if_unanswered': 'No choice.',
+            'resume_action': 'Continue after answer.', 'basis_event_ids': [], 'linked_unknown_ids': [],
+            'linked_field_ids': [], 'linked_decision_question_ids': [], 'linked_option_ids': [],
+            'blocks_ids': [], 'answer_input_ids': [], 'batch_id': 'B-002', 'fingerprint': 'f-101',
+            'can_continue_meanwhile': True, 'blocking_scope': 'decision',
+            'information_value': {'uncertainty': 0.8, 'impact_weight': 0.8, 'irreversibility_weight': 0.7, 'score': 0.7},
+            'default': {'kind': 'none'}, 'created_at': '2026-11-29T12:00:00Z',
+        }
+
+    def test_single_waiting_question_can_continue_meanwhile(self):
+        path = self.root / 'coverage.json'
+        coverage = load(path)
+        coverage['owner_questions'] = [self._owner_question()]
+        dump(path, coverage)
+        manifest_path = self.root / 'manifest.json'
+        manifest = load(manifest_path)
+        manifest['progress']['waiting_for_user'] = {'question_id': 'Q-101'}
+        dump(manifest_path, manifest)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'PASS', result['errors'])
+        self.assertFalse(any('waiting question cannot' in x for x in result['errors']))
+
+    def test_coverage_pass_cannot_rely_on_partial_claim(self):
+        path = self.root / 'claims.jsonl'
+        rows = [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines() if line.strip()]
+        for row in rows:
+            if row['claim_id'] == 'C-001':
+                row['status'] = 'PARTIALLY_VERIFIED'
+        path.write_text(''.join(json.dumps(row, ensure_ascii=False) + '\n' for row in rows), encoding='utf-8')
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('PASS cannot rely on C-001' in x for x in result['errors']), result['errors'])
+
+    def test_manifest_strictly_covers_new_files(self):
+        (self.root / 'unlisted.txt').write_text('not in manifest\n', encoding='utf-8')
+        result = validate_archive(self.root)
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('does not list: unlisted.txt' in x for x in result['errors']), result['errors'])
+
+    def test_without_delegation_uses_leading_option(self):
+        brief_path = self.root / 'brief.json'
+        brief = load(brief_path)
+        brief['owner_inputs'][0]['delegation'] = None
+        dump(brief_path, brief)
+        decision_path = self.root / 'decision.json'
+        decision = load(decision_path)
+        decision['chosen_option_id'] = None
+        decision['leading_option_id'] = 'O-001'
+        decision['status'] = 'PRELIMINARY'
+        decision['decision_right'] = {'level': 'D2', 'basis': 'Owner has not delegated the choice.', 'owner_input_id': 'IN-001'}
+        dump(decision_path, decision)
+        report_path = self.root / 'report.md'
+        report_path.write_text(report_path.read_text(encoding='utf-8') + '\nPRELIMINARY\n', encoding='utf-8')
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'PARTIAL', result['errors'])
+        self.assertEqual(result['decision_status'], 'PRELIMINARY')
+        self.assertFalse(any('chosen_option_id requires' in x for x in result['errors']), result['errors'])
+
+    def test_broken_decision_object_link_is_rejected(self):
+        path = self.root / 'decision.json'
+        decision = load(path)
+        decision['claim_ids'].append('C-999')
+        dump(path, decision)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('C-999' in x for x in result['errors']), result['errors'])
+
+    def test_repeated_owner_input_is_idempotent(self):
+        first = owner_input.record_owner_input(self.root, input_id='IN-002', kind='owner_answer',
+                                                raw_text='The cat is short-haired.', question_id='Q-101',
+                                                answer_type='text', affected_ids=['fields.has_pets'])
+        second = owner_input.record_owner_input(self.root, input_id='IN-002', kind='owner_answer',
+                                                 raw_text='The cat is short-haired.', question_id='Q-101',
+                                                 answer_type='text', affected_ids=['fields.has_pets'])
+        brief = load(self.root / 'brief.json')
+        self.assertEqual(first['status'], 'appended')
+        self.assertEqual(second['status'], 'unchanged')
+        self.assertEqual(brief['brief_version'], 2)
+        self.assertEqual(len(brief['owner_inputs']), 2)
+        self.assertEqual(sum(1 for x in brief['owner_inputs'] if x['input_id'] == 'IN-002'), 1)
+
+    def test_failed_transaction_restores_prior_file(self):
+        marker = self.root / 'ok.txt'
+        marker.write_text('before', encoding='utf-8')
+        (self.root / 'blocked').write_text('not a directory', encoding='utf-8')
+        with self.assertRaises(OSError):
+            owner_input.transaction(self.root, {
+                Path('ok.txt'): b'after',
+                Path('blocked/child.txt'): b'cannot write',
+            })
+        self.assertEqual(marker.read_text(encoding='utf-8'), 'before')
+
+
+if __name__ == '__main__':
+    unittest.main()
+

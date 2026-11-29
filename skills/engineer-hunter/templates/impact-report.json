@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0",
+  "impact_id": "IMP-001",
+  "research_id": "EH-PILOT-001",
+  "input_id": "IN-001",
+  "created_at": "2026-11-29T19:00:00+02:00",
+  "summary": "REPLACE",
+  "affected_ids": [
+    "need_statement"
+  ],
+  "brief_version_before": 1,
+  "brief_version_after": 2,
+  "changes": [
+    {
+      "field": "need_statement",
+      "before": null,
+      "after": "REPLACE",
+      "reason": "Owner answer."
+    }
+  ],
+  "decision_impact": "REPLACE",
+  "action_gate_impact": "REPLACE"
+}

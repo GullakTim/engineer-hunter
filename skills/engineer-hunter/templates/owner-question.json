@@ -1,0 +1,42 @@
+{
+  "schema_version": "2.0",
+  "research_id": "EH-PILOT-001",
+  "questions": [
+    {
+      "question_id": "Q-001",
+      "class": "blocking",
+      "round": "R1",
+      "status": "waiting",
+      "text": "REPLACE: one decision-relevant question",
+      "why_now": "REPLACE: why the answer materially changes the result",
+      "impact_if_unanswered": "REPLACE: what remains unknown if unanswered",
+      "resume_action": "REPLACE: what useful work continues meanwhile",
+      "basis_event_ids": [
+        "IN-001"
+      ],
+      "linked_unknown_ids": [],
+      "linked_field_ids": [
+        "need_statement"
+      ],
+      "linked_decision_question_ids": [],
+      "linked_option_ids": [],
+      "blocks_ids": [],
+      "answer_input_ids": [],
+      "batch_id": "B-001",
+      "fingerprint": "sha256:REPLACE",
+      "can_continue_meanwhile": true,
+      "blocking_scope": "decision",
+      "information_value": {
+        "uncertainty": 0.7,
+        "impact_weight": 0.8,
+        "irreversibility_weight": 0.5,
+        "score": 0.6
+      },
+      "default": {
+        "kind": "recommended",
+        "value": "REPLACE"
+      },
+      "created_at": "2026-11-29T19:00:00+02:00"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+web_fetch results, 2026-11-29:
+S-001 https://movatech.com.ua/robot-p-lesos-mova-e20s-pro-plus-eua.html -> HTTP 200, 123816 bytes
+S-002 https://movatech.com.ua/robot-p-lesos-mova-e20s-pro-eua.html -> HTTP 200, 120342 bytes
+S-003 https://r.jina.ai/http://smartrobot.com.ua/roborock_q7_pro_max -> HTTP 200, 13476 bytes
+S-004 https://r.jina.ai/http://justbuy.com.ua/en/p/robot-pilosos-z-vologim-pribirannyam-roborock-q7-pro-max-black -> HTTP 200, 29027 bytes
+S-005 https://r.jina.ai/http://ktc.ua/goods/mishki_dlya_stanciyi_avtovivantazhennya_mova_e20_plus_e20_pro_plus_mrdb15.html -> HTTP 200, 22253 bytes
+S-006 https://r.jina.ai/http://smartrobot.com.ua/filtri-dlya-roborock-q7-tf-q7-tf-2-sht -> HTTP 200, 38820 bytes
+S-007 https://r.jina.ai/http://smartrobot.com.ua/komplekt-aksesuariv-dlya-roborock-q7-tf-q7-tf -> HTTP 200, 37579 bytes
+Reader-rendered captures are marked as such in sources.jsonl; original pages were not replaced by the reader output.

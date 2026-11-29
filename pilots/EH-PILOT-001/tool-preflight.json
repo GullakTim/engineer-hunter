@@ -1,0 +1,37 @@
+{
+  "platform": "Windows, PowerShell 5.1, Python 3.12.8",
+  "checked_at": "2026-11-29T19:30:00+02:00",
+  "capabilities": [
+    {
+      "capability": "python",
+      "required": true,
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "python --version",
+      "observed_result": "Python 3.12.8",
+      "artifact_path": "logs/tool-preflight/python.txt"
+    },
+    {
+      "capability": "web_fetch",
+      "required": true,
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "tool call web_fetch for each source",
+      "observed_result": "HTTP 200 for all seven captured sources; bodies saved with SHA-256",
+      "artifact_path": "logs/tool-preflight/web-fetch.txt"
+    },
+    {
+      "capability": "sha256",
+      "required": true,
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "Node crypto SHA-256 over captured bytes; later validate_research.py",
+      "observed_result": "artifact_sha256 recorded and rechecked",
+      "artifact_path": "logs/tool-preflight/sha256.txt"
+    },
+    {
+      "capability": "browser_automation",
+      "required": false,
+      "status": "NOT_REQUIRED",
+      "verification_method": "not needed: reader-rendered pages and direct HTTP capture were sufficient",
+      "observed_result": "not used for this pilot"
+    }
+  ]
+}

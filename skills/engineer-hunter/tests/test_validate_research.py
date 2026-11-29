@@ -3,6 +3,7 @@ import hashlib, json, subprocess, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from validate_research import refresh_manifest, validate_archive
+from _test_support import cleanup_test_root, make_test_root
 
 NOW = "2026-11-27T12:00:00Z"
 HEADINGS = [
@@ -23,9 +24,7 @@ def dump_jsonl(path, rows):
 
 class ResearchValidatorTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.root = Path(self.temp.name) / "research-demo"
-        self.root.mkdir()
+        self.root = make_test_root()
         (self.root / "raw").mkdir()
         raw = self.root / "raw" / "source-1.txt"
         raw.write_text("Manufacturer specification: rated voltage 12 V.", encoding="utf-8")
@@ -115,7 +114,7 @@ class ResearchValidatorTests(unittest.TestCase):
         refresh_manifest(self.root)
 
     def tearDown(self):
-        self.temp.cleanup()
+        cleanup_test_root(self.root)
 
     def test_cli_generates_machine_validation_report_and_pass_exit(self):
         script = Path(__file__).resolve().parents[1] / "scripts" / "validate_research.py"
