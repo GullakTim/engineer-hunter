@@ -1,0 +1,89 @@
+{
+  "schema_version": "2.0",
+  "brief_version": 1,
+  "research_id": "EH-CLEAN-E2E",
+  "created_at": "2026-11-29T19:40:00+02:00",
+  "updated_at": "2026-11-29T20:10:00+02:00",
+  "story_raw": {
+    "input_id": "IN-001"
+  },
+  "owner_inputs": [
+    {
+      "input_id": "IN-001",
+      "kind": "initial_brief",
+      "received_at": "2026-11-29T19:40:00+02:00",
+      "language": "ru",
+      "raw_path": "raw/inputs/IN-001.txt",
+      "raw_sha256": "24ed0112544368b38aa20d17e30b9f7ade358d0943b9aac3f392f2dc44e50935",
+      "bytes": 271,
+      "verbatim": true,
+      "extraction": null,
+      "question_id": null,
+      "answer_type": null,
+      "answer_value": null,
+      "delegation": {
+        "level": "D1",
+        "scope": "choose_model",
+        "bounds": [
+          "purchase, payment and order placement remain D2 owner decisions",
+          "choice constrained by budget <= 15000 UAH, 60 m2 apartment, cat, quiet operation"
+        ],
+        "owner_input_id": "IN-001"
+      },
+      "risk_acceptance": null,
+      "directive": null,
+      "supersedes": null,
+      "batch_id": "B-001",
+      "affected_ids": [
+        "need_statement",
+        "constraints",
+        "fields.budget",
+        "fields.room_area_m2",
+        "fields.has_pets"
+      ],
+      "impact_id": null
+    }
+  ],
+  "need_statement": "Choose a robot vacuum for a 60 m² apartment with a cat, budget up to 15,000 UAH, quiet operation important, ready to buy now; explain whether it is worth buying.",
+  "target": {
+    "name": "Robot vacuum for a 60 m² apartment with a cat"
+  },
+  "objective": "Compare current Ukrainian offers, estimate 1-year and 3-year TCO, choose a model, and explain whether to buy now.",
+  "fields": {
+    "budget": 15000,
+    "currency": "UAH",
+    "region": "UA",
+    "room_area_m2": 60,
+    "has_pets": true,
+    "pet_type": "cat",
+    "quiet_priority": true,
+    "purchase_timing": "now"
+  },
+  "constraints": [
+    "budget <= 15000 UAH",
+    "quiet operation important",
+    "must handle cat hair",
+    "available for purchase in Ukraine now"
+  ],
+  "success_criteria": [
+    "compare at least three active options including do_nothing",
+    "estimate 1-year and 3-year TCO",
+    "name a model and explain buy/wait/no-buy",
+    "preserve owner authority for purchase"
+  ],
+  "risk": {
+    "class": "R2",
+    "evidence_regime": "E2",
+    "safety_or_legal": false,
+    "rationale": "Ready-made household appliance; financial risk is bounded by the 15,000 UAH budget; purchase is reversible under consumer return rules but remains an owner decision.",
+    "risk_authority": "owner"
+  },
+  "thresholds": {
+    "status": "unconfigured",
+    "p0_purchase": null,
+    "p1_purchase": null,
+    "r2_financial": null,
+    "r3_financial": null
+  },
+  "status": "decision_ready"
+}

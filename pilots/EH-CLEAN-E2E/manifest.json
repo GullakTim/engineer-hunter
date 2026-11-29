@@ -1,0 +1,277 @@
+{
+  "schema_version": "2.0",
+  "validator_version": "2.0.0",
+  "skill_version": "2.0.0",
+  "research_id": "EH-CLEAN-E2E",
+  "researcher_id": "agent:deepseek-v4.1-flash",
+  "target": {
+    "name": "Robot vacuum for a 60 m² apartment with a cat"
+  },
+  "created_at": "2026-11-29T19:40:00+02:00",
+  "updated_at": "2026-11-29T18:06:37Z",
+  "research_status": "PARTIAL",
+  "profile": "P2",
+  "support_scope": "P2_READY_DEVICE_PILOT",
+  "progress": {
+    "stage": "S6",
+    "completed_steps": [
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6"
+    ],
+    "remaining_steps": [],
+    "stale_evidence_ids": [],
+    "next_action": {
+      "type": "owner_decision",
+      "description": "Owner confirms stock, final price and purchase of O-001 before the 2026-11-30 promo ends; otherwise choose H40 or do_nothing."
+    },
+    "waiting_for_user": null,
+    "updated_at": "2026-11-29T20:10:00+02:00"
+  },
+  "pipeline": [
+    {
+      "stage": "scope",
+      "status": "completed",
+      "started_at": "2026-11-29T19:40:00+02:00",
+      "finished_at": "2026-11-29T19:42:00+02:00",
+      "notes": "Parsed owner brief, D1 choose_model, R2/E2; no questionnaire needed."
+    },
+    {
+      "stage": "plan",
+      "status": "completed",
+      "started_at": "2026-11-29T19:42:00+02:00",
+      "finished_at": "2026-11-29T19:44:00+02:00",
+      "notes": "Planned current-offer, spec, consumables and TCO comparisons."
+    },
+    {
+      "stage": "tool_preflight",
+      "status": "completed",
+      "started_at": "2026-11-29T19:44:00+02:00",
+      "finished_at": "2026-11-29T19:50:00+02:00",
+      "notes": "Verified web search, web fetch, Python urllib; browser and fresh review unavailable."
+    },
+    {
+      "stage": "reconnaissance",
+      "status": "completed",
+      "started_at": "2026-11-29T19:50:00+02:00",
+      "finished_at": "2026-11-29T19:54:30+02:00",
+      "notes": "Captured 19 sources including manufacturer, six retailers, accessories and an independent review."
+    },
+    {
+      "stage": "normalization",
+      "status": "completed",
+      "started_at": "2026-11-29T19:54:30+02:00",
+      "finished_at": "2026-11-29T19:56:00+02:00",
+      "notes": "Normalized prices to UAH, stock states and declared specs; recorded raw hashes."
+    },
+    {
+      "stage": "analysis",
+      "status": "completed",
+      "started_at": "2026-11-29T19:56:00+02:00",
+      "finished_at": "2026-11-29T20:00:00+02:00",
+      "notes": "Built three active options, 1y/3y TCO and a decision under uncertainty."
+    },
+    {
+      "stage": "claim_verification",
+      "status": "partial",
+      "started_at": "2026-11-29T20:00:00+02:00",
+      "finished_at": "2026-11-29T20:05:00+02:00",
+      "notes": "All external decision claims remain PARTIALLY_VERIFIED because no fresh-context or subagent review was authorized."
+    },
+    {
+      "stage": "archive",
+      "status": "completed",
+      "started_at": "2026-11-29T20:05:00+02:00",
+      "finished_at": "2026-11-29T20:10:00+02:00",
+      "notes": "Wrote schema 2.0 brief, claims, evidence, options, decision, coverage and manifest."
+    },
+    {
+      "stage": "report",
+      "status": "completed",
+      "started_at": "2026-11-29T20:10:00+02:00",
+      "finished_at": "2026-11-29T20:15:00+02:00",
+      "notes": "Owner-facing Russian report with conditions and limitations."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "analysis/comparison.md",
+      "sha256": "3a897b1dd3d26e0526275c2cd609f6cc0eab0d371caf79891d744d39538c644c",
+      "size_bytes": 1981
+    },
+    {
+      "path": "analysis/tco.md",
+      "sha256": "3f0f8abb4e667ba6efe50f34eddf22dce64d8bc07be79a530fe868c67052b0a8",
+      "size_bytes": 1694
+    },
+    {
+      "path": "brief.json",
+      "sha256": "ecab95d38c57732044a57dd4c771a97c99694988fefc63e69d9bbf92ee0c37b5",
+      "size_bytes": 2778
+    },
+    {
+      "path": "claims.jsonl",
+      "sha256": "798a270767457579ca0e39c553beb8dbd6c1eef6b78e3a77eaa1ad5f9a948d5c",
+      "size_bytes": 9254
+    },
+    {
+      "path": "coverage.json",
+      "sha256": "97f7005f09f58e7d3f9164712a4c4a342e017bc212ed5014bd60617ca7af333c",
+      "size_bytes": 4670
+    },
+    {
+      "path": "decision.json",
+      "sha256": "8a447f965b0af67327529a82dcde555e3c409c70410cf7f622be100cc38b3908",
+      "size_bytes": 3100
+    },
+    {
+      "path": "evidence.jsonl",
+      "sha256": "0c0d0bd58e7bf42500263cdcc8348b4cad3135024ce67a2b5cbddc0d81a23f3f",
+      "size_bytes": 8068
+    },
+    {
+      "path": "logs/delegated-run-summary.md",
+      "sha256": "6c61e92aad0a991519352a6bf0baa5333b4043b35e68788d07754301cf02cab9",
+      "size_bytes": 6683
+    },
+    {
+      "path": "options.json",
+      "sha256": "0e160066d34a37d011b9cd2577e41e7fcd253b222cb171e15d1921e84ae4545b",
+      "size_bytes": 4921
+    },
+    {
+      "path": "plan.md",
+      "sha256": "13cd50c08b1dfa18ad802b39d20ca171dfac2a116bae6e2302ce47aee988f5a1",
+      "size_bytes": 2184
+    },
+    {
+      "path": "raw/inputs/IN-001.txt",
+      "sha256": "24ed0112544368b38aa20d17e30b9f7ade358d0943b9aac3f392f2dc44e50935",
+      "size_bytes": 271
+    },
+    {
+      "path": "raw/sources/S-001.html",
+      "sha256": "27dec8a28179580dd20aea350b7b8b8423cfb437ee0b9d57cc1f0b63fd7fa01a",
+      "size_bytes": 733642
+    },
+    {
+      "path": "raw/sources/S-002.html",
+      "sha256": "32f61079eda438f6ab14b56470d9b8594ad68e16d0533fe2346df98c6f69c478",
+      "size_bytes": 493539
+    },
+    {
+      "path": "raw/sources/S-003.html",
+      "sha256": "364a9bdebb5f6a23db35e1cb7cc47b011809d8fa899f71e92fd924dc7fa51a0d",
+      "size_bytes": 1757250
+    },
+    {
+      "path": "raw/sources/S-004.html",
+      "sha256": "e13de314fdd6f422de8d6a536b6865a9f8a348e2c3e053f21f7b691802dc022e",
+      "size_bytes": 100589
+    },
+    {
+      "path": "raw/sources/S-005.html",
+      "sha256": "348c484e617f4586debaee8733f624d79b4605471e305354d150281f15005ad3",
+      "size_bytes": 146286
+    },
+    {
+      "path": "raw/sources/S-006.html",
+      "sha256": "d3ac2766dedfeae1c810becad7e2f662374392a78b2d60677a40f34604ce4ded",
+      "size_bytes": 127263
+    },
+    {
+      "path": "raw/sources/S-007.html",
+      "sha256": "2bd8ac38a011e00103c774eb56fd636a9f2058df2a2bcb0ca6f6f83e6cf88023",
+      "size_bytes": 91158
+    },
+    {
+      "path": "raw/sources/S-008.html",
+      "sha256": "44a67b4ab9ab8ebcfdda4ad5cf1fd6b1ee0b7ab075ff4dbcfa9a06cc0eedab7f",
+      "size_bytes": 100805
+    },
+    {
+      "path": "raw/sources/S-009.html",
+      "sha256": "60312dfff07882e004ace3cb64e7f3bc28dbd27b22e6e0802a3b5f732c7d2e8b",
+      "size_bytes": 229930
+    },
+    {
+      "path": "raw/sources/S-010.html",
+      "sha256": "90a4d48b04de85478fc1f14ff3abced12c61fc33321faa525b955735f0c2f78b",
+      "size_bytes": 758211
+    },
+    {
+      "path": "raw/sources/S-011.html",
+      "sha256": "5b0c7a8d06ab123ec9b9129477f6239c94837ebc6f4a020903ab35a203dc5f01",
+      "size_bytes": 668332
+    },
+    {
+      "path": "raw/sources/S-012.html",
+      "sha256": "952313e38af7de8dcb8ea665014e6921e713f85c7eb7bd58f90acfeed79275cc",
+      "size_bytes": 331987
+    },
+    {
+      "path": "raw/sources/S-013.html",
+      "sha256": "1d8c43cb2665ef5389dc79c7bc02d9c9bb8a460cef1359e5d9f5924e896b1de0",
+      "size_bytes": 152565
+    },
+    {
+      "path": "raw/sources/S-014.html",
+      "sha256": "71fad636b85b72907a8c3f64613bf9c7d32dc0cce9304216acda7015aa5980fc",
+      "size_bytes": 479263
+    },
+    {
+      "path": "raw/sources/S-015.html",
+      "sha256": "be32639ac18bc57b8b45649a50d9586fd471cfbcd74b3d7c2b03c18738b9e16b",
+      "size_bytes": 101023
+    },
+    {
+      "path": "raw/sources/S-016.html",
+      "sha256": "18494225d762e3ee68500cc7c7257bee637309e1b9ebaf9e28f89be1cc7ae24b",
+      "size_bytes": 1541303
+    },
+    {
+      "path": "raw/sources/S-017.html",
+      "sha256": "13760f1f79115385c9650c22119e1f4d9f17d77ef0d94ac9bd7b7e0b3d2d92bb",
+      "size_bytes": 768773
+    },
+    {
+      "path": "raw/sources/S-018.html",
+      "sha256": "9d1296ecfae5648f43a4ec8eba0aa2c5e8e336551ca59c3fdf55a0a9b33fc6dd",
+      "size_bytes": 391001
+    },
+    {
+      "path": "raw/sources/S-019.html",
+      "sha256": "318076268a017ba75b7789ce6bbff9343929368f0e156702842ecea9a77e9647",
+      "size_bytes": 650487
+    },
+    {
+      "path": "README.md",
+      "sha256": "6f96a3241ec4fb98771fed62c6e051c0b25181adb328105e8166923d789f9368",
+      "size_bytes": 2770
+    },
+    {
+      "path": "report.md",
+      "sha256": "4e3e28ca19948f42a0cc4eb5b93b87195eb72974d67527be09c4ddc54050fc8f",
+      "size_bytes": 14267
+    },
+    {
+      "path": "sources.jsonl",
+      "sha256": "cbe2153869eae85a4aa8a2f758781d2f5bccd17f0bf5faad6db96d928f965473",
+      "size_bytes": 14275
+    },
+    {
+      "path": "tool-preflight.json",
+      "sha256": "28e6d6124f9c9a53ba5ba45469488d77c15ef44e81fed800f7aab6910b87ef97",
+      "size_bytes": 2034
+    },
+    {
+      "path": "unknowns.jsonl",
+      "sha256": "445a9ce3b5cb1eafb2a3e2c1ef3c8292b1df5624d7db4c5fa41770d801c05174",
+      "size_bytes": 3528
+    }
+  ]
+}

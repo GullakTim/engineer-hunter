@@ -1,0 +1,152 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-11-29T20:10:00+02:00",
+  "currency": "UAH",
+  "options": [
+    {
+      "option_id": "O-001",
+      "class": "buy",
+      "status": "shortlisted",
+      "label": "Roborock Q7 TF+ White — Citrus, 8,499 UAH",
+      "summary": "Cheapest in-stock offer: 10,000 Pa, declared 65 dB, 2.7 L auto-empty bag, 150 min; promo ends 2026-11-30. Best value if the owner accepts declared rather than measured quietness.",
+      "key_claim_ids": [
+        "C-010",
+        "C-014",
+        "C-015",
+        "C-020",
+        "C-021",
+        "C-023",
+        "C-026",
+        "C-027",
+        "C-028"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-002",
+        "U-005"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 8499,
+        "upfront_action_cost": 8499,
+        "tco_1y": 10895,
+        "tco_3y": 15687,
+        "tco_components": [
+          {
+            "name": "purchase",
+            "amount": 8499,
+            "period": "once",
+            "basis": "Citrus promo price for Q7 TF+ White 1141767 on 2026-11-29"
+          },
+          {
+            "name": "consumables",
+            "amount": 2396,
+            "period": "per_year",
+            "basis": "10 dust bags at 100 UAH, filter 299, main brush 399, side brush 299, mop pad 399"
+          }
+        ],
+        "tco_assumptions": [
+          "10 dust bags per year at 100 UAH each, based on a 5-pack for 500 UAH and 1-2 month replacement",
+          "one filter, one main brush, one side brush and one mop pad per year",
+          "electricity and out-of-warranty repair excluded; electricity is roughly 50 UAH/year and immaterial",
+          "prices observed 2026-11-29, no inflation or discounting"
+        ],
+        "tco_basis": "Purchase price plus 1 or 3 years of consumables at observed prices; no discounting.",
+        "unknown_cost_ids": [
+          "U-003",
+          "U-006"
+        ]
+      }
+    },
+    {
+      "option_id": "O-002",
+      "class": "buy",
+      "status": "candidate",
+      "label": "Xiaomi Robot Vacuum H40 — Enko, 10,212 UAH",
+      "summary": "10,000 Pa, 4 L bag lasting up to 90 days, 180 min, anti-tangle brushes. 1,713 UAH more upfront; noise declarations conflict (50-70 dB), so quietness is less certain than Q7's single 65 dB figure.",
+      "key_claim_ids": [
+        "C-016",
+        "C-017",
+        "C-018",
+        "C-019",
+        "C-022",
+        "C-024",
+        "C-027"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-003",
+        "U-004",
+        "U-006"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 10212,
+        "upfront_action_cost": 10212,
+        "tco_1y": 12604,
+        "tco_3y": 17388,
+        "tco_components": [
+          {
+            "name": "purchase",
+            "amount": 10212,
+            "period": "once",
+            "basis": "Enko price for Xiaomi Robot Vacuum H40 on 2026-11-29"
+          },
+          {
+            "name": "consumables",
+            "amount": 2392,
+            "period": "per_year",
+            "basis": "4 bags at 149 UAH, filter 2-pack 499, main brush 499, side brush 399, mop pad 399"
+          }
+        ],
+        "tco_assumptions": [
+          "4 dust bags per year at 149 UAH each, based on the 4 L bag lasting up to 90 days",
+          "one filter 2-pack, one main brush, one side brush and one mop pad per year",
+          "electricity and out-of-warranty repair excluded; electricity is roughly 50 UAH/year and immaterial",
+          "prices observed 2026-11-29, no inflation or discounting"
+        ],
+        "tco_basis": "Purchase price plus 1 or 3 years of consumables at observed prices; no discounting.",
+        "unknown_cost_ids": [
+          "U-003",
+          "U-006"
+        ]
+      }
+    },
+    {
+      "option_id": "O-003",
+      "class": "do_nothing",
+      "status": "candidate",
+      "label": "Keep manual cleaning — do nothing",
+      "summary": "Zero cash and guaranteed silence, but preserves the manual time and cat-hair work the owner wants to reduce. The genuine fallback if measured quietness is non-negotiable.",
+      "key_claim_ids": [
+        "C-001",
+        "C-027"
+      ],
+      "unknown_ids": [
+        "U-001"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 0,
+        "upfront_action_cost": 0,
+        "tco_1y": 0,
+        "tco_3y": 0,
+        "tco_components": [
+          {
+            "name": "cash outlay",
+            "amount": 0,
+            "period": "once",
+            "basis": "no purchase"
+          }
+        ],
+        "tco_assumptions": [
+          "no cash outlay",
+          "owner time and effort are not monetized",
+          "existing manual cleaning equipment is assumed available; not verified"
+        ],
+        "tco_basis": "Zero cash; non-monetary time cost explicitly excluded.",
+        "unknown_cost_ids": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": "2.0",
+  "platform": "Windows 11; PowerShell 5.1; Python 3.12.8; DeepSeek Harness",
+  "checked_at": "2026-11-29T19:50:00+02:00",
+  "capabilities": [
+    {
+      "capability": "web_search",
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "Called web_search with Ukrainian product queries.",
+      "observed_result": "Returned retailer and manufacturer results used for discovery."
+    },
+    {
+      "capability": "web_fetch",
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "Fetched Rozetka Q7, H40 and bag pages.",
+      "observed_result": "HTTP 200; content truncated at 100000 characters; JSON-LD price blocks retained."
+    },
+    {
+      "capability": "http_get_python_urllib",
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "Downloaded 16 full pages with Python urllib and browser User-Agent.",
+      "observed_result": "HTTP 200; raw HTML saved byte-for-byte; SHA-256 recorded."
+    },
+    {
+      "capability": "powershell",
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "Ran Python build and validation commands.",
+      "observed_result": "Commands completed with exit code 0."
+    },
+    {
+      "capability": "collaborative_browser",
+      "status": "UNAVAILABLE",
+      "verification_method": "preview_status",
+      "observed_result": "available:false",
+      "reason": "No automation-capable browser tab in this session; not needed for static product pages."
+    },
+    {
+      "capability": "fresh_context_review",
+      "status": "UNAVAILABLE",
+      "reason": "No separate fresh-context reviewer or authorized subagent was available in this clean session."
+    },
+    {
+      "capability": "live_checkout",
+      "status": "UNAVAILABLE",
+      "reason": "Requires owner payment data and a D2 purchase action; deliberately not attempted."
+    },
+    {
+      "capability": "purchase",
+      "status": "NOT_REQUIRED",
+      "reason": "Purchase is D2 and remains with the owner; the agent only recommends."
+    }
+  ]
+}

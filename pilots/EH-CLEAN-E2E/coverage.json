@@ -1,0 +1,155 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-11-29T20:10:00+02:00",
+  "questions": [
+    {
+      "question_id": "Q-001",
+      "question": "What does the owner need and what authority is delegated?",
+      "criterion": "The brief reflects the owner's facts, constraints and D1 scope without inventing consent.",
+      "bar": "Owner facts and delegation are recorded from the verbatim input.",
+      "priority": "critical",
+      "status": "PASS",
+      "source_ids": [],
+      "evidence_ids": [],
+      "claim_ids": [
+        "C-001",
+        "C-002"
+      ],
+      "notes": "Input IN-001 is 271 bytes with SHA-256 24ed0112...e50935; D1 scope is choose_model only."
+    },
+    {
+      "question_id": "Q-002",
+      "question": "Which models have current Ukrainian offers within the 15,000 UAH budget and are actually buyable?",
+      "criterion": "At least two non-do_nothing options have a current price, stock status and a path to purchase.",
+      "bar": "Current retailer page with numeric price and stock; checkout/live confirmation preferred.",
+      "priority": "critical",
+      "status": "PARTIAL",
+      "source_ids": [
+        "S-002",
+        "S-003",
+        "S-004",
+        "S-005",
+        "S-008",
+        "S-011",
+        "S-014"
+      ],
+      "evidence_ids": [
+        "E-001",
+        "E-002",
+        "E-003",
+        "E-004",
+        "E-008",
+        "E-009",
+        "E-010"
+      ],
+      "claim_ids": [
+        "C-010",
+        "C-011",
+        "C-012",
+        "C-013",
+        "C-017",
+        "C-019"
+      ],
+      "notes": "Q7 White is in stock at Citrus; Q7 Black is other-city only at Allo; Rozetka promo is out of stock; H40 is in stock at Enko. No live checkout was performed because purchase is D2."
+    },
+    {
+      "question_id": "Q-003",
+      "question": "What are the declared noise, suction, runtime and dust capacity, and can quietness be independently verified?",
+      "criterion": "Compare manufacturer and retailer specifications and separate declared values from measurements.",
+      "bar": "Primary specification plus at least one independent measurement for the quietness claim.",
+      "priority": "high",
+      "status": "PARTIAL",
+      "source_ids": [
+        "S-001",
+        "S-002",
+        "S-006",
+        "S-007",
+        "S-008",
+        "S-011",
+        "S-012"
+      ],
+      "evidence_ids": [
+        "E-005",
+        "E-006",
+        "E-007",
+        "E-008",
+        "E-010",
+        "E-011"
+      ],
+      "claim_ids": [
+        "C-014",
+        "C-016",
+        "C-018",
+        "C-027"
+      ],
+      "notes": "Q7 has a single 65 dB manufacturer figure; H40 ranges 50-70 dB across retailers and Xiaomi is silent. No independent quiet-mode measurement was captured."
+    },
+    {
+      "question_id": "Q-004",
+      "question": "What is the 1-year and 3-year TCO, and which option is cheaper?",
+      "criterion": "Each active option has a numeric 1y/3y TCO with explicit consumable assumptions.",
+      "bar": "Purchase + consumables at observed prices; assumptions and excluded costs disclosed.",
+      "priority": "high",
+      "status": "PARTIAL",
+      "source_ids": [
+        "S-009",
+        "S-010",
+        "S-014",
+        "S-015",
+        "S-016",
+        "S-017",
+        "S-018",
+        "S-019"
+      ],
+      "evidence_ids": [
+        "E-001",
+        "E-008",
+        "E-012",
+        "E-013",
+        "E-014",
+        "E-016",
+        "E-017",
+        "E-018",
+        "E-019"
+      ],
+      "claim_ids": [
+        "C-020",
+        "C-021",
+        "C-022",
+        "C-023",
+        "C-024",
+        "C-025"
+      ],
+      "notes": "Q7 3y 15,687 UAH vs H40 17,388 UAH; Q7 is 1,713 UAH cheaper upfront. Electricity and repair excluded; consumable prices are not inflation-adjusted."
+    },
+    {
+      "question_id": "Q-005",
+      "question": "Does the recommendation survive promo expiry and quietness uncertainty?",
+      "criterion": "Name the conditions that would change the choice and the fallback.",
+      "bar": "Explicit expiry, stock and quietness conditions with a fallback option.",
+      "priority": "high",
+      "status": "PARTIAL",
+      "source_ids": [
+        "S-001",
+        "S-002",
+        "S-003",
+        "S-004",
+        "S-013"
+      ],
+      "evidence_ids": [
+        "E-001",
+        "E-002",
+        "E-004",
+        "E-005",
+        "E-015"
+      ],
+      "claim_ids": [
+        "C-026",
+        "C-027",
+        "C-028"
+      ],
+      "notes": "Promo ends 2026-11-30; if it lapses, H40 at 10,212 UAH or do_nothing. If measured quietness is non-negotiable, do_nothing is the only guaranteed-silent option."
+    }
+  ],
+  "owner_questions": []
+}
