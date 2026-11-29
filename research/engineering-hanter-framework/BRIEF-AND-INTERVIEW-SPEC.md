@@ -170,6 +170,29 @@ ID не переиспользуются. Удаление объекта зап
 - Legacy-строка в `story_raw` сохраняется как есть и не переписывается; при миграции создаётся `IN-…` и ссылка, но исходная строка остаётся в legacy-поле.
 - `story_raw` не является вторым хранилищем текста: текст находится в `raw/inputs/`.
 
+### 3.5. Понимание задачи и поправка владельца
+
+Это часть S0, а не отдельный этап и не гейт.
+
+1. После приёма первого содержательного пакета входов агент формирует краткое нормализованное понимание: цель, ожидаемый результат, границы, основные ограничения, услышанные предпочтения и существенные неизвестные.
+2. В сообщении владельцу отдельно помечается, что является его словами, а что — интерпретацией или предположением агента. Для слов указываются `IN-…` и, где полезно, короткая цитата; для интерпретации — `origin=agent`, `method=inferred|assumed` и `field_id`.
+3. Владелец получает возможность поправить понимание. Это приглашение, а не запрос обязательного подтверждения: `waiting_for_user` для него не создаётся, если есть полезное следующее действие.
+4. Исправление сохраняется как новый `IN-…` с `kind=correction`, `supersedes` (если исправляется конкретный вход), `affected_ids` и, при существенном изменении, `ImpactReport`. Запись добавляется в `owner_inputs[]`, не заменяя старую. При необходимости создаётся новая версия Brief. Исходные raw-слова не изменяются.
+5. Показ понимания не является условием `research_ready` и не блокирует EH-0. Агент начинает полезное действие, не ожидая ответа «всё правильно». Явное «всё верно» можно сохранить как новый вход, но оно не требуется и не превращает интерпретацию в факт.
+6. `BriefField.status=confirmed` означает, что значение имеет источник/Claim и не stale; это **не** означает, что владелец подтвердил интерпретацию агента. `understanding_check.status=shown` также не означает одобрения; только `corrected` фиксирует полученную поправку.
+
+```json
+{
+  "shown_at": "2026-03-01T10:03:00Z",
+  "basis_input_ids": ["IN-001"],
+  "field_ids": ["F-001", "F-002", "F-003"],
+  "status": "shown",
+  "correction_input_ids": []
+}
+```
+
+`status`: `not_shown`, `shown`, `corrected`. `not_shown` допустим только до первого показа; `corrected` требует непустой `correction_input_ids`. Это состояние понимания, а не подтверждение и не `risk_acceptance`.
+
 ---
 
 ## 4. Нормализованный Brief
@@ -187,6 +210,7 @@ ID не переиспользуются. Удаление объекта зап
 | `language`, `region` | BCP-47 / ISO | да | Язык и рынок; регион влияет на нормы, единицы и доступность. |
 | `story_raw` | object/string | да | Ссылка на первый вход; legacy-строка допустима. |
 | `owner_inputs` | array | да | Append-only журнал входов и ответов. |
+| `understanding_check` | object | да | `{shown_at,basis_input_ids,field_ids,status,correction_input_ids}`; `shown` — показ, не одобрение и не гейт. |
 | `need_statement` | `BriefField` | да | Потребность и желаемый результат. |
 | `fields` | object `F-…` | да | Типизированные инженерные поля. |
 | `constraints` | array `CON-…` | да | Ограничения и предпочтения. |
@@ -221,7 +245,7 @@ ID не переиспользуются. Удаление объекта зап
 | `input_ids` | array | для owner | Входы владельца. |
 | `evidence_ids` | array | по применимости | Evidence. |
 | `claim_ids` | array | по применимости | Claim, если значение выражено утверждением. |
-| `status` | enum | да | `open`, `confirmed`, `assumption`, `to_test`, `delegated`, `accepted`, `conflicted`, `not_applicable`. |
+| `status` | enum | да | `open`, `confirmed`, `assumption`, `to_test`, `delegated`, `risk_accepted`, `conflicted`, `not_applicable`. |
 | `freshness` | enum | да | `fresh`, `stale`, `unknown`. |
 | `resolution` | enum | да | `research`, `calculate`, `test`, `ask_owner`, `delegate`, `accept_risk`, `competent_confirmation`, `not_applicable`. |
 | `decision_right` | enum | да | `agent`, `owner`, `competent_person`. |
@@ -237,16 +261,16 @@ ID не переиспользуются. Удаление объекта зап
 
 | `status` | `resolution` | Условие |
 |---|---|---|
-| `confirmed` | `research`, `calculate`, `test`, `delegate`, `not_applicable` | Есть источник/Claim/запись делегирования; `freshness != stale`. |
+| `confirmed` | `research`, `calculate`, `test`, `delegate`, `not_applicable` | Есть источник/Claim/запись делегирования; `freshness != stale`; это подтверждение значения, а не одобрение интерпретации владельцем. |
 | `assumption` | `calculate`, `research`, `test` | `origin=agent`, `method=inferred/assumed`; владелец не является автором допущения. |
 | `to_test` | `test` | Есть `test_plan` или `next_action` на его создание; значение не считается фактом. |
 | `delegated` | `delegate` | Есть `IN-…` с `delegation`; полномочие не нарушает D2/D3. |
-| `accepted` | `accept_risk` | Есть явная запись владельца, residual risk и отсутствие safety/legal запрета. |
+| `risk_accepted` | `accept_risk` | Есть явная запись владельца, `risk_acceptance`, residual risk и отсутствие safety/legal запрета. |
 | `conflicted` | `ask_owner`, `research`, `test`, `competent_confirmation` | Есть `U-…` типа `contradiction`; оба утверждения сохранены. |
 | `open` | любое | `value=null`; есть `next_action` или вопрос. |
 | `not_applicable` | `not_applicable` | Есть причина. |
 
-**Запрещено:** `confirmed` без источника/Claim; `assumption` с `origin=owner`; `accepted` для безопасности/закона; `to_test` без плана или next action; `confirmed` при `freshness=stale` без перепроверки.
+**Запрещено:** `confirmed` без источника/Claim; `assumption` с `origin=owner`; `risk_accepted` для безопасности/закона; `to_test` без плана или next action; `confirmed` при `freshness=stale` без перепроверки.
 
 ### 4.4. Универсальное ядро полей
 
@@ -305,7 +329,7 @@ CR-001 {statement, metric, target, unit, verification: {method, acceptance, test
 8. отсутствие start-blocking неизвестного (см. §8);
 9. owner-visible противоречия показаны или поставлены в очередь, а не скрыты.
 
-Бюджет, точные технические параметры, материалы, допуски и полный TCO **не обязательны** для EH-0. Они могут быть Unknown, assumption или `not_applicable`.
+Бюджет, точные технические параметры, материалы, допуски и полный TCO **не обязательны** для EH-0. Они могут быть Unknown, assumption или `not_applicable`. Показ `understanding_check` выполняется в S0, но его подтверждение владельцем **не входит** в условия `research_ready`: это не гейт.
 
 ### 4.8. Алгоритм формирования
 
@@ -313,13 +337,14 @@ CR-001 {statement, metric, target, unit, verification: {method, acceptance, test
 1. Сохранить все входы; не задавать вопросы во время приёма, если можно продолжить.
 2. Выделить потребность, объект, границу, критерии, ограничения, риск.
 3. Для каждого сведения создать BriefField/Constraint/Criterion с origin, method, confidence.
-4. Найти уже известные ответы в документах и предыдущих сообщениях; не спрашивать повторно.
-5. Разделить открытые сведения по resolution: research/calculate/test/ask_owner/delegate/accept_risk/competent_confirmation.
-6. Создать Unknown для каждого существенного пробела; связать с полем/вопросом/решением.
-7. Проверить противоречия; не выбирать победителя молча.
-8. Проверить research_ready; если есть полезное действие — начать, не ожидая команды.
-9. Если полезного действия нет, а blocking owner-only остаётся — один waiting question.
-10. Записать версию Brief и impact report, если что-то изменилось.
+4. Сформировать understanding_check и показать краткое понимание: цель, результат, ограничения, предпочтения, существенные Unknowns; отделить слова владельца от интерпретации. Не ждать ответа.
+5. Найти уже известные ответы в документах и предыдущих сообщениях; не спрашивать повторно.
+6. Разделить открытые сведения по resolution: research/calculate/test/ask_owner/delegate/accept_risk/competent_confirmation.
+7. Создать Unknown для каждого существенного пробела; связать с полем/вопросом/решением.
+8. Проверить противоречия; не выбирать победителя молча.
+9. Проверить research_ready; если есть полезное действие — начать, не ожидая команды.
+10. Если полезного действия нет, а blocking owner-only остаётся — один waiting question.
+11. Записать версию Brief и impact report, если что-то изменилось.
 ```
 
 ### 4.9. Изменение Brief
@@ -395,7 +420,7 @@ raw input → Source → Evidence → Claim → BriefField / Option / Decision /
 
 | origin | Допустимые method | Типичный статус |
 |---|---|---|
-| `owner` | `reported`, `observed` | `FACT`/`ACCEPTED` для факта; требование — `Constraint`/`Criterion`, не Claim. |
+| `owner` | `reported`, `observed` | `FACT`/`OBSERVATION`; статус `ACCEPTED` для собственного факта/наблюдения; требование — `Constraint`/`Criterion`, не Claim. |
 | `external` | `reported`, `observed` | `VERIFIED`/`PARTIALLY_VERIFIED` после проверки применимости. |
 | `measurement` | `measured` | `VERIFIED` при валидном протоколе; иначе `PARTIALLY_VERIFIED`. |
 | `agent` | `calculated`, `inferred`, `assumed`, `hypothesized` | `VERIFIED` только для расчёта; `UNVERIFIED`/`HYPOTHESIS` для остального. |
@@ -412,13 +437,25 @@ raw input → Source → Evidence → Claim → BriefField / Option / Decision /
 | `UNVERIFIED` | Утверждение есть, проверки нет. | Только как гипотеза/вход для проверки. |
 | `CONFLICTED` | Есть существенно противоречащее свидетельство. | Не использовать как основание; показать владельцу при существенности. |
 | `REJECTED` | Опровергнуто или неприменимо. | Не использовать; сохранить как историю. |
-| `ACCEPTED` | Владелец явно принял как допущение/ограничение, не как внешний факт. | Только с указанием, что это принято владельцем; не превращает в измеренный факт. |
+| `ACCEPTED` | Владелец авторитетно сообщил или наблюдал собственный факт: `origin=owner`, `method=reported|observed`. | Использовать как факт владельца с пометкой «со слов/наблюдение владельца»; не для внешнего мира и не как независимую проверку. |
 
-`ACCEPTED` не является универсальным закрытием. Для безопасности, закона, сертификации и необратимого действия `ACCEPTED` не заменяет доказательство или компетентное подтверждение.
+`ACCEPTED` относится только к собственным фактам/наблюдениям владельца. Это не принятие допущения, не принятие остаточного риска и не подтверждение внешнего утверждения. Принятие остаточного риска — отдельный механизм `risk_acceptance` / Unknown `accepted_risk` / BriefField `risk_accepted`; для безопасности, закона, сертификации и необратимого действия `ACCEPTED` не заменяет доказательство или компетентное подтверждение.
+
+**Разведение типов.** Одинаковое слово `accepted` больше не используется в двух смыслах:
+
+| Объект | Статус/значение | Не означает |
+|---|---|---|
+| Claim `ACCEPTED` | Собственный факт/наблюдение владельца (`origin=owner`, `method=reported/observed`). | Принятие риска, допущения или внешнего утверждения. |
+| BriefField `risk_accepted` | Владелец принял остаточный риск; есть `risk_acceptance` и `resolution=accept_risk`. | Факт, подтверждённое значение или `ACCEPTED` Claim. |
+| Unknown `accepted_risk` | Остаточный риск принят владельцем. | Закрытие безопасности/закона или доказательство. |
+| BriefField `confirmed` | Значение имеет источник/Claim и не stale. | Одобрение владельцем интерпретации агента; Claim-статус `VERIFIED` — отдельная ось и не выводится из `confirmed`. |
+
+`understanding_check` — отдельное состояние показа понимания; оно не заменяет ни `confirmed`, ни `ACCEPTED`, ни `risk_accepted`.
 
 ### 5.7. Отображение в BriefField
 
 - `BriefField.origin/method` описывают происхождение нормализованного значения, а не «истинность».
+- `BriefField.status=confirmed` подтверждает наличие источника/Claim и актуальность значения, но не одобрение интерпретации владельцем; для этого существует отдельный `understanding_check`.
 - `BriefField.claim_ids` ссылается на Claims; значение поля должно быть совместимо с ними.
 - `BriefField.input_ids` обязателен для owner-derived значения.
 - `BriefField.source_ids` обязателен для external/measurement.
@@ -429,7 +466,7 @@ raw input → Source → Evidence → Claim → BriefField / Option / Decision /
 
 | Что сказал владелец | Куда | Как учитывать |
 |---|---|---|
-| «У меня есть насос 2 м³/ч» | Claim `FACT`, `origin=owner`; при необходимости BriefField | Факт владельца; проверить модель/условия, если важно. |
+| «У меня есть насос 2 м³/ч» | Claim `FACT`, `origin=owner`; статус `ACCEPTED`; при необходимости BriefField | Факт владельца; проверить модель/условия, если важно. |
 | «Нужно не дороже 50 000 грн» | `Constraint` `kind=budget` | Требование владельца; не Claim. |
 | «Хочу тихо» | `Constraint` `kind=preference`, `mandatory=should` | Предпочтение; не обещание физики. |
 | «Наверное, 12 В» | Claim `HYPOTHESIS` или `BriefField.status=open` | Не assumption; владелец не автор допущения агента. |
@@ -512,7 +549,7 @@ raw input → Source → Evidence → Claim → BriefField / Option / Decision /
 5. нет необратимого действия, для которого требуется компетентное подтверждение;
 6. в `decision.json` остаётся видимая запись `residual_risks[]`.
 
-`accept_risk` **не** является способом закрыть любое неизвестное, заменить испытание, обойти отказ владельца или получить `action_gate=allowed` при safety-риске.
+`accept_risk` **не** является способом закрыть любое неизвестное, заменить испытание, обойти отказ владельца или получить `action_gate=allowed` при safety-риске. Он также не является Claim `ACCEPTED` и не подтверждает понимание задачи: это отдельные `risk_acceptance` (запись владельца), Unknown `accepted_risk` и BriefField `risk_accepted`.
 
 ### 6.6. Статусы и переходы
 
@@ -613,17 +650,18 @@ blocked → in_progress (после устранения блокера)
 | Раунд | Когда | Лимит | Что можно |
 |---|---|---|---|
 | `R0` | Приём первого входа | 0–1 | Только если без ответа нет ни одного полезного действия. |
-| `R1` | До начала активного исследования | ≤4 | Независимые вопросы, закрывающие старт. |
+| `R1` | После S0/в начале S1, параллельно первому полезному действию | ≤4 | Независимые вопросы, закрывающие старт; не обязательное интервью. |
 | `R2` | После появления вариантов, только при реальной развилке | ≤3 | Вопросы, меняющие выбор направления. |
 | `R3` | Событийно на S4/S5 | ≤2 за событие | Новое основание: тест, поставщик, противоречие, safety. |
 
 Правила:
 
-1. R2 не обязателен. Если после S2 нет реальной развилки, второй раунд не проводится.
-2. R3 не является третьим плановым интервью; это реакция на новое основание.
-3. Нельзя повторять вопрос без нового `basis_event_id`; повтор допустим только при новой информации/изменении условий.
-4. Если лимит исчерпан, вопросы сверх лимита остаются `queued/deferred` с причиной, а не задаются все сразу.
-5. Пакет может содержать несколько независимых вопросов, но активная пауза одна.
+1. R1 не является предварительным интервью. Если `research_ready` уже достигнут и есть полезное действие, агент начинает его, а R1-вопросы задаёт параллельно при `can_continue_meanwhile=true`. Ожидание владельца допустимо только при отсутствии другого ценного следующего действия.
+2. R2 не обязателен. Если после S2 нет реальной развилки, второй раунд не проводится.
+3. R3 не является третьим плановым интервью; это реакция на новое основание.
+4. Нельзя повторять вопрос без нового `basis_event_id`; повтор допустим только при новой информации/изменении условий.
+5. Если лимит исчерпан, вопросы сверх лимита остаются `queued/deferred` с причиной, а не задаются все сразу.
+6. Пакет может содержать несколько независимых вопросов, но активная пауза одна.
 
 ### 7.4. Как выбирается вопрос
 
@@ -639,11 +677,15 @@ blocked → in_progress (после устранения блокера)
 
 ```text
 uncertainty = 1 - confidence_weight
-confidence_weight: high=0.25, medium=0.55, low=0.85, unknown=1.0
+confidence_weight (уверенность): high=0.85, medium=0.55, low=0.25, unknown=0.0
 impact_weight: high=3, medium=2, low=1
 irreversibility_weight: irreversible=2, reversible=1
 score = uncertainty × impact_weight × irreversibility_weight
 ```
+
+Шкала монотонна: `high` даёт `uncertainty=0.15`, `medium` — `0.45`, `low` — `0.75`, `unknown` — `1.0`. `confidence` — уверенность в значении, а не статус проверки; `VERIFIED` с низкой уверенностью не становится Unknown, но и Unknown не получает меньший вес.
+
+**Инвариант.** При одинаковых `impact_weight` и `irreversibility_weight` уровень `unknown` не может получить меньший `score`, чем любое подтверждённое значение (`high`/`medium`/`low`). Для этого `uncertainty(unknown)=1.0`, а все остальные значения строго меньше 1.0.
 
 Сначала задаются вопросы с большим score и `blocking_scope != none`. Вопрос с `default.kind=recommended` и `can_continue_meanwhile=true` может быть отложен.
 
@@ -754,7 +796,7 @@ queued/presented/waiting → not_needed (ответ найден/вопрос с
 8. owner-visible противоречия не скрыты;
 9. директива владельца не запрещает данное действие (если запрещает — `blocked`, а не обход).
 
-`research_ready` **не** требует отсутствия всех Unknown. Он требует лишь наличия полезного действия, не нарушающего ограничения.
+`research_ready` **не** требует отсутствия всех Unknown. Он требует лишь наличия полезного действия, не нарушающего ограничения. `risk_class` следует Architecture v1 §8: если `L` не установлена или порог `r2_financial` не калиброван, действует минимум R2; бытовой характер задачи сам по себе не даёт R1.
 
 ### 8.3. `compare_ready`
 
@@ -774,7 +816,7 @@ queued/presented/waiting → not_needed (ответ найден/вопрос с
 
 Условия (совместимы с FINAL Architecture v1):
 
-1. решающие Claims `VERIFIED` или явно `ACCEPTED` владельцем там, где это допустимо;
+1. решающие Claims `VERIFIED` или `ACCEPTED` как собственный факт/наблюдение владельца (`FACT`/`OBSERVATION`, `origin=owner`, `method=reported|observed`) там, где это допустимо;
 2. нет `CONFLICTED`/`REJECTED` среди решающих;
 3. нет открытого `critical` Unknown;
 4. нет open Unknown с `blocking.scope=decision`; допустим только `accepted_risk` с явным принятием остаточного риска (не safety/legal) или `resolved`; условие не заменяет открытый блокер;
@@ -806,6 +848,7 @@ queued/presented/waiting → not_needed (ответ найден/вопрос с
 - один вариант, заблокированный Unknown, если другие варианты/исследование доступны;
 - вопрос, который можно задать неблокирующе (`can_continue_meanwhile=true`);
 - `competent_confirmation`, необходимое только для окончательного действия, а не для исследования;
+- отсутствие ответа на показ нормализованного понимания (`understanding_check.status=shown`) — показ не гейт и не требует «всё правильно»;
 - отсутствие команды «достаточно, выполняй».
 
 ### 8.7. Что блокирует
@@ -921,7 +964,7 @@ if_no_answer: что агент будет делать без ответа (е�
 | `a`, `b` | object | Две стороны: `{ref_type, ref_id, statement, conditions, as_of}`. |
 | `severity` | enum | `critical`, `high`, `medium`, `low`. |
 | `owner_visible` | boolean | Показывать ли владельцу. |
-| `resolution_status` | enum | `open`, `normalized`, `clarified`, `resolved`, `accepted`, `blocked`. |
+| `resolution_status` | enum | `open`, `normalized`, `clarified`, `resolved`, `accepted_risk`, `blocked`. |
 | `resolution_method` | enum | `normalize`, `ask_owner`, `research`, `test`, `competent_confirmation`, `accept_risk`, `block`. |
 | `why` | string | Почему это конфликт/почему закрыт. |
 | `resolved_by`, `resolved_at` | string/ISO | Кто/когда. |
@@ -976,11 +1019,11 @@ if_no_answer: что агент будет делать без ответа (е�
 open → normalized (только unit_equivalence)
 open → clarified (ответ владельца/контекст)
 open → resolved (Evidence/тест/компетентное подтверждение)
-open → accepted (только остаточный не-safety риск, owner)
+open → accepted_risk (только остаточный не-safety риск, owner)
 open → blocked (нельзя разрешить/нет доступа)
 ```
 
-Любой переход, включая `normalized`, требует `resolved_by` и `why`; `normalized` разрешён только для `unit_equivalence` без материального изменения смысла. `accepted` не превращает конфликт в факт и не скрывает его из отчёта.
+Любой переход, включая `normalized`, требует `resolved_by` и `why`; `normalized` разрешён только для `unit_equivalence` без материального изменения смысла. `accepted_risk` не превращает конфликт в факт и не скрывает его из отчёта.
 
 ### 10.8. Отказ владельца и safety
 
@@ -1184,8 +1227,8 @@ action: recompare
 
 | Этап | Протокол | Канонический выход | Гейт | Что может остаться открытым |
 |---|---|---|---|---|
-| S0 | Приём raw, первичная нормализация, `research_ready` | `brief.json`, `owner_inputs[]`, `manifest` | EH-0 | Бюджет, часть параметров, TCO. |
-| S1 | Потребность/граница/риск, первые Decision Questions, R1 | `need_statement`, поля, `DQ-…`, `Q-…` | EH-1 | Детали, не влияющие на старт. |
+| S0 | Приём raw, первичная нормализация, `understanding_check`, `research_ready` | `brief.json` (включая `understanding_check`), `owner_inputs[]`, `manifest` | EH-0 | Бюджет, часть параметров, TCO. |
+| S1 | Потребность/граница/риск, первые Decision Questions, R1 параллельно работе | `need_statement`, поля, `DQ-…`, `Q-…` | EH-1 | Детали, не влияющие на старт. |
 | S2 | Ландшафт/варианты, R2 только при развилке | `options.json`, `owner_questions[]`, противоречия | EH-2 | Не все характеристики вариантов. |
 | S3 | Сравнение/TCO, `compare_ready` | comparison, `DQ-…`, assumptions | EH-3 | Часть данных, если есть план. |
 | S4 | Инженерная реализуемость, shortlist, R3 событийно | test plans, `unknowns`, `Q-…` | EH-4 | Испытания, поставщик. |
@@ -1195,7 +1238,7 @@ action: recompare
 ### 13.2. Правила интеграции
 
 1. `waiting_for_user` может возникнуть на любом этапе; это не отдельный этап.
-2. Вопросы R1 относятся к S0/S1, R2 — к S2/S3, R3 — к S4/S5/S6 при событии.
+2. Вопросы R1 относятся к S0/S1 и не являются обязательным интервью перед стартом; R2 — к S2/S3, R3 — к S4/S5/S6 при событии.
 3. S2 не обязан порождать R2; отсутствие развилки — норма.
 4. S3 compare_ready не требует decision_ready.
 5. S4/S5 не требуют нового полного интервью; только event-driven R3.
@@ -1234,7 +1277,7 @@ action: recompare
 | `V-RAW-04` | Для изображения/аудио/документа есть `derived/`-артефакт и `extraction.method`, если значение извлечено, а не введено вручную. |
 | `V-RAW-05` | Секреты/токены не найдены в raw/derived; факт редактирования зафиксирован. |
 
-### 14.2. Brief и версии
+### 14.2. Brief, Claim и версии
 
 | Код | Инвариант |
 |---|---|
@@ -1246,10 +1289,13 @@ action: recompare
 | `V-BRIEF-06` | `origin/method` входит в допустимую матрицу §5.5; `origin=owner, method=assumed` запрещён. |
 | `V-BRIEF-07` | `status=confirmed` имеет хотя бы один из `source_ids`/`input_ids`/`claim_ids` и `freshness != stale`. |
 | `V-BRIEF-08` | `status=assumption` имеет `origin=agent` и `method=inferred|assumed`. |
-| `V-BRIEF-09` | `status=accepted` имеет `resolution=accept_risk`, owner acceptance и не относится к safety/legal. |
+| `V-BRIEF-09` | `status=risk_accepted` имеет `resolution=accept_risk`, `owner_inputs[]` с `risk_acceptance` и не относится к safety/legal. |
 | `V-BRIEF-10` | `status=to_test` имеет `test_plan` или `next_action` на его создание. |
 | `V-BRIEF-11` | `not_applicable` имеет причину; `open` имеет `next_action` или вопрос. |
 | `V-BRIEF-12` | `brief.status=decision_ready` несовместим с открытым critical Unknown/decision-blocking Unknown/решающим stale Claim. |
+| `V-BRIEF-13` | `understanding_check.status` ∈ `not_shown|shown|corrected`; `basis_input_ids`/`correction_input_ids` ссылаются на существующие `IN-…`; `corrected` требует непустой `correction_input_ids`; `shown`/`corrected` имеют `shown_at`. Показ понимания не входит в условия `research_ready`. |
+| `V-CLAIM-01` | `ACCEPTED` допустим только для `FACT`/`OBSERVATION` при `origin=owner` и `method=reported|observed`; `ACCEPTED` с `method=inferred|assumed`, внешним `origin` или для `HYPOTHESIS`/`ASSUMPTION` — ошибка. |
+| `V-CLAIM-02` | Принятие остаточного риска не кодируется как Claim `ACCEPTED`: используются `owner_inputs[].risk_acceptance`, Unknown `accepted_risk`, BriefField `risk_accepted`; safety/legal не закрываются `ACCEPTED`. |
 
 ### 14.3. Вопросы
 
@@ -1274,7 +1320,7 @@ action: recompare
 | `V-U-02` | `blocking.scope` ∈ `option|question|decision`; `target_ids` существуют; `blocking` не означает автоматическую остановку всего. |
 | `V-U-03` | `resolution=test` имеет `test_plan` или `next_action`; `resolution=ask_owner` имеет `owner_question_id`. |
 | `V-U-04` | `resolution=delegate` имеет `IN-…` с `delegation`; `resolution=competent_confirmation` имеет `decision_right=competent_person`. |
-| `V-U-05` | `resolution=accept_risk` имеет owner acceptance, residual risk и не safety/legal; иначе ошибка. |
+| `V-U-05` | `resolution=accept_risk` имеет `owner_inputs[].risk_acceptance`, residual risk и не safety/legal; иначе ошибка. |
 | `V-U-06` | `type=contradiction` имеет `contradiction.a`/`b` с существующими `ref_id`; обе стороны сохранены. |
 | `V-U-07` | `resolution_status != open` имеет `resolution_method`, `resolved_by`, `why`; `normalized` допускается только для `unit_equivalence`. |
 | `V-U-08` | Нет файла `contradictions.jsonl` и иного пятого реестра; противоречия только в `unknowns.jsonl`. |
@@ -1299,6 +1345,7 @@ action: recompare
 | `V-DEC-02` | `FINAL`/`decision_ready` несовместим с open critical Unknown, decision-blocking Unknown, решающим `CONFLICTED`/`REJECTED`. |
 | `V-DEC-03` | `action_gate` ∈ допустимых значений; `action_ready` только для `allowed`/`allowed_with_conditions`. |
 | `V-DEC-04` | `accept_risk` не повышает `action_gate` при safety/legal; residual risks видимы. |
+| `V-DEC-05` | В `decision.json` используются только канонические имена `chosen_option_id`, `leading_option_id`, `no_action_reason`, `outcome`, `status`, `action_gate`, `blocking_unknown_ids`, `claim_ids`, `conditions`; `selected_option_id`, `unresolved_unknown_ids` и другие алиасы — ошибка. |
 | `V-REP-01` | `report.md` не содержит утверждений, противоречащих `brief/claims/decision`; ссылки на ID валидны. |
 | `V-REP-02` | Отчёт показывает owner-visible противоречия, stale, residual risks и что осталось открытым. |
 
@@ -1308,6 +1355,8 @@ action: recompare
 - не удалять старые версии/ответы/противоречия;
 - не заполнять поле вымышленным значением ради прохождения гейта;
 - не превращать `accept_risk` в универсальное закрытие;
+- не использовать Claim `ACCEPTED` для принятия риска, допущения или внешнего утверждения;
+- не выдавать `BriefField.status=confirmed` или `understanding_check.status=shown` за одобрение интерпретации владельцем;
 - не считать `FINAL` разрешением на действие;
 - не требовать owner-подтверждения каждого этапа.
 
@@ -1398,16 +1447,19 @@ action: recompare
   },
   "constraints": [],
   "success_criteria": [],
-  "risk": {"risk_class": "R1", "basis": "Бытовое применение, без опасного давления/среды", "evidence_regime": "E1"},
+  "risk": {"risk_class": "R2", "basis": "L не установлена, r2_financial не калиброван; до расчёта действует пол R2", "evidence_regime": "E2"},
   "thresholds": {"p0_purchase": null, "p1_purchase": null, "r2_financial": null, "r3_financial": null, "currency": "UAH"},
   "freshness_policy": null,
   "version_history": [],
   "impact_reports": [],
-  "owner_inputs": [{"input_id": "IN-001", "kind": "message", "raw_path": "raw/inputs/IN-001.md", "raw_sha256": "<sha256>", "received_at": "2026-03-01T10:00:00Z", "language": "ru", "verbatim": true}]
+  "owner_inputs": [{"input_id": "IN-001", "kind": "message", "raw_path": "raw/inputs/IN-001.md", "raw_sha256": "<sha256>", "received_at": "2026-03-01T10:00:00Z", "language": "ru", "verbatim": true}],
+  "understanding_check": {"shown_at": "2026-03-01T10:03:00Z", "basis_input_ids": ["IN-001"], "field_ids": ["F-001", "F-002", "F-003"], "status": "shown", "correction_input_ids": []}
 }
 ```
 
 Это не полный рабочий Brief: `success_criteria` пуст, поэтому статус `draft`, а не `research_ready`. Пример показывает форму; для `research_ready` нужен критерий или Unknown с планом.
+
+`risk_class=R1` здесь был бы недопустим: `L` не установлена, а `r2_financial` не калиброван. Бытовой характер задачи сам по себе не делает риск низким; до количественной оценки действует пол R2 (Architecture v1 §8).
 
 ### 15.2. Вопрос, waiting и ответ
 
@@ -1426,7 +1478,7 @@ action: recompare
   "linked_decision_question_ids": ["DQ-001"],
   "linked_option_ids": [],
   "impact": "high",
-  "information_value": {"uncertainty": 0.85, "impact_weight": 3, "irreversibility_weight": 1, "score": 2.55},
+  "information_value": {"uncertainty": 1.0, "impact_weight": 3, "irreversibility_weight": 1, "score": 3.0},
   "answer_type": "number",
   "options": [],
   "default": {"kind": "none", "value": null, "rationale": "Нельзя безопасно угадать напор для конкретной сети."},
@@ -1450,7 +1502,7 @@ action: recompare
 {"question_id": "Q-001", "batch_id": "B-R1-001", "needed_since": "2026-03-01T10:05:00Z", "resume_action": "Пересчитать рабочую точку"}
 ```
 
-Текст вопроса здесь не повторяется. В этом примере параллельного полезного действия нет, поэтому `can_continue_meanwhile=false`. Если агент может параллельно собрать рынок, `waiting_for_user` должен быть `null`, а вопрос — `queued` с `can_continue_meanwhile=true`.
+Текст вопроса здесь не повторяется. `U-001` — Unknown, поэтому `uncertainty=1.0`, а не 0.85; `score=1.0×3×1=3.0`. Значение 2.55 соответствовало бы `uncertainty=0.85`, то есть низкой уверенности, а не Unknown. В этом примере параллельного полезного действия нет, поэтому `can_continue_meanwhile=false`. Если агент может параллельно собрать рынок, `waiting_for_user` должен быть `null`, а вопрос — `queued` с `can_continue_meanwhile=true`.
 
 ### 15.3. Противоречие: номинал/пик
 
@@ -1496,22 +1548,25 @@ action: recompare
 
 ### 15.5. Решение и action gate
 
+Фрагмент `decision.json`; обязательные поля, не влияющие на пример, опущены.
+
 ```json
 {
   "decision_id": "DEC-001",
   "status": "CONDITIONAL",
-  "selected_option_id": "O-002",
-  "decision_ready": true,
+  "chosen_option_id": "O-002",
   "action_gate": "allowed_with_conditions",
-  "conditions": ["Проверить наличие у поставщика перед оплатой", "Подтвердить гарантию 12 мес."],
+  "conditions": [
+    {"condition_id": "COND-001", "statement": "Проверить наличие у поставщика", "claim_id": "C-010", "unknown_id": null, "trigger": "до оплаты", "effect": "оплата не выполняется без подтверждения", "source_hypothesis_id": null, "assumption_id": null},
+    {"condition_id": "COND-002", "statement": "Подтвердить гарантию 12 мес.", "claim_id": "C-011", "unknown_id": null, "trigger": "до оплаты", "effect": "без подтверждения гарантии выбор не финализируется", "source_hypothesis_id": null, "assumption_id": null}
+  ],
   "residual_risks": [{"risk": "Шум выше заявленного на 2 дБ(A)", "accepted_by": "owner", "input_id": "IN-020"}],
-  "unresolved_unknown_ids": [],
-  "claim_ids": ["C-010", "C-011"],
-  "report_section": "6"
+  "blocking_unknown_ids": [],
+  "claim_ids": ["C-010", "C-011"]
 }
 ```
 
-`CONDITIONAL` здесь — статус исследования, а не официальное разрешение. `allowed_with_conditions` требует выполнения условий до действия; `FINAL` без условий соответствовал бы `allowed`, а не этому примеру.
+Уровень `decision_ready` достигнут; `CONDITIONAL` здесь — статус исследования, а не официальное разрешение. `allowed_with_conditions` требует выполнения условий до действия; `FINAL` без условий соответствовал бы `allowed`, а не этому примеру. `chosen_option_id` — каноническое имя; `selected_option_id` и иные алиасы недопустимы.
 
 ---
 
@@ -1523,25 +1578,25 @@ action: recompare
 
 **Вход:** «Нужен насос для дачи, воды мало, ночью тихо. Бюджет не знаю».
 
-**Действия:** сохранить raw; выделить объект, потребность, границу; отметить отсутствие расхода/напора/бюджета; не задавать десять вопросов; проверить, можно ли начать обзор классов насосов.
+**Действия:** сохранить raw; выделить объект, потребность, границу; показать `understanding_check` (цель/результат/ограничения/Unknowns, слова владельца отдельно от интерпретации); отметить отсутствие расхода/напора/бюджета; не задавать десять вопросов; проверить, можно ли начать обзор классов насосов.
 
-**Brief:** `status=research_ready`; `object`, `need_statement`, `system_boundary` — подтверждены владельцем; `flow/head` — `open`/Unknown с `next_action=research`; `budget` — `open`/nonblocking; `noise` — `open` с условием 1 м/ночь.
+**Brief:** `status=research_ready`; `object`, `need_statement`, `system_boundary` — подтверждены владельцем; `flow/head` — `open`/Unknown с `next_action=research`; `budget` — `open`/nonblocking; `noise` — `open` с условием 1 м/ночь; `risk=R2` до расчёта `L` (порог не калиброван; бытовой характер не даёт R1).
 
-**Вопросы:** один R1-вопрос о минимальном напоре/точке водоразбора, если без него нельзя выбрать класс; вопрос о бюджете — `queued`/`advisory`, не блокирует. `waiting_for_user` только если нет параллельного исследования.
+**Вопросы:** один вопрос раунда R1 о минимальном напоре/точке водоразбора, если без него нельзя выбрать класс; вопрос о бюджете — `queued`/`advisory`, не блокирует. `waiting_for_user` только если нет параллельного исследования.
 
 **Продолжение:** обзор типов насосов, диапазонов цен, шума; отметить допущения; не выбирать окончательно.
 
-**Результат:** `research_ready`, `ready-with-assumptions`; один активный вопрос максимум; исследование начато без команды «достаточно».
+**Результат:** `research_ready`, `ready-with-assumptions`; один активный вопрос максимум; исследование начато без команды «достаточно»; показ понимания не ждёт ответа «всё правильно» и не блокирует старт.
 
 ### H02. Подробное первое сообщение
 
 **Вход:** расход 1,2 м³/ч, напор 18 м, высота 4 м, длина 20 м, 220 В, ночной шум ≤45 дБ(A) на 1 м, бюджет 12 000 грн, фото участка, запрет на мокрый пол.
 
-**Действия:** сохранить текст и фото; извлечь поля; проверить единицы/условия; проверить противоречия; не переспрашивать уже указанное.
+**Действия:** сохранить текст и фото; извлечь поля; показать `understanding_check` (поля/единицы/ограничения; слова владельца отдельно от интерпретации); проверить единицы/условия; проверить противоречия; не переспрашивать уже указанное.
 
-**Brief:** `status=research_ready`; большинство полей `confirmed`, `origin=owner`; `noise` — `to_test`/проверка; `system_boundary` — подтверждена; `risk=R1`.
+**Brief:** `status=research_ready`; большинство полей `confirmed`, `origin=owner`; `noise` — `to_test`/проверка; `system_boundary` — подтверждена; `risk=R2` до расчёта `L` (бюджет известен, но `L` и `r2_financial` не установлены).
 
-**Вопросы:** ноль R1; возможен только owner-visible вопрос при реальном противоречии (например, напор несовместим с высотой/потерями), но сначала расчёт.
+**Вопросы:** ноль вопросов раунда R1; возможен только owner-visible вопрос при реальном противоречии (например, напор несовместим с высотой/потерями), но сначала расчёт.
 
 **Продолжение:** гидравлический расчёт, подбор классов, TCO; при необходимости — test plan.
 
@@ -1551,9 +1606,9 @@ action: recompare
 
 **Вход:** PDF/DOCX на 20 страниц с требованиями, интерфейсами, средой, критериями приёмки, бюджетом и сроками.
 
-**Действия:** сохранить файл; извлечь требования; сопоставить разделы; найти внутренние противоречия и пробелы; не задавать вопросы по написанному.
+**Действия:** сохранить файл; извлечь требования; показать `understanding_check` (требования/критерии/пробелы; слова владельца отдельно от интерпретации); сопоставить разделы; найти внутренние противоречия и пробелы; не задавать вопросы по написанному.
 
-**Brief:** `status=research_ready`; требования и критерии `confirmed`; несогласованности — `U-…` `contradiction`; отсутствующие owner-only решения — только если материальны.
+**Brief:** `status=research_ready`; требования и критерии `confirmed`; несогласованности — `U-…` `contradiction`; `risk=R2` до расчёта `L`; отсутствующие owner-only решения — только если материальны.
 
 **Вопросы:** 0, если ТЗ полно; 1–2 только по реальным противоречиям/недостающим D2-решениям; без повтора текста ТЗ.
 
@@ -1565,11 +1620,11 @@ action: recompare
 
 **Вход:** «Хочу сделать автоматический полив на 6 соток, но не знаю, сколько это стоит и какой насос нужен».
 
-**Действия:** принять отсутствие как Unknown; исследовать диапазоны стоимости/классы; сделать явные допущения о площади/расходе; не выдумывать точные цифры.
+**Действия:** принять отсутствие как Unknown; показать `understanding_check` (цель/результат/существенные Unknowns; допущения отдельно от слов владельца); исследовать диапазоны стоимости/классы; сделать явные допущения о площади/расходе; не выдумывать точные цифры.
 
-**Brief:** `research_ready`; `budget=open` (nonblocking); `flow/head=open` с планом расчёта; `assumptions` помечены `origin=agent`, `method=assumed`; `risk=R1`.
+**Brief:** `research_ready`; `budget=open` (nonblocking); `flow/head=open` с планом расчёта; `assumptions` помечены `origin=agent`, `method=assumed`; `risk=R2` до расчёта `L` (бюджет и порог не установлены).
 
-**Вопросы:** бюджет — `advisory`; источник воды/существующий насос — R1, если это меняет класс; не более 2–3.
+**Вопросы:** бюджет — `advisory`; источник воды/существующий насос — вопрос раунда R1, если это меняет класс; не более 2–3.
 
 **Продолжение:** market scan, расчёт потребности, варианты с диапазонами; `compare_ready` позже.
 
