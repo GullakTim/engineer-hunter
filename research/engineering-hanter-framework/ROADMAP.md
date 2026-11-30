@@ -116,7 +116,7 @@ python scripts/build_offline_bundle.py
 `EH-CLEAN-E2E.zip` = `ff4555800de61ac389147ac7266327e0a426a926b1780335593186615eed3592`.
 Migrated zips: `EH-PILOT-001-M2.zip` = `561157bd88955d33e413ff7e09a2d840cb68497664e7fcc3b12320a0e4c2d9ac`;
 `EH-CLEAN-E2E-M2.zip` = `3dee2715f6d0cbd44e90a4df09f9bb39dda3c05bcf9f2b84f598f1314c8236b4`.
-Index: `pilots/MIGRATIONS.md`. Offline bundle SHA-256: `f4f7f017b763afa8a738eb0b16d6828ed8b1e177ed9751be42926d62d77d2e74`.
+Index: `pilots/MIGRATIONS.md`. Offline bundle SHA-256: `6eb547fd8108aa53978124c340e7af5e9dc3c7c8fe7cc80a952f6bbed34ce1d3`.
 
 **Коммит реализации:** `1e8026c8e30c0693d32edd91cf21b93a0fa5c16e`; ветка `feature/p2-first-vertical-slice` отправлена в `origin` (remote HEAD совпал на момент проверки). Финальный docs-коммит этой записи идёт следом и не меняет код/архивы.
 
