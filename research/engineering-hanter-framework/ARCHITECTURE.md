@@ -526,7 +526,7 @@ Framework должен установить, что именно можно ид
 
 | Сейчас | В v1 | Изменение |
 |---|---|---|
-| `brief.json` | + `schema_version=2.0`, `brief_version`, `owner_inputs[]`, `fields`, `constraints`, `success_criteria`, `risk`, `thresholds`, `freshness_policy`, `impact_reports[]` | расширение; `story_raw`/`target`/`objective` legacy сохраняются |
+| `brief.json` | + `schema_version=2.1`, `brief_version`, `owner_inputs[]`, `fields`, `constraints`, `success_criteria`, `risk`, `thresholds`, `freshness_policy`, `impact_reports[]` | расширение; `story_raw`/`target`/`objective` legacy сохраняются |
 | `plan.md` | план с Decision Questions и планками | содержание |
 | `coverage.json` | поля `question`, `status`, `applicability` сохраняются; + `bar`, `assessment`, `review`, `hypothesis_ids`, `assumption_ids`; + `owner_questions[]` | расширение; `questions[]` — Decision Questions, `owner_questions[]` — взаимодействие |
 | `sources.jsonl` | `authority`, `independence_group` переиспользуются; + `source_type`, `region`, `publisher`; нет `independence_group` — не независимый источник, не автозаполняется | аддитивно |
@@ -534,11 +534,11 @@ Framework должен установить, что именно можно ид
 | `unknowns.jsonl` | + `type`, `priority`, `resolution`, `decision_right`, `risk_authority`, `next_action`, `test_plan`, `blocking{scope,target_ids,reason}`, `contradiction` | аддитивно; противоречия — `type=contradiction` |
 | `reviews/*.json` | + привязка к вопросу/решению, `reviewer_context`, `competence`, `independence` | расширение |
 | `report.md` | §0, §8, таблицы гипотез/допущений | расширение |
-| `manifest.json` | + `progress{stage,next_action,waiting_for_user{question_id,batch_id,needed_since,resume_action},last_impact_id}`, `validator_version`, `schema_version=2.0`; `pipeline` — 9 шагов, журнал/проекция, не второе состояние | аддитивно |
-| валидатор | профиль MEMO, новые проверки, ветка legacy 1.0 | расширение |
+| `manifest.json` | + `progress{stage,next_action,waiting_for_user{question_id,batch_id,needed_since,resume_action},last_impact_id}`, `validator_version`, `schema_version=2.1`; `pipeline` — 9 шагов, журнал/проекция, не второе состояние | аддитивно |
+| валидатор | целевые профили P0/P1/P2; в текущем коде реализованы узкие P2 action/analysis-профили; legacy schema 2.0 | поэтапная реализация |
 | шаблоны | `options.json`, `decision.json`, отчёт | новые |
 
-**Совместимость.** 11 существующих корневых файлов остаются; `options.json` и `decision.json` добавляются как обязательные только для P2/schema 2.0. Девять шагов `manifest.pipeline` не меняются: `decision` создаётся внутри `report_generation`, десятого шага нет. `coverage.owner_questions[]` — аддитивный массив внутри существующего `coverage.json`, а не новый корневой файл; `pending_questions` не хранится. Нормативный контракт полей и статусов — [BRIEF-AND-INTERVIEW-SPEC.md](BRIEF-AND-INTERVIEW-SPEC.md). Старый архив схемы 1.0 читается в режиме legacy: без `origin/method` (они `unknown`, не `external`), без `progress`, без новых проверок; старые HYPOTHESIS без falsifier остаются legacy и не поддерживают новое decision; автоматически архив не переписывается и не получает `FINAL`. Миграция — только при осознанном переводе в 2.0: добавить поля, не подставляя происхождение автоматически. `skill_version`, `validator_version`, `schema_version` — разные поля. Единственный источник истины о прогрессе — `manifest.progress`; `pipeline` в 2.0 — производная проекция, а не независимо изменяемое состояние; при расхождении `progress` побеждает. При отсутствии `progress` (legacy 1.0) он восстанавливается из `pipeline`, но не оба одновременно.
+**Совместимость.** Базовые корневые артефакты сохраняют свои роли; `options.json` и `decision.json` обязательны для поддерживаемого P2-контракта schema 2.1. Девять шагов `manifest.pipeline` остаются журналом/проекцией, а не конкурирующим источником состояния. `coverage.owner_questions[]` находится внутри существующего `coverage.json`, а не в отдельном корневом файле; `pending_questions` не вводится. Нормативный контракт полей и статусов — [BRIEF-AND-INTERVIEW-SPEC.md](BRIEF-AND-INTERVIEW-SPEC.md). Предыдущие архивы schema 2.0 читаются как legacy в пределах проверок, реализованных для совместимости; они не переписываются автоматически, не получают `FINAL` и не считаются мигрированными. Перевод в schema 2.1 выполняется только отдельной явно обозначенной ревизией с сохранением исходника и provenance. `skill_version`, `validator_version`, `schema_version` — разные поля. Единственный источник истины о прогрессе — `manifest.progress`; `manifest.pipeline` не может независимо менять его. Текущие границы совместимости и точные версии валидатора указаны в ROADMAP.md.
 
 ## 16. Принятые решения, гипотезы и Implementation Spec
 
