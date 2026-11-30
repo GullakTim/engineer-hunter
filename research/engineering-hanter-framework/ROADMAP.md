@@ -123,7 +123,7 @@ Migrated zips: `EH-PILOT-001-M2.zip` = `c3125f9b207329950b4f88f6923a443de0eece94
 `EH-CLEAN-E2E-M2.zip` = `02e850d03fa33934a9df1b9ab777338b3eae721b92cf05b6c4c853da2b2714ca`.
 Index: `pilots/MIGRATIONS.md`. Live zip: `EH-LIVE-001.zip` = `a9dde040ccb70ffbe3df02042a907b872cfbcda8751c627c06c2436998451744`. Offline bundle: `dist/engineer-hunter-offline-v1.5.0.zip` = `87339d37fddb6044bead933821de93ead8951b5f5262fa7470b4030cc7ca3f7d` (33 payload files).
 
-**Коммит реализации:** `1e8026c8e30c0693d32edd91cf21b93a0fa5c16e`; ветка `feature/p2-first-vertical-slice` отправлена в `origin` (remote HEAD совпал на момент проверки). Финальный docs-коммит этой записи идёт следом и не меняет код/архивы.
+**Коммит реализации:** `594facbbd756321757330ae84c04beb7ef1992c5`; ветка `feature/p2-first-vertical-slice`, финальный docs-коммит этой записи идёт следом и не меняет код/архивы. Push и итоговый HEAD проверяются после docs-коммита.
 
 **Что не доказано этими проверками:** обе миграционные копии остаются research-`PARTIAL` (decision claims `PARTIALLY_VERIFIED`, владелец не подтвердил покупку); fresh-context review именно этих M2-копий не проводился (live-review относится к отдельному `EH-LIVE-001`); полного непрерывного транскрипта clean-прогона нет. Исходные архивы намеренно не проходят новый контракт — это исторические срезы, а не действующие PASS-архивы; миграция не выдаётся за оригинал.
 
