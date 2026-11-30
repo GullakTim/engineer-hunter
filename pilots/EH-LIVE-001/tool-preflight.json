@@ -1,0 +1,45 @@
+{
+  "schema_version": "2.0",
+  "platform": "Windows 11; PowerShell; Python 3.12.8; DeepSeek Harness",
+  "checked_at": "2026-11-30T10:05:00+02:00",
+  "capabilities": [
+    {
+      "capability": "web_fetch",
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "Fetched four product/specification pages.",
+      "observed_result": "HTTP 200; HTML truncated at 100000 characters; raw text saved."
+    },
+    {
+      "capability": "python",
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "python --version and validation runs.",
+      "observed_result": "Python 3.12.8."
+    },
+    {
+      "capability": "powershell",
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "Ran the archive builder and validator.",
+      "observed_result": "Commands returned normally."
+    },
+    {
+      "capability": "browser",
+      "status": "UNAVAILABLE",
+      "reason": "No automation-capable browser was used."
+    },
+    {
+      "capability": "fresh_context_review",
+      "status": "UNAVAILABLE",
+      "reason": "No separate fresh-context reviewer or authorized subagent was available."
+    },
+    {
+      "capability": "live_checkout",
+      "status": "UNAVAILABLE",
+      "reason": "Requires owner payment data and D2 authorization; deliberately not attempted."
+    },
+    {
+      "capability": "purchase",
+      "status": "NOT_REQUIRED",
+      "reason": "Purchase remains the owner's decision."
+    }
+  ]
+}

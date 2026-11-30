@@ -87,16 +87,16 @@ For schema 2.0, a `decision_relevant` claim in regime E2 may be `VERIFIED` only 
 
 ## Decision and action gate
 
-- `chosen_option_id` means the owner explicitly delegated that choice (D1 scope covers it).
-- `leading_option_id` is a recommendation, not a delegated choice.
-- A purchase `action` must be `D2`, `action_authority.authority = "owner"`, and `action_gate = "requires_owner_decision"`.
-- `FINAL` and `CONDITIONAL` require a chosen option, verified/accepted decision claims, no open blocking unknowns, and complete conditions.
-- `PRELIMINARY` is valid when a recommendation exists but an open unknown or unresolved evidence item remains; it cannot be presented as final.
+- `chosen_option_id` means the owner explicitly delegated that choice (D1 scope covers it). It is set only for `FINAL`/`CONDITIONAL`; `leading_option_id` is the recommendation for `PENDING`/`PRELIMINARY` and is never a choice. The two fields are never both set.
+- `PRELIMINARY` needs `chosen_option_id=null`, `outcome=undecided`, and `no_action_reason=preliminary`. `PENDING`, `INSUFFICIENT`, and `BLOCKED` follow the same no-choice rule with their own reason; `FINAL`/`CONDITIONAL` must have a decided outcome matching the chosen option class.
+- The canonical action object is `{"type": ACTION, "option_id": "O-...", "currency": "UAH", "upfront_action_cost": N, "description": "..."}`. `target` and `upfront_cost` are rejected aliases. `action.option_id` must match the chosen or leading option and its cost model.
+- A purchase `action` must be `D2`, `action_authority.authority = "owner"`, and `action_gate = "requires_owner_decision"`. No purchase is ever `allowed` in this pilot.
+- `FINAL`/`CONDITIONAL` in `mode=action` require a chosen option. `FINAL` in `mode=analysis` instead requires `chosen_option_id=null`, `leading_option_id=null`, `outcome=inform`, and `action_gate=blocked`. Both require verified/accepted decision claims, no open blocking unknowns, and complete conditions. `CONDITIONAL` always has `action_gate=allowed_with_conditions`.
 - `BLOCKED` means a genuine blocker. `INSUFFICIENT` means the evidence cannot support a decision. A request outside the supported scope must be refused explicitly rather than forced into a misleading decision status.
 
 ## TCO rules
 
-Use UAH and a stated observation date. Include purchase price and known consumables/service for 1 and 3 years. Do not turn an unknown into zero: list it in `unknown_cost_ids`, explain it in `tco_assumptions`, and call the numeric result a lower bound. A `do_nothing` option has explicit zero purchase/action cost but still lists its own assumptions and unknown service costs.
+Use UAH and a stated observation date. Each `tco_components[]` item has `name`, `kind`, `period` (`once` or `per_year`), `basis`, and either a non-negative `amount` or an `unknown_id`. The validator recomputes `tco_1y`, `tco_3y`, `price_uah`, and `upfront_action_cost`; hand-edited totals are rejected. `tco_completeness` is `complete`, `lower_bound`, or `unknown`; an explicit unknown forces `tco_1y`/`tco_3y` to null and the result is never ranked as a numeric zero. A `do_nothing` option has zero device cash outlay but must use `tco_completeness=unknown` unless its full cost and performance are measured; it must not claim 0 dB, guaranteed silence, or a zero total cost.
 
 ## Questions
 

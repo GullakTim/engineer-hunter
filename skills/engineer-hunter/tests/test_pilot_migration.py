@@ -1,0 +1,71 @@
+"""Checks against the two real P2 pilots, separate from synthetic fixtures."""
+from __future__ import annotations
+
+import hashlib
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+SCRIPTS = ROOT / "skills" / "engineer-hunter" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+from validate_research import validate  # noqa: E402
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class RealPilotMigrationTests(unittest.TestCase):
+    expected_zip_hashes = {
+        "EH-PILOT-001.zip": "67df35a667db6db1cb0c0885251c3bb82ef3eb90e95802481258e075dba73bb9",
+        "EH-CLEAN-E2E.zip": "ff4555800de61ac389147ac7266327e0a426a926b1780335593186615eed3592",
+        "EH-PILOT-001-M2.zip": "561157bd88955d33e413ff7e09a2d840cb68497664e7fcc3b12320a0e4c2d9ac",
+        "EH-CLEAN-E2E-M2.zip": "3dee2715f6d0cbd44e90a4df09f9bb39dda3c05bcf9f2b84f598f1314c8236b4",
+    }
+
+    def test_source_and_migrated_zips_remain_byte_identical(self):
+        for name, expected in self.expected_zip_hashes.items():
+            self.assertEqual(digest(ROOT / "pilots" / name), expected, name)
+
+    def test_original_canonical_pilot_is_rejected_by_new_contract(self):
+        result = validate(ROOT / "pilots" / "EH-PILOT-001")
+        self.assertNotEqual(result["final_gate"], "PASS")
+        text = "\n".join(result.get("errors", []))
+        self.assertIn("chosen_option_id and leading_option_id", text)
+        self.assertIn("PRELIMINARY requires chosen_option_id=null", text)
+
+    def test_original_clean_pilot_is_rejected_by_new_contract(self):
+        result = validate(ROOT / "pilots" / "EH-CLEAN-E2E")
+        self.assertNotEqual(result["final_gate"], "PASS")
+        text = "\n".join(result.get("errors", []))
+        self.assertIn("target", text)
+        self.assertIn("upfront_cost", text)
+        self.assertIn("guaranteed silence", text)
+
+    def test_migrated_canonical_copy_keeps_original_recommendation(self):
+        result = validate(ROOT / "pilots" / "EH-PILOT-001-M2")
+        self.assertEqual(result["final_gate"], "PARTIAL")
+        self.assertEqual(result["structural_status"], "PASS")
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(result["decision_status"], "PRELIMINARY")
+
+    def test_migrated_clean_copy_is_structurally_valid(self):
+        result = validate(ROOT / "pilots" / "EH-CLEAN-E2E-M2")
+        self.assertEqual(result["final_gate"], "PARTIAL")
+        self.assertEqual(result["structural_status"], "PASS")
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(result["decision_status"], "PRELIMINARY")
+
+    def test_migrated_copies_are_new_ids_not_originals(self):
+        import json
+        for name in ("EH-PILOT-001-M2", "EH-CLEAN-E2E-M2"):
+            manifest = json.loads((ROOT / "pilots" / name / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["research_id"], name)
+            self.assertEqual(manifest["migration"]["source_archive"], name[:-3])
+            self.assertTrue((ROOT / "pilots" / name / "MIGRATION.md").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()

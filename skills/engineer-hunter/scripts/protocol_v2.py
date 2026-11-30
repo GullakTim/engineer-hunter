@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 SCHEMA_VERSION = '2.0'
-VALIDATOR_VERSION = '2.0.0'
+VALIDATOR_VERSION = '2.1.0'
 SUPPORT_SCOPE = 'P2_READY_DEVICE_PILOT'
 REQUIRED = (
     'README.md', 'brief.json', 'plan.md', 'tool-preflight.json', 'coverage.json',
@@ -33,6 +33,10 @@ RISK_CLASSES = {'R1', 'R2', 'R3'}
 REGIMES = {'E1', 'E2', 'E3'}
 GATES = {'allowed', 'allowed_with_conditions', 'requires_owner_decision', 'competent_confirmation_required', 'blocked'}
 DECISION_STATES = {'FINAL', 'CONDITIONAL', 'PENDING', 'PRELIMINARY', 'INSUFFICIENT', 'BLOCKED'}
+DECISION_OUTCOMES = {'buy', 'adapt', 'build', 'hybrid', 'repair', 'process_change', 'wait', 'refuse', 'inform', 'undecided'}
+ACTION_TYPES = {'buy', 'no_action', 'repair', 'build', 'adapt', 'hybrid', 'process_change'}
+TCO_COMPLETENESS = {'complete', 'lower_bound', 'unknown'}
+TCO_PERIODS = {'once', 'per_year'}
 OPTION_STATES = {'candidate', 'shortlisted', 'rejected', 'invalidated'}
 OPTION_CLASSES = {'buy', 'repair', 'build', 'adapt', 'hybrid', 'process_change', 'do_nothing'}
 SOURCE_TYPES = {'manufacturer', 'retailer', 'independent_review', 'owner_document', 'other'}
@@ -756,6 +760,147 @@ def validate_report(root, decision, report):
             report.error(f'report.md must mention leading option {leading}')
 
 
+def validate_attributes(option, label, report):
+    attributes = option.get('attributes')
+    if attributes is None:
+        return
+    if not isinstance(attributes, list):
+        report.error(f'{label}.attributes must be an array')
+        return
+    for index, attribute in enumerate(attributes, 1):
+        where = f'{label}.attributes[{index}]'
+        if not isinstance(attribute, dict):
+            report.error(f'{where} must be an object')
+            continue
+        if not is_text(attribute.get('name')):
+            report.error(f'{where}.name is required')
+        status = attribute.get('status')
+        if status not in {'known', 'unknown', 'not_applicable'}:
+            report.error(f'{where}.status must be known, unknown or not_applicable')
+            continue
+        if status == 'known':
+            if not is_number(attribute.get('value')):
+                report.error(f'{where}.value must be numeric when status=known')
+            if option.get('class') == 'do_nothing':
+                report.error(f'{where}: do_nothing cannot claim a known performance attribute; use unknown/not_applicable with an explanation')
+        else:
+            if attribute.get('value') is not None:
+                report.error(f'{where}.value must be null when status={status}')
+            if not is_text(attribute.get('explanation')):
+                report.error(f'{where}.explanation is required when status={status}')
+
+
+def validate_cost_model(cost, option, currency, unknown_ids, report):
+    label = 'options.' + str(option.get('option_id'))
+    if cost.get('currency') != currency:
+        report.error(f'{label}.cost_model.currency must match options.currency')
+    components = cost.get('tco_components')
+    if not isinstance(components, list) or not components:
+        report.error(f'{label}.cost_model.tco_components must be a non-empty array')
+        components = []
+    declared_unknown = cost.get('unknown_cost_ids')
+    if not isinstance(declared_unknown, list) or not all(isinstance(x, str) for x in declared_unknown):
+        report.error(f'{label}.cost_model.unknown_cost_ids must be an array of strings')
+        declared_unknown = []
+    component_unknown = set()
+    once_total = 0.0
+    one_year_known = 0.0
+    three_year_known = 0.0
+    purchase_total = 0.0
+    has_purchase_component = False
+    for index, component in enumerate(components, 1):
+        where = f'{label}.tco_components[{index}]'
+        if not isinstance(component, dict):
+            report.error(f'{where} must be an object')
+            continue
+        for key in ('name', 'kind', 'period', 'basis'):
+            if not is_text(component.get(key)):
+                report.error(f'{where}.{key} is required')
+        period = component.get('period')
+        if period not in TCO_PERIODS:
+            report.error(f'{where}.period must be once or per_year')
+        if component.get('kind') == 'purchase' and period == 'once':
+            has_purchase_component = True
+        unknown_id = component.get('unknown_id')
+        amount = component.get('amount')
+        if unknown_id is not None:
+            if not is_text(unknown_id) or unknown_id not in unknown_ids:
+                report.error(f'{where}.unknown_id must reference an Unknown')
+            if unknown_id not in declared_unknown:
+                report.error(f'{where}.unknown_id must also appear in cost_model.unknown_cost_ids')
+            if amount is not None:
+                report.error(f'{where}.amount must be null when unknown_id is set')
+            component_unknown.add(unknown_id)
+            continue
+        if not is_number(amount) or amount < 0:
+            report.error(f'{where}.amount must be a non-negative number or an explicit unknown_id')
+            continue
+        if period == 'once':
+            once_total += amount
+            one_year_known += amount
+            three_year_known += amount
+        elif period == 'per_year':
+            one_year_known += amount
+            three_year_known += amount * 3
+        if component.get('kind') == 'purchase' and period == 'once':
+            purchase_total += amount
+    if not has_purchase_component:
+        report.error(f'{label}.cost_model must contain one once purchase component')
+    for unknown_id in declared_unknown:
+        if unknown_id not in unknown_ids:
+            report.error(f'{label}.cost_model.unknown_cost_ids references unknown {unknown_id}')
+    complete = cost.get('tco_completeness')
+    if complete not in TCO_COMPLETENESS:
+        report.error(f'{label}.cost_model.tco_completeness must be complete, lower_bound or unknown')
+        complete = None
+    has_unknown = bool(declared_unknown or component_unknown)
+    if complete == 'complete' and has_unknown:
+        report.error(f'{label}: tco_completeness=complete contradicts explicit unknown costs')
+    if complete in {'lower_bound', 'unknown'} and not has_unknown:
+        report.error(f'{label}: tco_completeness={complete} requires at least one explicit unknown cost')
+    for key, expected in (('tco_1y', one_year_known), ('tco_3y', three_year_known)):
+        value = cost.get(key)
+        if complete == 'unknown':
+            if value is not None:
+                report.error(f'{label}.cost_model.{key} must be null when tco_completeness=unknown')
+        elif not is_number(value) or value < 0:
+            report.error(f'{label}.cost_model.{key} must be a non-negative number when tco_completeness={complete}')
+        elif abs(value - expected) > 0.01:
+            report.error(f'{label}.cost_model.{key} does not equal the component sum ({expected:.2f}); recalculate it')
+    if is_number(cost.get('tco_1y')) and is_number(cost.get('tco_3y')) and cost['tco_3y'] < cost['tco_1y']:
+        report.error(f'{label}: tco_3y cannot be below tco_1y')
+    price = cost.get('price_uah')
+    if not is_number(price) or price < 0:
+        report.error(f'{label}.cost_model.price_uah must be a non-negative number')
+    elif abs(price - purchase_total) > 0.01:
+        report.error(f'{label}.cost_model.price_uah must equal the once purchase component')
+    upfront = cost.get('upfront_action_cost')
+    if not is_number(upfront) or upfront < 0:
+        report.error(f'{label}.cost_model.upfront_action_cost must be a non-negative number')
+    elif abs(upfront - once_total) > 0.01:
+        report.error(f'{label}.cost_model.upfront_action_cost must equal the once component sum ({once_total:.2f})')
+    if option.get('class') == 'do_nothing':
+        if is_number(price) and price != 0:
+            report.error(f'{label}: do_nothing cannot carry a purchase price')
+        if is_number(upfront) and upfront != 0:
+            report.error(f'{label}: do_nothing cannot carry an upfront action cost')
+        for field, value in (('summary', option.get('summary')), ('tco_basis', cost.get('tco_basis'))):
+            text = str(value).lower()
+            pattern = re.compile(r'\b0\s*(?:dba?|дб)\b|guaranteed[-\s]?(?:silent|silence)')
+            for match in pattern.finditer(text):
+                prefix = text[max(0, match.start() - 24):match.start()]
+                if re.search(r'\b(?:not|no|never|without|unknown|unmeasured)\b', prefix):
+                    continue
+                report.error(f'{label}.{field} must not claim zero noise or guaranteed silence')
+                break
+        if complete != 'unknown':
+            report.error(f'{label}: do_nothing must use tco_completeness=unknown, not a numeric zero-cost advantage')
+    if not isinstance(cost.get('tco_assumptions'), list) or not cost['tco_assumptions']:
+        report.error(f'{label}.cost_model.tco_assumptions must be a non-empty array')
+    if not is_text(cost.get('tco_basis')):
+        report.error(f'{label}.cost_model.tco_basis is required')
+
+
 def validate_options(options, brief, claims, unknowns, report):
     if options.get('schema_version') != SCHEMA_VERSION:
         report.error(f'options.schema_version must be {SCHEMA_VERSION!r}')
@@ -768,7 +913,7 @@ def validate_options(options, brief, claims, unknowns, report):
     if not isinstance(rows, list) or len(rows) < 3:
         report.error('options.options must contain at least three options (including do_nothing)')
         return
-    ids = unique_ids(rows, 'option_id', 'options.options', report)
+    unique_ids(rows, 'option_id', 'options.options', report)
     claim_ids = {c.get('claim_id') for c in claims}
     unknown_ids = {u.get('unknown_id') for u in unknowns}
     active = []
@@ -790,6 +935,7 @@ def validate_options(options, brief, claims, unknowns, report):
         for unknown_id in option.get('unknown_ids', []):
             if unknown_id not in unknown_ids:
                 report.error(f'{label}.unknown_ids references unknown {unknown_id}')
+        validate_attributes(option, label, report)
         if option.get('status') in {'candidate', 'shortlisted'}:
             active.append(option)
         if option.get('status') == 'rejected' and not is_text(option.get('rejection_reason')):
@@ -800,35 +946,7 @@ def validate_options(options, brief, claims, unknowns, report):
             continue
         if not isinstance(cost, dict):
             continue
-        if cost.get('currency') != currency:
-            report.error(f'{label}.cost_model.currency must match options.currency')
-        for key in ('price_uah', 'upfront_action_cost'):
-            if not is_number(cost.get(key)) or cost.get(key, -1) < 0:
-                report.error(f'{label}.cost_model.{key} must be a non-negative number')
-        for key in ('tco_1y', 'tco_3y'):
-            if not is_number(cost.get(key)) or cost.get(key, -1) < 0:
-                report.error(f'{label}.cost_model.{key} must be a non-negative number; use an explicit unknown, not a silent zero')
-        if is_number(cost.get('tco_1y')) and is_number(cost.get('tco_3y')) and cost['tco_3y'] < cost['tco_1y']:
-            report.error(f'{label}: tco_3y cannot be below tco_1y')
-        components = cost.get('tco_components')
-        if not isinstance(components, list) or not components:
-            report.error(f'{label}.cost_model.tco_components must be a non-empty array')
-        else:
-            for component in components:
-                if not isinstance(component, dict):
-                    report.error(f'{label}.tco_components must contain objects')
-                    continue
-                for key in ('name', 'period', 'basis'):
-                    if not is_text(component.get(key)):
-                        report.error(f'{label}.tco_components.{key} is required')
-                if not is_number(component.get('amount')) or component.get('amount', -1) < 0:
-                    report.error(f'{label}.tco_components.amount must be non-negative')
-        if not isinstance(cost.get('tco_assumptions'), list) or not cost['tco_assumptions']:
-            report.error(f'{label}.cost_model.tco_assumptions must be a non-empty array')
-        if not is_text(cost.get('tco_basis')):
-            report.error(f'{label}.cost_model.tco_basis is required')
-        if not isinstance(cost.get('unknown_cost_ids'), list):
-            report.error(f'{label}.cost_model.unknown_cost_ids must be an array')
+        validate_cost_model(cost, option, currency, unknown_ids, report)
     active_ids = {o.get('option_id') for o in active}
     if len(active) < 3:
         report.error('at least three active options are required for compare_ready')
@@ -856,24 +974,71 @@ def validate_decision(decision, brief, options, claims, unknowns, progress, repo
         report.error('decision.status is invalid')
     if decision.get('mode') not in {'action', 'analysis'}:
         report.error('decision.mode must be action or analysis')
-    if decision.get('outcome') not in {'recommend', 'inform', 'wait', 'refuse', 'no_action'}:
+    status = decision.get('status')
+    mode = decision.get('mode')
+    outcome = decision.get('outcome')
+    if outcome not in DECISION_OUTCOMES:
         report.error('decision.outcome is invalid')
-    option_ids = {o.get('option_id') for o in options.get('options', []) if isinstance(o, dict)}
+    option_by_id = {o.get('option_id'): o for o in options.get('options', []) if isinstance(o, dict)}
+    option_ids = set(option_by_id)
     active_ids = {o.get('option_id') for o in options.get('options', []) if isinstance(o, dict) and o.get('status') in {'candidate', 'shortlisted'}}
     chosen = decision.get('chosen_option_id')
     leading = decision.get('leading_option_id')
+    if chosen is not None and (chosen not in option_ids or chosen not in active_ids):
+        report.error('decision.chosen_option_id must reference an active option')
+    if leading is not None and (leading not in option_ids or leading not in active_ids):
+        report.error('decision.leading_option_id must reference an active option')
+    if chosen is not None and leading is not None:
+        report.error('decision.chosen_option_id and leading_option_id must not both be set; leading is only for a preliminary/pending decision')
+    if status in {'FINAL', 'CONDITIONAL'}:
+        if mode == 'action' and chosen is None:
+            report.error(f'decision.status {status} requires chosen_option_id')
+        if mode == 'analysis' and chosen is not None:
+            report.error(f'decision.status {status} in analysis mode forbids chosen_option_id')
+        if status == 'CONDITIONAL' and mode != 'action':
+            report.error('decision.status CONDITIONAL requires mode=action')
+        if leading is not None:
+            report.error(f'decision.status {status} requires leading_option_id=null')
+        if outcome == 'undecided':
+            report.error(f'decision.status {status} requires a decided outcome')
+    elif status in {'PENDING', 'PRELIMINARY'}:
+        if chosen is not None:
+            report.error(f'decision.status {status} requires chosen_option_id=null')
+        if status == 'PRELIMINARY' and leading is None:
+            report.error('decision.status PRELIMINARY requires leading_option_id')
+        if outcome != 'undecided':
+            report.error(f'decision.status {status} requires outcome=undecided')
+        expected_reason = 'pending' if status == 'PENDING' else 'preliminary'
+        if decision.get('no_action_reason') != expected_reason:
+            report.error(f'decision.status {status} requires no_action_reason={expected_reason}')
+    elif status in {'INSUFFICIENT', 'BLOCKED'}:
+        if chosen is not None or leading is not None:
+            report.error(f'decision.status {status} requires chosen_option_id=null and leading_option_id=null')
+        if outcome != 'undecided':
+            report.error(f'decision.status {status} requires outcome=undecided')
+        expected_reason = 'insufficient' if status == 'INSUFFICIENT' else 'blocked'
+        if decision.get('no_action_reason') != expected_reason:
+            report.error(f'decision.status {status} requires no_action_reason={expected_reason}')
+    if mode == 'analysis':
+        if outcome != 'inform':
+            report.error('decision.mode=analysis requires outcome=inform')
+        if chosen is not None or leading is not None:
+            report.error('decision.mode=analysis requires chosen_option_id=null and leading_option_id=null')
+        if decision.get('no_action_reason') != 'analysis':
+            report.error('decision.mode=analysis requires no_action_reason=analysis')
+        if decision.get('action_gate') != 'blocked':
+            report.error('decision.mode=analysis requires action_gate=blocked')
+    elif outcome == 'inform':
+        report.error('decision.outcome=inform is only valid for mode=analysis')
     if chosen is not None:
-        if chosen not in option_ids or chosen not in active_ids:
-            report.error('decision.chosen_option_id must reference an active option')
-    if leading is not None:
-        if leading not in option_ids or leading not in active_ids:
-            report.error('decision.leading_option_id must reference an active option')
-    if chosen is None and leading is None:
-        report.error('decision must contain chosen_option_id or leading_option_id')
-    if chosen is None and decision.get('status') in {'FINAL', 'CONDITIONAL'}:
-        report.error('decision.status FINAL/CONDITIONAL requires chosen_option_id')
-    if chosen is not None and leading is not None and chosen != leading:
-        report.warn('decision.leading_option_id differs from chosen_option_id')
+        if decision.get('no_action_reason') is not None:
+            report.error('decision.no_action_reason must be null when chosen_option_id is set')
+        selected = option_by_id.get(chosen, {})
+        if selected.get('class') == 'do_nothing':
+            if outcome not in {'wait', 'refuse'}:
+                report.error('a chosen do_nothing requires outcome=wait or refuse')
+        elif outcome != selected.get('class'):
+            report.error('decision.outcome must match the chosen option class')
     delegations = []
     for item in brief.get('owner_inputs', []) if isinstance(brief.get('owner_inputs'), list) else []:
         if isinstance(item.get('delegation'), dict) and item['delegation'].get('level') == 'D1':
@@ -897,23 +1062,72 @@ def validate_decision(decision, brief, options, claims, unknowns, progress, repo
     action_gate = decision.get('action_gate')
     if action_gate not in GATES:
         report.error('decision.action_gate is invalid')
+        action_gate = None
     action = decision.get('action')
-    if not isinstance(action, dict) or action.get('type') not in {'buy', 'no_action', 'repair', 'build', 'adapt', 'process_change'}:
+    if not isinstance(action, dict):
+        report.error('decision.action must be an object')
+        action = {}
+    for alias in ('target', 'upfront_cost', 'chosen_option_id', 'leading_option_id'):
+        if alias in action:
+            report.error(f'decision.action.{alias} is a noncanonical alias; use option_id and upfront_action_cost')
+    action_type = action.get('type')
+    if action_type not in ACTION_TYPES:
         report.error('decision.action.type is invalid')
         action = {}
-    if action.get('type') == 'buy':
+        action_type = None
+    option_id = action.get('option_id')
+    action_currency = action.get('currency')
+    action_cost = action.get('upfront_action_cost')
+    if action_type == 'no_action':
+        if option_id is not None:
+            if option_id not in option_ids or option_by_id.get(option_id, {}).get('class') != 'do_nothing':
+                report.error('decision.action.option_id must reference the active do_nothing option for no_action')
+        if action_currency != options.get('currency'):
+            report.error('decision.action.currency must match options.currency for no_action')
+        if not is_number(action_cost) or action_cost != 0:
+            report.error('decision.action.upfront_action_cost must be zero for no_action')
+    else:
+        if option_id is None:
+            report.error('decision.action.option_id is required for an action outcome')
+        elif option_id not in option_ids or option_id not in active_ids:
+            report.error('decision.action.option_id must reference an active option')
+        if option_id is not None:
+            selected = option_by_id.get(option_id, {})
+            if selected.get('class') != action_type:
+                report.error('decision.action.type must match the option class')
+            expected_option = chosen if chosen is not None else leading
+            if expected_option is not None and option_id != expected_option:
+                report.error('decision.action.option_id must match chosen_option_id or leading_option_id')
+            cost = selected.get('cost_model') if isinstance(selected.get('cost_model'), dict) else {}
+            if action_currency != cost.get('currency'):
+                report.error('decision.action.currency must match the option cost currency')
+            if not is_number(action_cost) or action_cost < 0:
+                report.error('decision.action.upfront_action_cost must be a non-negative number')
+            elif is_number(cost.get('upfront_action_cost')) and abs(action_cost - cost['upfront_action_cost']) > 0.01:
+                report.error('decision.action.upfront_action_cost must equal the selected option cost')
+    if action_type == 'buy':
         if action_authority.get('level') != 'D2':
             report.error('a purchase action must remain D2 (owner-only) in this pilot')
         if action_gate != 'requires_owner_decision':
             report.error('a purchase action in this pilot must have action_gate=requires_owner_decision')
         if action_authority.get('authority') != 'owner':
             report.error('a purchase action must be authorized by the owner')
-    if action_gate == 'allowed' and action.get('type') == 'buy':
-        report.error('this pilot never allows a purchase automatically')
-    if action_gate == 'allowed' and chosen is None:
-        report.error('action_gate=allowed requires chosen_option_id')
-    if action_gate in {'requires_owner_decision', 'competent_confirmation_required', 'blocked'} and decision.get('status') == 'FINAL':
-        report.error('decision.status FINAL is inconsistent with a non-allowed action gate')
+    if action_gate == 'allowed':
+        if action_type == 'buy':
+            report.error('this pilot never allows a purchase automatically')
+        if chosen is None or status != 'FINAL':
+            report.error('action_gate=allowed requires status FINAL and chosen_option_id')
+    if action_gate == 'allowed_with_conditions':
+        if status != 'CONDITIONAL' or chosen is None:
+            report.error('action_gate=allowed_with_conditions requires status CONDITIONAL and chosen_option_id')
+    if status == 'CONDITIONAL' and action_gate != 'allowed_with_conditions':
+        report.error('decision.status CONDITIONAL requires action_gate=allowed_with_conditions')
+    if status in {'PENDING', 'PRELIMINARY'} and action_gate in {'allowed', 'allowed_with_conditions'}:
+        report.error(f'decision.status {status} cannot have action_gate={action_gate}')
+    if status in {'INSUFFICIENT', 'BLOCKED'} and action_gate != 'blocked':
+        report.error(f'decision.status {status} requires action_gate=blocked')
+    if status == 'FINAL' and action_gate == 'blocked' and mode != 'analysis':
+        report.error('decision.status FINAL cannot have action_gate=blocked')
     conditions = decision.get('conditions')
     if not isinstance(conditions, list):
         report.error('decision.conditions must be an array')

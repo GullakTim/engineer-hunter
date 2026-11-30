@@ -21,22 +21,29 @@ Required top-level fields: `schema_version`, `brief_version`, `research_id`, `cr
 
 ## Options
 
-`options.json` requires `schema_version`, `research_id`, `currency`, `observed_at`, `options[]`. Each option requires `option_id` (`O-...`), `class`, `label`, `summary`, `status`, `key_claim_ids`, `unknown_ids`, and `cost_model` for active options.
+`options.json` requires `schema_version`, `research_id`, `currency`, `observed_at`, `options[]`. Each option requires `option_id` (`O-...`), `class`, `label`, `summary`, `status`, `key_claim_ids`, `unknown_ids`, and `cost_model` for active options. Optional `attributes[]` uses `{name, value, unit, status: known|unknown|not_applicable, explanation}`; a `do_nothing` option cannot claim a known numeric performance value.
 
 Active classes: `buy`, `do_nothing`, `repair`, `build`, `adapt`, `process_change`. At least three active options are required, including a genuine `do_nothing` and at least one non-`do_nothing` shortlisted option.
 
-`cost_model`: `currency`, `price_uah`, `upfront_action_cost`, `tco_1y`, `tco_3y`, `tco_components[]`, `tco_assumptions[]`, `tco_basis`, `unknown_cost_ids[]`. Numeric TCO is required; unknown costs are listed separately and must not be silently folded into zero.
+`cost_model`: `currency`, `price_uah`, `upfront_action_cost`, `tco_1y`, `tco_3y`, `tco_completeness`, `tco_components[]`, `tco_assumptions[]`, `tco_basis`, `unknown_cost_ids[]`.
+
+- Every component has `name`, `kind`, `period` (`once` or `per_year`), `basis`, and exactly one of non-negative `amount` or `unknown_id`.
+- `tco_completeness` is `complete`, `lower_bound`, or `unknown`. Unknown costs are explicit, never silently folded into zero.
+- The validator recomputes 1-year/3-year totals, `price_uah` (once purchase component), and `upfront_action_cost` (all once components); mismatches are rejected.
+- If completeness is `unknown`, both totals must be `null`. A `do_nothing` option must use `unknown` with an explicit unknown component unless its full ownership cost and performance are actually measured.
 
 ## Decision
 
 `decision.json` requires `schema_version`, `decision_id` (`DEC-...`), `created_at`, `updated_at`, `status`, `mode`, `outcome`, `summary`, `chosen_option_id` or `leading_option_id`, `decision_right`, `action_authority`, `action`, `action_gate`, `conditions[]`, `blocking_unknown_ids[]`, `claim_ids[]`, `residual_risks[]`, `no_action_reason`.
 
-Canonical names only. `selected_option_id` and `unresolved_unknown_ids` are rejected aliases.
+Canonical names only. `selected_option_id` and `unresolved_unknown_ids` are rejected aliases. `FINAL`/`CONDITIONAL` set only `chosen_option_id` (leading must be null) and a decided outcome. `PENDING`/`PRELIMINARY` set only `leading_option_id` (chosen null), `outcome=undecided`, and the matching `no_action_reason`; `INSUFFICIENT`/`BLOCKED` set both to null.
+
+The action object is `{"type": ..., "option_id": "O-...", "currency": "UAH", "upfront_action_cost": N, "description": ...}`. `target` and `upfront_cost` are rejected aliases; `option_id` must match the chosen or leading option and its cost model.
 
 - `chosen_option_id` needs an explicit D1 owner delegation with `scope=choose_model`. Without it use `leading_option_id`.
-- `FINAL`/`CONDITIONAL` need a chosen option, verified/accepted decision claims, no open blocking unknowns, and conditions where applicable.
+- `FINAL` in `mode=action` and `CONDITIONAL` need a chosen option; `FINAL` in `mode=analysis` uses `chosen_option_id=null`, `outcome=inform`, and `action_gate=blocked`. Both need verified/accepted decision claims, no open blocking unknowns, and conditions where applicable.
 - A purchase is always `D2`, `action_authority.authority=owner`, `action_gate=requires_owner_decision` in this pilot.
-- `PRELIMINARY` can carry a recommendation but must not claim the owner's final action.
+- `PRELIMINARY` can carry a recommendation but must not claim the owner's final action or a chosen option.
 
 ## Coverage and questions
 

@@ -3,3 +3,4 @@ __pycache__/
 skills/engineer-hunter/tests/.work/
 .tmp-test-run/
 .test-runs/
+dist/

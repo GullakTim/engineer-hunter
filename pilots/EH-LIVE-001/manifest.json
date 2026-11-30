@@ -1,0 +1,203 @@
+{
+  "schema_version": "2.0",
+  "validator_version": "2.1.0",
+  "skill_version": "1.5.0",
+  "research_id": "EH-LIVE-001",
+  "researcher_id": "agent:deepseek-v4.1-flash",
+  "target": {
+    "name": "Robot vacuum for 48 m2 hard floors with long hair"
+  },
+  "created_at": "2026-11-30T10:05:00+02:00",
+  "updated_at": "2026-11-30T07:58:34Z",
+  "research_status": "PARTIAL",
+  "profile": "P2",
+  "support_scope": "P2_READY_DEVICE_PILOT",
+  "progress": {
+    "stage": "S6",
+    "completed_steps": [
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6"
+    ],
+    "remaining_steps": [],
+    "next_action": {
+      "type": "owner_decision",
+      "description": "Owner confirms stock, final price and purchase of O-001; otherwise choose H40 or do_nothing."
+    },
+    "waiting_for_user": null,
+    "last_impact_id": null,
+    "stale_evidence_ids": [],
+    "updated_at": "2026-11-30T10:05:00+02:00"
+  },
+  "pipeline": [
+    {
+      "stage": "scope",
+      "status": "completed",
+      "started_at": "2026-11-30T09:55:00+02:00",
+      "finished_at": "2026-11-30T09:57:00+02:00",
+      "notes": "Operator-provided live P2 brief; R2/E2; D1 choose_model; purchase remains D2."
+    },
+    {
+      "stage": "plan",
+      "status": "completed",
+      "started_at": "2026-11-30T09:57:00+02:00",
+      "finished_at": "2026-11-30T09:58:00+02:00",
+      "notes": "Planned current offers, anti-tangle/mop declarations, lower-bound TCO and a no-purchase baseline."
+    },
+    {
+      "stage": "tool_preflight",
+      "status": "completed",
+      "started_at": "2026-11-30T09:58:00+02:00",
+      "finished_at": "2026-11-30T10:00:00+02:00",
+      "notes": "Checked web_fetch, Python and PowerShell; no browser or fresh reviewer."
+    },
+    {
+      "stage": "reconnaissance",
+      "status": "completed",
+      "started_at": "2026-11-30T10:00:00+02:00",
+      "finished_at": "2026-11-30T10:03:00+02:00",
+      "notes": "Captured Citrus Q7, Roborock Q7, Enko H40 and Xiaomi H40 specs; 4 sources."
+    },
+    {
+      "stage": "normalization",
+      "status": "completed",
+      "started_at": "2026-11-30T10:03:00+02:00",
+      "finished_at": "2026-11-30T10:04:00+02:00",
+      "notes": "Normalized UAH prices, stock and declared specifications; recorded raw hashes."
+    },
+    {
+      "stage": "analysis",
+      "status": "completed",
+      "started_at": "2026-11-30T10:04:00+02:00",
+      "finished_at": "2026-11-30T10:06:00+02:00",
+      "notes": "Built two buy options plus do_nothing; TCO lower bounds only; no unknown-as-zero."
+    },
+    {
+      "stage": "claim_verification",
+      "status": "partial",
+      "started_at": "2026-11-30T10:06:00+02:00",
+      "finished_at": "2026-11-30T10:08:00+02:00",
+      "notes": "External claims remain PARTIALLY_VERIFIED; no fresh-context reviewer and no independent measurement."
+    },
+    {
+      "stage": "archive",
+      "status": "completed",
+      "started_at": "2026-11-30T10:08:00+02:00",
+      "finished_at": "2026-11-30T10:10:00+02:00",
+      "notes": "Wrote schema 2.0 brief, claims, evidence, options, decision and coverage."
+    },
+    {
+      "stage": "report",
+      "status": "completed",
+      "started_at": "2026-11-30T10:10:00+02:00",
+      "finished_at": "2026-11-30T10:12:00+02:00",
+      "notes": "Owner-facing report with conditions, unknown costs and limitations."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "analysis/comparison.md",
+      "sha256": "b1d830a561dc3f36a520f60cd0628df7dadc76b2d5f82739f84f7758dcec68fd",
+      "size_bytes": 635
+    },
+    {
+      "path": "analysis/tco.md",
+      "sha256": "cc677611b4e2fba72b0a3721e5426d5ebfcf9470c6228a6570eca0b5a4cd0cf3",
+      "size_bytes": 469
+    },
+    {
+      "path": "brief.json",
+      "sha256": "69c87f3dbf61e86fc610719fcbbdde900df5da5ed93ce4d45a6c773cdd19b492",
+      "size_bytes": 2513
+    },
+    {
+      "path": "claims.jsonl",
+      "sha256": "160750de5f607d84b8e0dca5ef5c5b8871d62bfc363b92128792267fd06f5ba8",
+      "size_bytes": 3752
+    },
+    {
+      "path": "coverage.json",
+      "sha256": "e06dd66343e7db2527e0d9af15e402f249da54110dd18b50f956f4a6e4216530",
+      "size_bytes": 3340
+    },
+    {
+      "path": "decision.json",
+      "sha256": "5aef61215a36b702543068d16dd792516a894d579a264d9aeecadc67212d0e35",
+      "size_bytes": 2813
+    },
+    {
+      "path": "evidence.jsonl",
+      "sha256": "c66b52f1c5abcf2a0eb01c23fa81486d69997500cb66fb9202f3328c181dc079",
+      "size_bytes": 1767
+    },
+    {
+      "path": "logs/run-metadata.md",
+      "sha256": "da6f82269b8e931db31fbbee74d50161051e2eb75c1ee91abcafa65a067c9750",
+      "size_bytes": 594
+    },
+    {
+      "path": "options.json",
+      "sha256": "d5d8f45270c90efdf1911c7b157dbb65f764e3d11cd5a5426fe79f6ad00779f0",
+      "size_bytes": 6242
+    },
+    {
+      "path": "plan.md",
+      "sha256": "40f6e028724fa8b58fe95962f5a1713f2e1023c898a428ab549854decad3dc08",
+      "size_bytes": 343
+    },
+    {
+      "path": "raw/inputs/IN-001.txt",
+      "sha256": "a95af7782f33f1d12729deaea5c8722bd5a1b6b6fb861254856a034aaf480433",
+      "size_bytes": 342
+    },
+    {
+      "path": "raw/sources/S-001.html",
+      "sha256": "91da2a887849b0323cf7bbf164a52415f33946711361fc92cab4025f032a5e01",
+      "size_bytes": 117363
+    },
+    {
+      "path": "raw/sources/S-002.html",
+      "sha256": "3d3d657c6fe9b40054e22b88e3739050a64c3aeb755863456433ab0d557bf7f0",
+      "size_bytes": 100074
+    },
+    {
+      "path": "raw/sources/S-003.html",
+      "sha256": "67158949731b74bb187403356708b802aada3c74631afff379480a7443c7befc",
+      "size_bytes": 101913
+    },
+    {
+      "path": "raw/sources/S-004.html",
+      "sha256": "efef07ab3c782d99592fbfa8a95b186f764daa850aa6eff1f97703c4bac9c964",
+      "size_bytes": 91157
+    },
+    {
+      "path": "README.md",
+      "sha256": "ad58cfb0660fba9c0919cea328c2a2a02a373861dfcff1236de60e2c9a9417f4",
+      "size_bytes": 284
+    },
+    {
+      "path": "report.md",
+      "sha256": "9793ce426e13d68fc1c843557edd2681e4b8f02ba23f81557167768dd9bb7ff8",
+      "size_bytes": 4659
+    },
+    {
+      "path": "sources.jsonl",
+      "sha256": "3e1e29dbaf201d1938a7f252efdb53109835299a566e49e2f102c2a80865dff4",
+      "size_bytes": 2943
+    },
+    {
+      "path": "tool-preflight.json",
+      "sha256": "f84814fd5eb0be621c56cdfbe9b3544f1ff9fc71046f3cad6141db0fb40087d9",
+      "size_bytes": 1492
+    },
+    {
+      "path": "unknowns.jsonl",
+      "sha256": "399819efd4a5d3dac0964ec094fa7bab953ac634dc7cd0886efc0e8af4e5e1dd",
+      "size_bytes": 1070
+    }
+  ]
+}

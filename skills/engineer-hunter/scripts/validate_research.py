@@ -14,7 +14,7 @@ from pathlib import Path
 from protocol_v2 import SCHEMA_VERSION as V2_SCHEMA, refresh_manifest_v2, validate_v2
 
 VERSION = "1.1.0"
-CONTRACT_VERSION = "2.0.0"
+CONTRACT_VERSION = "2.1.0"
 REQUIRED = ("README.md", "brief.json", "plan.md", "tool-preflight.json", "coverage.json", "sources.jsonl",
             "evidence.jsonl", "claims.jsonl", "unknowns.jsonl", "report.md", "manifest.json")
 STEPS = ("scope", "plan", "tool_preflight", "reconnaissance", "normalization",

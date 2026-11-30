@@ -171,23 +171,22 @@ ROADMAP.md фиксирует фактическую реализацию, ре�
 |---|---|---|
 | `option_id` | `O-…`, уникальный | да |
 | `class` | `buy`, `adapt`, `build`, `hybrid`, `repair`, `process_change`, `do_nothing` | да |
-| `title`, `description` | что предлагается | да |
-| `inclusion` | `candidate`, `included`, `excluded`, `not_applicable` | да |
-| `reason` | причина исключения/неприменимости | при excluded/not_applicable |
-| `applicability` | регион, период, ограничения, совместимость | для включённых |
-| `attributes[]` | `{name, value, unit, claim_id}` | для сравнимых свойств |
-| `cost_model` | `{components[], tco_1y, tco_3y, upfront_action_cost}`; компонент: `{kind, amount/claim_id/unknown_id, currency, vat, applicability}` | для включённых |
-| `claim_ids`, `evidence_ids` | основание варианта | да |
-| `blocking_unknown_ids`, `single_option_rationale` | блокировки; почему включён один | если применимо |
+| `label`, `summary` | что предлагается | да |
+| `status` | `candidate`, `shortlisted`, `rejected` | да |
+| `rejection_reason` | причина отклонения | при rejected |
+| `attributes[]` | `{name, value, unit, status: known/unknown/not_applicable, explanation}` | для сравнимых свойств |
+| `cost_model` | `{currency, price_uah, upfront_action_cost, tco_1y, tco_3y, tco_completeness, tco_components[], tco_assumptions[], tco_basis, unknown_cost_ids[]}`; компонент: `{name, kind, period: once/per_year, basis, amount или unknown_id}` | для включённых |
+| `key_claim_ids`, `unknown_ids` | основание варианта и его пробелы | да |
+| `single_option_rationale` | почему включён один | если применимо |
 
 **Правила.**
 
-- На S1 все применимые классы заводятся как `candidate`; к EH-2 каждый становится `included`, `excluded` или `not_applicable` с причиной.
+- На S1 все применимые классы заводятся как `candidate`; к EH-2 каждый становится `shortlisted` или `rejected` с причиной (либо `candidate` остаётся как исследованный, но не рекомендованный).
 - Минимум два включённых варианта **не требуется**. При одном обязателен `single_option_rationale`: что проверялось и почему альтернативы неосуществимы.
 - Цена и наличие обязательны только для покупных классов (`buy`, `adapt`, `hybrid` с покупкой, `repair` с запчастями). Для `build` — BOM-расчёт, для `process_change` — стоимость внедрения, для `do_nothing` — стоимость бездействия и риск.
-- Рынок не обязателен, если объективно неприменим (гипотеза, уникальное оборудование); тогда `inclusion=not_applicable` с причиной.
+- Рынок не обязателен, если объективно неприменим (гипотеза, уникальное оборудование); тогда `status=rejected` с причиной.
 - Сравнение идёт по общим полям; отсутствующее поле — `Unknown`, а не ноль.
-- `cost_model.components[]` покрывает применимые виды: `purchase`, `delivery`, `taxes_customs`, `assembly_install`, `subscriptions`, `consumables`, `maintenance`, `repair`, `component_replacement`. Неприменимый компонент — `N/A` с причиной; неизвестный — `Unknown`/`U-…`, не `0`. `tco_1y`/`tco_3y` — полная стоимость владения за 1/3 года и выводятся только из компонентов; это Claim. `upfront_action_cost` — сумма затрат на действие до начала эксплуатации (покупка, доставка, налоги/таможня, комплектующие, работа, сборка, установка, ремонт, внедрение); это не TCO и не `L`, но именно она ограничивается профилями P0/P1.
+- `cost_model.tco_components[]` покрывает применимые виды: `purchase`, `delivery`, `taxes_customs`, `assembly_install`, `subscriptions`, `consumables`, `maintenance`, `repair`, `component_replacement`, `other`. Неприменимый компонент — `N/A` с причиной; неизвестный — `Unknown`/`U-…` и `unknown_id`, не `0`. `tco_completeness` — `complete`, `lower_bound` или `unknown`; при `unknown` итоги `tco_1y`/`tco_3y` равны `null`. Валидатор пересчитывает `tco_1y`/`tco_3y`, `price_uah` и `upfront_action_cost` из компонентов; ручная правка итогов запрещена. `upfront_action_cost` — сумма затрат на действие до начала эксплуатации (покупка, доставка, налоги/таможня, комплектующие, работа, сборка, установка, ремонт, внедрение); это не TCO и не `L`, но именно она ограничивается профилями P0/P1.
 - **География поиска и рынка.** До выбора источников и предложений определяется целевая география задачи: global, single-country/market, multi-country, city/local, jurisdiction-specific или not-applicable. Местоположение пользователя не подменяет целевой рынок. По каждому Offer и источнику фиксируются регион/рынок и границы применимости. Зарубежное предложение оценивается по стоимости получения в целевой географии (`landed_total`) с учётом применимых доставки, налогов, пошлин и валютной конвертации; исходная цена и валюта сохраняются. Локальный рынок проверяется в первую очередь только тогда, когда он является целевым рынком задачи.
 - `do_nothing` — создаваемая базовая альтернатива для задач действия, но не автоматически допустимая. Она включается только если бездействие физически возможно и не создаёт недопустимого R3-риска для здоровья, безопасности, закона или необратимости; иначе исключается с причиной и указанием безопасного следующего шага или требуемого компетентного вмешательства. Бездействие оценивается как самостоятельный вариант: его последствия, стоимость и риск, а не «нулевой» вариант. Если `do_nothing` включён и выбран: `outcome=wait` при наличии триггера/даты возврата, `outcome=refuse`, если бездействие окончательно; `chosen_option_id` — только этот включённый и проверенный `do_nothing`. Если `do_nothing` исключён, `wait`/`refuse` недействительны, а отсутствие выбора не подменяется ссылкой на него.
 
@@ -325,10 +324,11 @@ ROADMAP.md фиксирует фактическую реализацию, ре�
 | `chosen_option_id` | `O-…` только для реально выбранного варианта в `FINAL`/`CONDITIONAL`; `null` для `mode=analysis/outcome=inform`, черновика, `PENDING`/`PRELIMINARY`, `INSUFFICIENT`/`BLOCKED`; `do_nothing` не используется как заглушка |
 | `leading_option_id` | `O-…` или `null`; только предварительный ведущий вариант для `PENDING`/`PRELIMINARY`; не выбор и не допуск |
 | `no_action_reason` | `draft`, `analysis`, `insufficient`, `blocked`, `pending`, `preliminary`; объясняет `chosen_option_id=null`; не ссылка на Option |
+| `action` | `{type, option_id, currency, upfront_action_cost, description}`; единая каноническая форма для обоих пилотов; `target`/`upfront_cost` — отклоняемые алиасы; `option_id` совпадает с выбранным или ведущим вариантом |
 | `rejected[]`, `claim_ids[]` | отклонённые с причиной; утверждения, на которых держится выбор (`decision_claims`) |
 | `hypothesis_ids[]`, `assumption_ids[]` | все существенные гипотезы и допущения |
 | `question_ids[]` | закрытые вопросы, обосновывающие выбор |
-| `conditions[]` | `{condition_id, statement, claim_id/unknown_id, trigger, effect, source_hypothesis_id/assumption_id}` — условие действия, не блокирующее сейчас |
+| `conditions[]` | `{condition_id, text, status, verification, owner_required}` — условие действия, не блокирующее сейчас |
 | `preconditions[]` | `{precondition_id, requirement, status: open/met/failed, evidence_id, source_hypothesis_id/assumption_id}` — действие запрещено до `met` |
 | `mandatory_requirements[]` | `{requirement_id, source, kind: safety/legal/certification, status: met/unmet/open/not_applicable}` |
 | `residual_risks[]`, `limitations[]` | принятые риски и границы применимости |
@@ -345,7 +345,7 @@ ROADMAP.md фиксирует фактическую реализацию, ре�
 | `INSUFFICIENT` | защищаемого выбора нет; `chosen_option_id=null`, `outcome=undecided`, `no_action_reason=insufficient` | `blocked` |
 | `BLOCKED` | обязательное требование безопасности/закона не выполнено или нарушено; `chosen_option_id=null`, `outcome=undecided`, `no_action_reason=blocked` | `blocked`; возможна альтернатива и безопасный следующий шаг |
 
-`action_gate` производен, не второй статус: `allowed` — `FINAL` + mandatory met + обязательные ревью/компетенция закрыты + для action задан `chosen_option_id`; `allowed_with_conditions` — `CONDITIONAL` + выбранный вариант + условия ограничены; `requires_owner_decision` — исследование выдано, но осталось D2-решение владельца (цель, приоритет, бюджет, допустимый риск, окончательное действие); `competent_confirmation_required` — исследование выдано, но не хватает обязательного компетентного подтверждения; `blocked` — действие недопустимо или выбора нет. Для `mode=analysis` `allowed`/`allowed_with_conditions` не применяются.
+`action_gate` производен, не второй статус: `allowed` — `FINAL` + mandatory met + обязательные ревью/компетенция закрыты + для action задан `chosen_option_id`; `allowed_with_conditions` — `CONDITIONAL` + выбранный вариант + условия ограничены; `requires_owner_decision` — исследование выдано, но осталось D2-решение владельца (цель, приоритет, бюджет, допустимый риск, окончательное действие); `competent_confirmation_required` — исследование выдано, но не хватает обязательного компетентного подтверждения; `blocked` — действие недопустимо или выбора нет. Для `mode=analysis` `action_gate=blocked`; `allowed`/`allowed_with_conditions` не применяются, а `FINAL` не требует `chosen_option_id`.
 
 **Смысл `action_gate`.** `allowed` и `allowed_with_conditions` означают только, что выполнены требования этого Framework и собраны предусмотренные подтверждения. Это не юридическое разрешение, не официальная сертификация, не гарантия безопасности изделия и не замена заключению лицензированного специалиста, регулятора или иного уполномоченного лица. Если норма/закон/процедура требует такого заключения, `allowed` невозможно без него.
 

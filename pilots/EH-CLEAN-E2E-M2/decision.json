@@ -1,0 +1,84 @@
+{
+  "schema_version": "2.0",
+  "decision_id": "DEC-001",
+  "created_at": "2026-11-29T20:10:00+02:00",
+  "updated_at": "2026-11-29T20:10:00+02:00",
+  "status": "PRELIMINARY",
+  "mode": "action",
+  "outcome": "undecided",
+  "summary": "Buy O-001 (Roborock Q7 TF+ White, 8,499 UAH) before the 2026-11-30 promo if Citrus confirms stock and delivery; otherwise H40 at 10,212 UAH or do nothing if quietness is non-negotiable.",
+  "chosen_option_id": null,
+  "leading_option_id": "O-001",
+  "confidence": "medium",
+  "decided_at": "2026-11-29T20:10:00+02:00",
+  "decision_right": {
+    "level": "D1",
+    "authority": "agent",
+    "basis": "owner_input",
+    "owner_input_id": "IN-001",
+    "scope": "choose_model",
+    "rationale": "Owner explicitly asked 'Выбери модель' within a 15,000 UAH budget for a 60 m² flat with a cat and a quiet-operation requirement."
+  },
+  "action_authority": {
+    "level": "D2",
+    "authority": "owner",
+    "rationale": "Payment and order placement were not delegated; the owner must approve the purchase."
+  },
+  "action_gate": "requires_owner_decision",
+  "action": {
+    "type": "buy",
+    "currency": "UAH",
+    "description": "Buy Roborock Q7 TF+ White 1141767 from Citrus at 8,499 UAH after the owner confirms stock, delivery and final price.",
+    "option_id": "O-001",
+    "upfront_action_cost": 8499.0
+  },
+  "conditions": [
+    {
+      "condition_id": "K-001",
+      "text": "Owner explicitly approves spending 8,499 UAH and placing the order.",
+      "status": "open",
+      "verification": "Owner's explicit confirmation in this conversation; no order without it.",
+      "owner_required": true
+    },
+    {
+      "condition_id": "K-002",
+      "text": "Citrus confirms the white Q7 TF+ is in stock, the checkout price is 8,499 UAH, and delivery is feasible before the promo ends.",
+      "status": "open",
+      "verification": "Live stock/checkout confirmation or a dated screenshot from Citrus.",
+      "owner_required": false
+    },
+    {
+      "condition_id": "K-003",
+      "text": "If K-002 fails, switch to H40 at 10,212 UAH or do nothing; do not pay the 14,849-14,999 UAH regular Q7 price without a new owner decision.",
+      "status": "open",
+      "verification": "Recheck Enko stock/price and re-confirm the owner's quietness preference.",
+      "owner_required": true
+    }
+  ],
+  "blocking_unknown_ids": [
+    "U-001",
+    "U-002"
+  ],
+  "claim_ids": [
+    "C-001",
+    "C-002",
+    "C-010",
+    "C-014",
+    "C-015",
+    "C-020",
+    "C-021",
+    "C-023",
+    "C-025",
+    "C-026",
+    "C-027",
+    "C-028"
+  ],
+  "residual_risks": [
+    "Declared 65 dB may still be too loud in the owner's flat; no measured quiet-mode data exists in the archive.",
+    "The 8,499 UAH promo expires on 2026-11-30 and stock is not reserved.",
+    "Pet-hair performance on carpets is supported by manufacturer claims and one review, not by a home test.",
+    "Consumable prices and replacement intervals may change over three years.",
+    "Out-of-warranty repair cost and service turnaround in Ukraine were not researched."
+  ],
+  "no_action_reason": "preliminary"
+}

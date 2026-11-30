@@ -1,0 +1,35 @@
+{
+  "validator": "Engineer Hunter P2 Pilot Validator",
+  "validator_version": "2.1.0",
+  "schema_version": "2.0",
+  "support_scope": "P2_READY_DEVICE_PILOT",
+  "profile": "P2",
+  "final_gate": "PARTIAL",
+  "structural_status": "PASS",
+  "decision_status": "PRELIMINARY",
+  "action_gate": "requires_owner_decision",
+  "counts": {
+    "sources": 4,
+    "evidence": 4,
+    "claims": 8,
+    "unknowns": 4,
+    "options": 3
+  },
+  "errors": [],
+  "warnings": [],
+  "partial_reasons": [
+    "claims.C-010: decision claim is PARTIALLY_VERIFIED",
+    "claims.C-011: decision claim is PARTIALLY_VERIFIED",
+    "claims.C-012: decision claim is PARTIALLY_VERIFIED",
+    "claims.C-013: decision claim is PARTIALLY_VERIFIED",
+    "claims.C-020: decision claim is PARTIALLY_VERIFIED",
+    "claims.C-021: decision claim is PARTIALLY_VERIFIED",
+    "decision claim C-010 is PARTIALLY_VERIFIED",
+    "decision claim C-011 is PARTIALLY_VERIFIED",
+    "decision claim C-012 is PARTIALLY_VERIFIED",
+    "decision claim C-013 is PARTIALLY_VERIFIED",
+    "decision claim C-020 is PARTIALLY_VERIFIED",
+    "decision claim C-021 is PARTIALLY_VERIFIED",
+    "decision is PRELIMINARY; owner action remains open"
+  ]
+}

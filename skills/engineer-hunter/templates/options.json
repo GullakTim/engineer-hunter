@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0",
-  "research_id": "EH-PILOT-001",
+  "research_id": "EH-PILOT-001-M2",
   "currency": "UAH",
-  "observed_at": "2026-11-29T19:00:00+02:00",
+  "observed_at": "2026-11-30T09:00:00+02:00",
   "options": [
     {
       "option_id": "O-001",
@@ -14,16 +14,27 @@
         "C-001"
       ],
       "unknown_ids": [],
+      "attributes": [
+        {
+          "name": "noise",
+          "value": null,
+          "unit": "dB(A)",
+          "status": "unknown",
+          "explanation": "REPLACE with a captured measurement or keep unknown."
+        }
+      ],
       "cost_model": {
         "currency": "UAH",
         "price_uah": 0,
         "upfront_action_cost": 0,
         "tco_1y": 0,
         "tco_3y": 0,
+        "tco_completeness": "complete",
         "tco_components": [
           {
             "name": "Purchase",
-            "period": "upfront",
+            "kind": "purchase",
+            "period": "once",
             "amount": 0,
             "basis": "offer"
           }
@@ -31,7 +42,7 @@
         "tco_assumptions": [
           "REPLACE"
         ],
-        "tco_basis": "known-cost lower bound",
+        "tco_basis": "purchase plus known consumables",
         "unknown_cost_ids": []
       }
     },
@@ -51,10 +62,12 @@
         "upfront_action_cost": 0,
         "tco_1y": 0,
         "tco_3y": 0,
+        "tco_completeness": "complete",
         "tco_components": [
           {
             "name": "Purchase",
-            "period": "upfront",
+            "kind": "purchase",
+            "period": "once",
             "amount": 0,
             "basis": "offer"
           }
@@ -62,7 +75,7 @@
         "tco_assumptions": [
           "REPLACE"
         ],
-        "tco_basis": "known-cost lower bound",
+        "tco_basis": "purchase plus known consumables",
         "unknown_cost_ids": []
       }
     },
@@ -70,29 +83,51 @@
       "option_id": "O-003",
       "class": "do_nothing",
       "label": "Do nothing",
-      "summary": "Keep the current cleaning process.",
+      "summary": "Keep the current process. Device cash outlay is zero, but full cost, time and performance are not measured.",
       "status": "candidate",
       "key_claim_ids": [],
-      "unknown_ids": [],
+      "unknown_ids": [
+        "U-001"
+      ],
+      "attributes": [
+        {
+          "name": "noise",
+          "value": null,
+          "unit": "dB(A)",
+          "status": "unknown",
+          "explanation": "Household/manual noise was not measured; this is not a 0 dB performance claim."
+        }
+      ],
       "cost_model": {
         "currency": "UAH",
         "price_uah": 0,
         "upfront_action_cost": 0,
-        "tco_1y": 0,
-        "tco_3y": 0,
+        "tco_1y": null,
+        "tco_3y": null,
+        "tco_completeness": "unknown",
         "tco_components": [
           {
             "name": "No purchase",
-            "period": "upfront",
+            "kind": "purchase",
+            "period": "once",
             "amount": 0,
-            "basis": "no_action"
+            "basis": "no device is purchased"
+          },
+          {
+            "name": "Manual cleaning consumables and effort",
+            "kind": "other",
+            "period": "once",
+            "unknown_id": "U-001",
+            "basis": "not measured; explicit unknown rather than zero"
           }
         ],
         "tco_assumptions": [
-          "No device purchase; existing cleaning effort continues."
+          "No device purchase; manual effort and consumables are not measured."
         ],
-        "tco_basis": "explicit no-action baseline",
-        "unknown_cost_ids": []
+        "tco_basis": "cash outlay zero; total ownership cost unknown, not a numeric zero-cost advantage",
+        "unknown_cost_ids": [
+          "U-001"
+        ]
       }
     }
   ]

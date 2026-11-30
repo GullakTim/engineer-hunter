@@ -1,0 +1,78 @@
+{
+  "schema_version": "2.0",
+  "decision_id": "DEC-001",
+  "created_at": "2026-11-30T10:05:00+02:00",
+  "updated_at": "2026-11-30T10:05:00+02:00",
+  "status": "PRELIMINARY",
+  "mode": "action",
+  "outcome": "undecided",
+  "summary": "Preliminary lead: Roborock Q7 TF+ at 8,499 UAH, 1,713 UAH cheaper than H40 and with a lower declared noise figure. Do not treat the declared dB as apartment noise; consumables and service are unknown. Owner must approve the purchase after a stock/price check.",
+  "chosen_option_id": null,
+  "leading_option_id": "O-001",
+  "confidence": "medium",
+  "decided_at": null,
+  "decision_right": {
+    "level": "D1",
+    "authority": "agent",
+    "basis": "owner_input",
+    "owner_input_id": "IN-001",
+    "scope": "choose_model",
+    "rationale": "The brief asks for a model recommendation within 12,000 UAH; it does not delegate purchase."
+  },
+  "action_authority": {
+    "level": "D2",
+    "authority": "owner",
+    "rationale": "Payment and order placement remain owner decisions."
+  },
+  "action_gate": "requires_owner_decision",
+  "action": {
+    "type": "buy",
+    "option_id": "O-001",
+    "currency": "UAH",
+    "upfront_action_cost": 8499,
+    "description": "Owner may buy Q7 TF+ White from Citrus at 8,499 UAH after confirming stock, final price and delivery."
+  },
+  "conditions": [
+    {
+      "condition_id": "K-001",
+      "text": "Owner explicitly approves spending 8,499 UAH and placing the order.",
+      "status": "open",
+      "verification": "explicit owner confirmation; no order without it",
+      "owner_required": true
+    },
+    {
+      "condition_id": "K-002",
+      "text": "Citrus confirms the white Q7 TF+ is in stock, the checkout price is 8,499 UAH and delivery is available.",
+      "status": "open",
+      "verification": "dated checkout or stock confirmation",
+      "owner_required": false
+    },
+    {
+      "condition_id": "K-003",
+      "text": "If Q7 stock or price fails, choose H40 at 10,212 UAH or do nothing; do not silently pay a higher price.",
+      "status": "open",
+      "verification": "recheck Enko and the owner's budget",
+      "owner_required": true
+    }
+  ],
+  "blocking_unknown_ids": [
+    "U-001",
+    "U-002"
+  ],
+  "claim_ids": [
+    "C-010",
+    "C-011",
+    "C-012",
+    "C-013",
+    "C-020",
+    "C-021"
+  ],
+  "residual_risks": [
+    "Declared 65/70 dB may not reflect the owner's apartment.",
+    "The 8,499 UAH offer may expire or be out of stock; stock is not reserved.",
+    "Long-hair performance is supported by manufacturer claims, not a home test.",
+    "Consumables and repair are not priced; the 1y/3y figures are lower bounds.",
+    "Ukrainian warranty and service were not verified."
+  ],
+  "no_action_reason": "preliminary"
+}

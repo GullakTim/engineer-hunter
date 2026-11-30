@@ -1,0 +1,169 @@
+{
+  "schema_version": "2.0",
+  "research_id": "EH-PILOT-001",
+  "questions": [
+    {
+      "question_id": "Q-001",
+      "question": "Что хочет владелец и какие ограничения нельзя нарушать?",
+      "priority": "critical",
+      "applicability": "applicable",
+      "status": "PASS",
+      "criterion": "Свободный рассказ превращён в проверяемое понимание",
+      "bar": "бюджет, площадь, кот, тишина и готовность покупать зафиксированы",
+      "source_ids": [],
+      "evidence_ids": [],
+      "claim_ids": [
+        "C-001",
+        "C-002",
+        "C-003"
+      ]
+    },
+    {
+      "question_id": "Q-002",
+      "question": "Укладываются ли рассматриваемые покупки в бюджет 15 000 UAH?",
+      "priority": "critical",
+      "applicability": "applicable",
+      "status": "PARTIAL",
+      "criterion": "Цены подтверждены на дату",
+      "bar": "есть датированные предложения минимум для трёх покупок",
+      "source_ids": [
+        "S-001",
+        "S-002",
+        "S-003",
+        "S-004"
+      ],
+      "evidence_ids": [
+        "E-001",
+        "E-004",
+        "E-007",
+        "E-009"
+      ],
+      "claim_ids": [
+        "C-010",
+        "C-013",
+        "C-020",
+        "C-022"
+      ]
+    },
+    {
+      "question_id": "Q-003",
+      "question": "Какая модель лучше подходит по критерию тихой работы?",
+      "priority": "critical",
+      "applicability": "applicable",
+      "status": "PARTIAL",
+      "criterion": "Сравнение опубликованных уровней шума",
+      "bar": "у лидера есть опубликованное значение; ограничение честно указано",
+      "source_ids": [
+        "S-001",
+        "S-002",
+        "S-003"
+      ],
+      "evidence_ids": [
+        "E-002",
+        "E-005",
+        "E-008",
+        "E-013",
+        "E-014"
+      ],
+      "claim_ids": [
+        "C-021",
+        "C-033",
+        "C-034"
+      ]
+    },
+    {
+      "question_id": "Q-004",
+      "question": "Достаточно ли модели для 60 м² и квартиры с котом?",
+      "priority": "high",
+      "applicability": "applicable",
+      "status": "PARTIAL",
+      "criterion": "Площадь, автономность и работа с шерстью",
+      "bar": "характеристики сопоставлены с площадью и питомцем",
+      "source_ids": [
+        "S-001",
+        "S-002",
+        "S-003"
+      ],
+      "evidence_ids": [
+        "E-002",
+        "E-005",
+        "E-008"
+      ],
+      "claim_ids": [
+        "C-011",
+        "C-014",
+        "C-021"
+      ]
+    },
+    {
+      "question_id": "Q-005",
+      "question": "Какой TCO за 1 и 3 года у каждого варианта?",
+      "priority": "critical",
+      "applicability": "applicable",
+      "status": "PARTIAL",
+      "criterion": "Единая денежная база и явные неизвестные",
+      "bar": "TCO рассчитан, неизвестные расходы не превращены в ноль",
+      "source_ids": [
+        "S-001",
+        "S-002",
+        "S-003",
+        "S-005",
+        "S-006",
+        "S-007"
+      ],
+      "evidence_ids": [
+        "E-001",
+        "E-004",
+        "E-007",
+        "E-010",
+        "E-011",
+        "E-012"
+      ],
+      "claim_ids": [
+        "C-030",
+        "C-031",
+        "C-032"
+      ]
+    },
+    {
+      "question_id": "Q-006",
+      "question": "Что известно о гарантии и сервисе?",
+      "priority": "high",
+      "applicability": "applicable",
+      "status": "PARTIAL",
+      "criterion": "Сроки гарантии и их источник",
+      "bar": "сроки MOVA подтверждены таблицей; срок Q7 не выдуман",
+      "source_ids": [
+        "S-001",
+        "S-002",
+        "S-003",
+        "S-004"
+      ],
+      "evidence_ids": [
+        "E-003",
+        "E-006",
+        "E-009"
+      ],
+      "claim_ids": [
+        "C-012",
+        "C-014",
+        "C-022"
+      ]
+    },
+    {
+      "question_id": "Q-007",
+      "question": "Кто имеет право выбрать модель и кто — совершить покупку?",
+      "priority": "critical",
+      "applicability": "applicable",
+      "status": "PASS",
+      "criterion": "Права решения разделены",
+      "bar": "D1 на выбор модели; D2 на покупку",
+      "source_ids": [],
+      "evidence_ids": [],
+      "claim_ids": [
+        "C-003"
+      ]
+    }
+  ],
+  "owner_questions": []
+}

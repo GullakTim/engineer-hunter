@@ -42,9 +42,152 @@ class V2ContractTests(unittest.TestCase):
     def test_valid_pilot_is_pass(self):
         result = self.validate()
         self.assertEqual(result['final_gate'], 'PASS', result['errors'])
-        self.assertEqual(result['decision_status'], 'CONDITIONAL')
+        self.assertEqual(result['decision_status'], 'FINAL')
         self.assertEqual(result['action_gate'], 'requires_owner_decision')
         self.assertEqual(result['counts']['options'], 3)
+
+    def test_chosen_and_leading_cannot_be_the_same_option(self):
+        path = self.root / 'decision.json'
+        decision = load(path)
+        decision['chosen_option_id'] = 'O-001'
+        decision['leading_option_id'] = 'O-001'
+        dump(path, decision)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('chosen_option_id and leading_option_id' in x for x in result['errors']), result['errors'])
+
+    def test_preliminary_decision_cannot_claim_a_chosen_option(self):
+        path = self.root / 'decision.json'
+        decision = load(path)
+        decision['status'] = 'PRELIMINARY'
+        decision['chosen_option_id'] = 'O-001'
+        decision['leading_option_id'] = 'O-001'
+        decision['outcome'] = 'undecided'
+        decision['no_action_reason'] = 'preliminary'
+        dump(path, decision)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('PRELIMINARY requires chosen_option_id=null' in x for x in result['errors']), result['errors'])
+
+    def test_final_decision_records_only_the_chosen_option(self):
+        path = self.root / 'decision.json'
+        decision = load(path)
+        decision['status'] = 'FINAL'
+        decision['chosen_option_id'] = 'O-001'
+        decision['leading_option_id'] = None
+        decision['no_action_reason'] = None
+        decision['outcome'] = 'buy'
+        decision['action_gate'] = 'requires_owner_decision'
+        decision['action']['option_id'] = 'O-001'
+        dump(path, decision)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'PASS', result['errors'])
+        self.assertEqual(result['decision_status'], 'FINAL')
+
+    def test_tco_total_must_match_components(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        option = options['options'][0]
+        option['cost_model']['tco_1y'] += 1
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('tco_1y does not equal the component sum' in x for x in result['errors']), result['errors'])
+
+    def test_tco_component_change_requires_recalculated_total(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        option = options['options'][0]
+        option['cost_model']['tco_components'][1]['amount'] += 100
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('tco_1y does not equal the component sum' in x for x in result['errors']), result['errors'])
+
+    def test_action_uses_canonical_option_and_cost_fields(self):
+        path = self.root / 'decision.json'
+        decision = load(path)
+        decision['action']['target'] = 'O-001'
+        decision['action']['upfront_cost'] = 8999
+        dump(path, decision)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('action.target' in x for x in result['errors']), result['errors'])
+
+    def test_do_nothing_cannot_claim_known_zero_noise(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        do_nothing = next(o for o in options['options'] if o['class'] == 'do_nothing')
+        do_nothing['attributes'] = [
+            {'name': 'noise', 'value': 0, 'unit': 'dB(A)', 'status': 'known', 'explanation': 'No robot is purchased.'}
+        ]
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('do_nothing' in x and 'attribute' in x for x in result['errors']), result['errors'])
+
+    def test_analysis_final_does_not_require_a_chosen_option(self):
+        path = self.root / 'decision.json'
+        decision = load(path)
+        decision.update({
+            'status': 'FINAL', 'mode': 'analysis', 'outcome': 'inform',
+            'chosen_option_id': None, 'leading_option_id': None,
+            'no_action_reason': 'analysis', 'action_gate': 'blocked',
+            'action': {'type': 'no_action', 'option_id': None, 'currency': 'UAH', 'upfront_action_cost': 0},
+        })
+        dump(path, decision)
+        result = self.validate()
+        errors = '\n'.join(result['errors'])
+        self.assertNotIn('FINAL requires chosen_option_id', errors)
+        self.assertNotIn('FINAL cannot have action_gate=blocked', errors)
+        self.assertNotIn('mode=analysis requires action_gate=blocked', errors)
+
+    def test_final_requires_a_chosen_option(self):
+        path = self.root / 'decision.json'
+        decision = load(path)
+        decision['status'] = 'FINAL'
+        decision['chosen_option_id'] = None
+        decision['leading_option_id'] = 'O-001'
+        decision['outcome'] = 'buy'
+        decision['no_action_reason'] = 'preliminary'
+        dump(path, decision)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('FINAL requires chosen_option_id' in x for x in result['errors']), result['errors'])
+
+    def test_action_option_must_match_the_leading_option(self):
+        path = self.root / 'decision.json'
+        decision = load(path)
+        decision['action']['option_id'] = 'O-002'
+        dump(path, decision)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('action.option_id must match' in x for x in result['errors']), result['errors'])
+
+    def test_unknown_cost_component_must_be_declared(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        option = options['options'][0]
+        option['cost_model']['tco_components'].append({
+            'name': 'Unpriced repair', 'kind': 'repair', 'period': 'once',
+            'unknown_id': 'U-001', 'basis': 'not measured'
+        })
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('must also appear in cost_model.unknown_cost_ids' in x for x in result['errors']), result['errors'])
+
+    def test_do_nothing_numeric_zero_total_is_rejected(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        do_nothing = next(o for o in options['options'] if o['class'] == 'do_nothing')
+        do_nothing['cost_model']['tco_completeness'] = 'complete'
+        do_nothing['cost_model']['tco_1y'] = 0
+        do_nothing['cost_model']['tco_3y'] = 0
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('do_nothing must use tco_completeness=unknown' in x for x in result['errors']), result['errors'])
 
     def test_chosen_option_requires_choose_model_scope(self):
         brief = load(self.root / 'brief.json')
@@ -185,6 +328,8 @@ class V2ContractTests(unittest.TestCase):
         decision['chosen_option_id'] = None
         decision['leading_option_id'] = 'O-001'
         decision['status'] = 'PRELIMINARY'
+        decision['outcome'] = 'undecided'
+        decision['no_action_reason'] = 'preliminary'
         decision['decision_right'] = {'level': 'D2', 'basis': 'Owner has not delegated the choice.', 'owner_input_id': 'IN-001'}
         dump(decision_path, decision)
         report_path = self.root / 'report.md'

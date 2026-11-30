@@ -2,7 +2,7 @@
 name: engineer-hunter
 description: Самостоятельно проводи глубокое исследование физических изделий, электроники, механизмов, материалов, производственных процессов, программ, сайтов, API, AI-агентов, технологий, идей и рынков. Планируй вопросы, находи и проверяй нужные данные, применяй профильные методы анализа, выявляй неизвестное и сохраняй пригодное для продолжения исследовательское досье.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Engineer Hunter
@@ -43,8 +43,8 @@ metadata:
 - `owner_inputs[]` — append-only журнал. Повторная обработка того же входа/триггера не создаёт дубль: сравнивай `input_id` и SHA-256 сырых байтов; одинаковый SHA не добавляй повторно.
 - `delegation.level=D1` означает только явно делегированный выбор в указанном `scope`. Для выбора модели нужен `scope=choose_model`. Без такой делегации используй `leading_option_id`; `chosen_option_id` без D1 запрещён.
 - Покупка, оплата, подпись, юридическое принятие и иное действие с последствиями остаются `D2` (только владелец). D1 никогда не разрешает покупку. Не симулируй разрешение и не совершай платных действий.
-- `decision.status`: `FINAL`, `CONDITIONAL`, `PRELIMINARY`, `BLOCKED`, `INSUFFICIENT`. Неподдержанный запрос отклоняй явно; не подменяй отказ статусом, который выглядит как решение. Не ставь `FINAL`/`CONDITIONAL` только потому, что источники и TCO уже есть: нужны закрытые блокирующие неизвестные, подтверждённые decision-claims, корректные права и условия.
-- `action_gate`: `allowed`, `allowed_with_conditions`, `requires_owner_decision`, `competent_confirmation_required`, `blocked`. Для покупки в этом пилоте всегда `requires_owner_decision`, `action_authority.level=D2`.
+- `decision.status`: `FINAL`, `CONDITIONAL`, `PENDING`, `PRELIMINARY`, `INSUFFICIENT`, `BLOCKED`. `FINAL`/`CONDITIONAL` в `mode=action` используют только `chosen_option_id`; `FINAL` в `mode=analysis` — `chosen_option_id=null`, `leading_option_id=null`, `outcome=inform`, `action_gate=blocked`; `PENDING`/`PRELIMINARY` — только `leading_option_id`, `outcome=undecided` и соответствующий `no_action_reason`; `INSUFFICIENT`/`BLOCKED` не выбирают вариант. Никогда не заполняй `chosen_option_id` и `leading_option_id` одновременно. Неподдержанный запрос отклоняй явно; не подменяй отказ статусом, который выглядит как решение.
+- `action_gate`: `allowed`, `allowed_with_conditions`, `requires_owner_decision`, `competent_confirmation_required`, `blocked`. Для покупки в этом пилоте всегда `requires_owner_decision`, `action_authority.level=D2`. `action` использует только `{type, option_id, currency, upfront_action_cost, description}`; `target` и `upfront_cost` — запрещённые алиасы.
 
 ### Обязательные артефакты P2
 
@@ -53,8 +53,9 @@ metadata:
 ### Варианты, TCO и решение
 
 - Сравни 3–4 подходящих активных варианта, если рынок позволяет; минимум три активных, включая честный `do_nothing`, если он реально возможен. Не выдумывай старое устройство, ремонт или альтернативу, которых нет.
-- Для каждого активного варианта: цена с датой и источником, ключевые характеристики, совместимость с ограничениями, `cost_model` с `price_uah`, `upfront_action_cost`, `tco_1y`, `tco_3y`, компонентами и допущениями.
-- Неизвестная стоимость не становится нулём. Указывай `unknown_cost_ids`, `tco_basis` и явно называй TCO нижней границей, если часть расходов не установлена.
+- Для каждого активного варианта: цена с датой и источником, ключевые характеристики, совместимость с ограничениями, `cost_model` с `price_uah`, `upfront_action_cost`, `tco_1y`, `tco_3y`, `tco_completeness`, компонентами (`kind`, `period`, `amount` или `unknown_id`) и допущениями.
+- Неизвестная стоимость не становится нулём. Указывай `unknown_cost_ids`, `tco_basis` и явно называй TCO нижней границей, если часть расходов не установлена. Валидатор пересчитывает итоги и отклоняет ручную правку.
+- `do_nothing` не получает числовой ноль за отсутствие данных: денежный отток на прибор может быть 0, но полный TCO и шум остаются `Unknown`, пока не измерены. Не пиши «0 дБ», «гарантированная тишина» или «нулевая стоимость владения».
 - `options.json` и `decision.json` используют только канонические поля. Запрещены алиасы `selected_option_id` и `unresolved_unknown_ids`; используй `chosen_option_id`/`leading_option_id` и `blocking_unknown_ids`.
 - В отчёте разделяй рекомендацию агента, делегированный выбор и окончательное действие владельца. Если рекомендация предварительная, так и скажи.
 

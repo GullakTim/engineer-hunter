@@ -1,0 +1,219 @@
+{
+  "schema_version": "2.0",
+  "research_id": "EH-PILOT-001-M2",
+  "currency": "UAH",
+  "observed_at": "2026-11-29T19:30:00+02:00",
+  "options": [
+    {
+      "option_id": "O-001",
+      "class": "buy",
+      "label": "Roborock Q7 Pro Max",
+      "summary": "60 дБ явно указаны в описании продавца; у MOVA в видимых характеристиках шум пуст, но во встроенных данных указано 62 дБ. 13 000 Па, ручное опорожнение контейнера.",
+      "status": "shortlisted",
+      "key_claim_ids": [
+        "C-020",
+        "C-021",
+        "C-022",
+        "C-024",
+        "C-030",
+        "C-033",
+        "C-034"
+      ],
+      "unknown_ids": [
+        "U-002",
+        "U-004",
+        "U-005"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 8999.0,
+        "upfront_action_cost": 8999.0,
+        "tco_1y": 9898.0,
+        "tco_3y": 11696.0,
+        "tco_components": [
+          {
+            "name": "Purchase",
+            "amount": 8999,
+            "period": "once",
+            "basis": "SmartRobot offer 2026-11-29; JustBuy second offer 8 869 UAH",
+            "kind": "purchase"
+          },
+          {
+            "name": "Annual accessory kit",
+            "amount": 899,
+            "period": "per_year",
+            "basis": "SmartRobot Q7 TF/Q7 Pro Max kit, 899 UAH",
+            "kind": "consumables"
+          }
+        ],
+        "tco_assumptions": [
+          "one 899 UAH accessory kit per year",
+          "no energy, delivery, repair or inflation cost asserted",
+          "prices captured 2026-11-29 and may change"
+        ],
+        "tco_basis": "purchase plus three annual kits; known-cost lower bound",
+        "unknown_cost_ids": [
+          "U-005"
+        ],
+        "tco_completeness": "lower_bound"
+      }
+    },
+    {
+      "option_id": "O-002",
+      "class": "buy",
+      "label": "MOVA E20s Pro Plus",
+      "summary": "Дешевле по акции, есть auto-empty dock и заявленная гарантия 36 месяцев; в видимой таблице шум не указан, во встроенных данных — 62 дБ.",
+      "status": "shortlisted",
+      "key_claim_ids": [
+        "C-010",
+        "C-011",
+        "C-012",
+        "C-031",
+        "C-034"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-003",
+        "U-004",
+        "U-005"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 8999.0,
+        "upfront_action_cost": 8999.0,
+        "tco_1y": 10199.0,
+        "tco_3y": 12599.0,
+        "tco_components": [
+          {
+            "name": "Purchase",
+            "amount": 8999,
+            "period": "once",
+            "basis": "official MOVA offer 2026-11-29",
+            "kind": "purchase"
+          },
+          {
+            "name": "Consumable allowance",
+            "amount": 1200,
+            "period": "per_year",
+            "basis": "planning allowance; dust-bag price unavailable",
+            "kind": "consumables"
+          }
+        ],
+        "tco_assumptions": [
+          "1 200 UAH per year for filters/brushes/mop is an allowance, not a captured basket",
+          "MRDB15 dust bags are out of stock with no price in the captured KTC page",
+          "no energy, repair or inflation cost asserted"
+        ],
+        "tco_basis": "purchase plus allowance; dust-bag cost is an explicit unknown, not zero",
+        "unknown_cost_ids": [
+          "U-003"
+        ],
+        "tco_completeness": "lower_bound"
+      }
+    },
+    {
+      "option_id": "O-003",
+      "class": "buy",
+      "label": "MOVA E20s Pro",
+      "summary": "Самый дешёвый из трёх; 24 месяца гарантии и только зарядная станция без auto-empty; в видимой таблице шум не указан, во встроенных данных — 62 дБ.",
+      "status": "candidate",
+      "key_claim_ids": [
+        "C-013",
+        "C-014",
+        "C-032",
+        "C-034"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-004",
+        "U-005"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 6999.0,
+        "upfront_action_cost": 6999.0,
+        "tco_1y": 8199.0,
+        "tco_3y": 10599.0,
+        "tco_components": [
+          {
+            "name": "Purchase",
+            "amount": 6999,
+            "period": "once",
+            "basis": "official MOVA offer 2026-11-29",
+            "kind": "purchase"
+          },
+          {
+            "name": "Consumable allowance",
+            "amount": 1200,
+            "period": "per_year",
+            "basis": "planning allowance",
+            "kind": "consumables"
+          }
+        ],
+        "tco_assumptions": [
+          "1 200 UAH per year consumable allowance",
+          "no auto-empty dock; manual bin emptying",
+          "no energy or repair cost asserted"
+        ],
+        "tco_basis": "purchase plus allowance; known-cost lower bound",
+        "unknown_cost_ids": [
+          "U-005"
+        ],
+        "tco_completeness": "lower_bound"
+      }
+    },
+    {
+      "option_id": "O-004",
+      "class": "do_nothing",
+      "label": "Не покупать сейчас",
+      "summary": "Keep manual cleaning. Device cash outlay is zero, but manual time, consumables and household noise are not measured; this is not a zero-cost or guaranteed-silence advantage.",
+      "status": "shortlisted",
+      "key_claim_ids": [],
+      "unknown_ids": [
+        "U-006"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 0,
+        "upfront_action_cost": 0,
+        "tco_1y": null,
+        "tco_3y": null,
+        "tco_components": [
+          {
+            "name": "No device purchase",
+            "amount": 0,
+            "period": "once",
+            "basis": "explicit no-action baseline",
+            "kind": "purchase"
+          },
+          {
+            "name": "manual cleaning consumables and effort",
+            "kind": "other",
+            "period": "once",
+            "unknown_id": "U-006",
+            "basis": "not measured; explicit unknown rather than zero"
+          }
+        ],
+        "tco_assumptions": [
+          "no robot vacuum is purchased",
+          "manual cleaning time and effort continue and are not priced",
+          "no repair or consumable spend on a robot"
+        ],
+        "tco_basis": "cash outlay zero; total ownership cost unknown, not a numeric zero-cost advantage",
+        "unknown_cost_ids": [
+          "U-006"
+        ],
+        "tco_completeness": "unknown"
+      },
+      "attributes": [
+        {
+          "name": "noise",
+          "value": null,
+          "unit": "dB(A)",
+          "status": "unknown",
+          "explanation": "No robot is purchased; household/manual cleaning noise was not measured and is not a 0 dB performance claim."
+        }
+      ]
+    }
+  ]
+}
