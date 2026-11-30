@@ -4,7 +4,7 @@
 **Статус:** действующий оперативный источник состояния разработки и обязательная точка входа каждого нового кодера/агента.  
 **Обновлено:** 30 ноября 2026 года  
 **Рабочая ветка:** feature/p2-first-vertical-slice  
-**HEAD на входе этой редакции:** `355dc8767199b6d015e3a478f91f6c881a7a94d5`. **Фактический HEAD перед последней docs-правкой:** `6c6b829b94a5ef76f6700c80c07909f63bebeb90`; `origin/feature/p2-first-vertical-slice` на 2026-11-30T09:57Z указывал на тот же SHA. Эта docs-правка меняет только данную строку; итоговый HEAD после неё — в Git и финальном отчёте.  
+**HEAD на входе этой редакции:** `355dc8767199b6d015e3a478f91f6c881a7a94d5`. **Фактический HEAD перед этой docs-правкой:** `a4e498fccb3077491dc0cc38b42e254d43cbf323`; `origin/feature/p2-first-vertical-slice` на 2026-11-30T10:00Z указывал на тот же SHA. Эта docs-правка меняет только HEAD-строку и хеш offline bundle; итоговый HEAD после неё — в Git и финальном отчёте.  
 **Состояние worktree на входе:** чистый; далее изменён этой задачей. Перед любой работой всё равно получить актуальные branch/HEAD из Git: SHA этой строки — проверенная входная точка, а не гарантированно текущий HEAD после handoff-коммитов.
 
 **Опорные документы:** [ARCHITECTURE.md](ARCHITECTURE.md) — целевой инструмент; [RESEARCH-BASE.md](RESEARCH-BASE.md) — источники и исследования; [BRIEF-AND-INTERVIEW-SPEC.md](BRIEF-AND-INTERVIEW-SPEC.md) — детальный контракт взаимодействия.
@@ -121,7 +121,7 @@ python scripts/build_offline_bundle.py
 `EH-CLEAN-E2E.zip` = `ff4555800de61ac389147ac7266327e0a426a926b1780335593186615eed3592`.
 Migrated zips: `EH-PILOT-001-M2.zip` = `c3125f9b207329950b4f88f6923a443de0eece94d2fa17f7dd70c2ba9deaee1c`;
 `EH-CLEAN-E2E-M2.zip` = `02e850d03fa33934a9df1b9ab777338b3eae721b92cf05b6c4c853da2b2714ca`.
-Index: `pilots/MIGRATIONS.md`. Live zip: `EH-LIVE-001.zip` = `a9dde040ccb70ffbe3df02042a907b872cfbcda8751c627c06c2436998451744`. Offline bundle: `dist/engineer-hunter-offline-v1.5.0.zip` = `87339d37fddb6044bead933821de93ead8951b5f5262fa7470b4030cc7ca3f7d` (33 payload files).
+Index: `pilots/MIGRATIONS.md`. Live zip: `EH-LIVE-001.zip` = `a9dde040ccb70ffbe3df02042a907b872cfbcda8751c627c06c2436998451744`. Offline bundle: `dist/engineer-hunter-offline-v1.5.0.zip` = `b3ba249d4872321ab83edd9e0d3a93258737f4a43ae76315051236a1b46ec204` (33 payload files).
 
 **Коммит реализации:** `594facbbd756321757330ae84c04beb7ef1992c5`; ветка `feature/p2-first-vertical-slice`, финальный docs-коммит этой записи идёт следом и не меняет код/архивы. Push и итоговый HEAD проверяются после docs-коммита.
 
