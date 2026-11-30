@@ -245,7 +245,7 @@ Read-only аудит нашёл прежний `cat-location-tracker` (report SH
 
 ### 7.2. manifest и целостность
 
-`manifest.json` обновляется только стандартным `--refresh-manifest`; он перечисляет все файлы архива и их SHA-256. `validation-report.json` исключён из manifest по контракту. ZIP/`.sha256` собираются только после финальной валидации; ZIP не должен содержать `validation-report.json` или временные файлы.
+`manifest.json` обновляется только стандартным `--refresh-manifest`; он перечисляет все файлы архива и их SHA-256. `validation-report.json` исключён из manifest по контракту. После финальной валидации собран `pilots/EH-LIVE-002.zip`: 53 записи, 53/53 файлов совпали, 0 mismatches; sidecar `.sha256` совпадает. ZIP включает `validation-report.json` (как исторические архивы), но manifest его не перечисляет. SHA-256 ZIP зафиксирован в `ROADMAP.md` и финальной передаче, а не внутри `report.md`, чтобы не создавать self-reference.
 
 ### 7.3. Независимый review
 
