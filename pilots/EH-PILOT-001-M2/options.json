@@ -26,10 +26,10 @@
       ],
       "cost_model": {
         "currency": "UAH",
-        "price_uah": 8999.0,
-        "upfront_action_cost": 8999.0,
-        "tco_1y": 9898.0,
-        "tco_3y": 11696.0,
+        "price_uah": 8999,
+        "upfront_action_cost": 8999,
+        "tco_1y": 9898,
+        "tco_3y": 11696,
         "tco_components": [
           {
             "name": "Purchase",
@@ -44,6 +44,13 @@
             "period": "per_year",
             "basis": "SmartRobot Q7 TF/Q7 Pro Max kit, 899 UAH",
             "kind": "consumables"
+          },
+          {
+            "name": "Unpriced cost U-005",
+            "kind": "repair",
+            "period": "per_year",
+            "unknown_id": "U-005",
+            "basis": "declared unknown in the source archive; no amount asserted"
           }
         ],
         "tco_assumptions": [
@@ -79,10 +86,10 @@
       ],
       "cost_model": {
         "currency": "UAH",
-        "price_uah": 8999.0,
-        "upfront_action_cost": 8999.0,
-        "tco_1y": 10199.0,
-        "tco_3y": 12599.0,
+        "price_uah": 8999,
+        "upfront_action_cost": 8999,
+        "tco_1y": 10199,
+        "tco_3y": 12599,
         "tco_components": [
           {
             "name": "Purchase",
@@ -97,6 +104,13 @@
             "period": "per_year",
             "basis": "planning allowance; dust-bag price unavailable",
             "kind": "consumables"
+          },
+          {
+            "name": "Unpriced cost U-003",
+            "kind": "consumables",
+            "period": "per_year",
+            "unknown_id": "U-003",
+            "basis": "declared unknown in the source archive; no amount asserted"
           }
         ],
         "tco_assumptions": [
@@ -130,10 +144,10 @@
       ],
       "cost_model": {
         "currency": "UAH",
-        "price_uah": 6999.0,
-        "upfront_action_cost": 6999.0,
-        "tco_1y": 8199.0,
-        "tco_3y": 10599.0,
+        "price_uah": 6999,
+        "upfront_action_cost": 6999,
+        "tco_1y": 8199,
+        "tco_3y": 10599,
         "tco_components": [
           {
             "name": "Purchase",
@@ -148,6 +162,13 @@
             "period": "per_year",
             "basis": "planning allowance",
             "kind": "consumables"
+          },
+          {
+            "name": "Unpriced cost U-005",
+            "kind": "repair",
+            "period": "per_year",
+            "unknown_id": "U-005",
+            "basis": "declared unknown in the source archive; no amount asserted"
           }
         ],
         "tco_assumptions": [

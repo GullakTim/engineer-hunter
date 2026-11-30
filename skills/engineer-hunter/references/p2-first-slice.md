@@ -96,7 +96,7 @@ For schema 2.0, a `decision_relevant` claim in regime E2 may be `VERIFIED` only 
 
 ## TCO rules
 
-Use UAH and a stated observation date. Each `tco_components[]` item has `name`, `kind`, `period` (`once` or `per_year`), `basis`, and either a non-negative `amount` or an `unknown_id`. The validator recomputes `tco_1y`, `tco_3y`, `price_uah`, and `upfront_action_cost`; hand-edited totals are rejected. `tco_completeness` is `complete`, `lower_bound`, or `unknown`; an explicit unknown forces `tco_1y`/`tco_3y` to null and the result is never ranked as a numeric zero. A `do_nothing` option has zero device cash outlay but must use `tco_completeness=unknown` unless its full cost and performance are measured; it must not claim 0 dB, guaranteed silence, or a zero total cost.
+Use UAH and a stated observation date. Each `tco_components[]` item has `name`, `kind`, `period` (`once` or `per_year`), `basis`, and either a non-negative `amount` or an `unknown_id`. Each active option has exactly one `kind=purchase` component, with `period=once`. `unknown_cost_ids` and component `unknown_id` values are bidirectional; each must exist in `unknowns.jsonl`, and an unknown component carries no amount. The validator recomputes `tco_1y`, `tco_3y`, `price_uah`, and `upfront_action_cost`; hand-edited totals are rejected. `tco_completeness` is `complete`, `lower_bound`, or `unknown`; an explicit unknown forces `tco_1y`/`tco_3y` to null and the result is never ranked as a numeric zero. A `do_nothing` option has zero device cash outlay but must use an actual unknown component and `tco_completeness=unknown` unless its full cost and performance are measured; it must not claim 0 dB, guaranteed silence, or a zero total cost.
 
 ## Questions
 

@@ -105,7 +105,7 @@
 |---|---|---|---|
 | RUN-001 | EH-PILOT-001 | Наличие первого P2 вертикального архива и предварительной рекомендации с ограничениями | Не доказывает универсальность, свежую независимую проверку или окончательную корректность решения |
 | RUN-002 | EH-CLEAN-E2E | Наличие делегированного чистого прогона с 19 источниками, 19 Evidence, 21 Claims, 6 Unknowns и тремя Options; структурный валидатор завершился PASS | Итоговый gate PARTIAL; решение PRELIMINARY; fresh-context review и полный transcript отсутствуют; качество не является общей оценкой модели или Framework |
-| RUN-003 | EH-LIVE-001 | Post-fix live P2 run с реальными страницами Citrus/Roborock/Enko/Xiaomi, 4 sources, 4 Evidence, 8 Claims, 4 Unknowns, 3 Options; structural PASS, gate PARTIAL, Decision PRELIMINARY | Операторский бриф, не реальный покупатель; нет checkout, измерения шума, цен расходников и независимого review; рекомендация не доказана окончательно |
+| RUN-003 | EH-LIVE-001 | Post-fix live P2 run с реальными страницами Citrus/Roborock/Enko/Xiaomi, 4 sources, 4 Evidence, 8 Claims, 4 Unknowns, 3 Options; structural PASS, gate PARTIAL, Decision PRELIMINARY. Fresh-context review Qwen 3.8 Flash: C-011/C-012/C-013/C-020/C-021 confirmed, C-010 rejected (Citrus OutOfStock) | Операторский бриф, не реальный покупатель; review внутренний, не внешний; нет checkout, измерения шума и цен расходников; Q7 сейчас OutOfStock, рекомендация не доказана окончательно |
 
 Для каждого нового живого прогона создавать отдельный архив/ID. Внутри сохранять raw user input, полный ход действий, первичные источники, метаданные модели/провайдера, инструменты и ограничения среды, ошибки, результат валидации и финальную оценку. Не переписывать старые архивы новым результатом.
 

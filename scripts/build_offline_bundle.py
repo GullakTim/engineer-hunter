@@ -70,6 +70,8 @@ def collect_files() -> list[tuple[Path, str]]:
     for path in SKILL_ROOT.rglob("*"):
         if path.is_symlink():
             raise ValueError(f"Symlinks are not allowed in the bundle: {path}")
+        if any(part in {".work", ".pytest_cache"} for part in path.parts):
+            continue
         if path.is_file() and path.suffix not in {".pyc"} and "__pycache__" not in path.parts:
             relative = path.relative_to(ROOT).as_posix()
             selected[relative] = path

@@ -1,12 +1,12 @@
 {
   "schema_version": "2.0",
   "decision_id": "DEC-001",
-  "created_at": "2026-11-30T10:05:00+02:00",
-  "updated_at": "2026-11-30T10:05:00+02:00",
+  "created_at": "2026-11-30T07:58:34Z",
+  "updated_at": "2026-11-30T09:36:19Z",
   "status": "PRELIMINARY",
   "mode": "action",
   "outcome": "undecided",
-  "summary": "Preliminary lead: Roborock Q7 TF+ at 8,499 UAH, 1,713 UAH cheaper than H40 and with a lower declared noise figure. Do not treat the declared dB as apartment noise; consumables and service are unknown. Owner must approve the purchase after a stock/price check.",
+  "summary": "Preliminary price lead: O-001 Roborock Q7 TF+ at 8,499 UAH is 1,713 UAH cheaper than H40 on known cash outlay, but Citrus showed OutOfStock on a same-day live re-fetch (2026-11-30T09:26Z), so it is not currently purchasable. O-002 Xiaomi H40 at 10,212 UAH is the only verified in-stock purchase-ready option. The declared 65 dB and 70 dB figures are not comparable; no noise advantage is proven. Consumables and service remain unknown. The owner decides; purchase is D2 and is not delegated.",
   "chosen_option_id": null,
   "leading_option_id": "O-001",
   "confidence": "medium",
@@ -30,26 +30,28 @@
     "option_id": "O-001",
     "currency": "UAH",
     "upfront_action_cost": 8499,
-    "description": "Owner may buy Q7 TF+ White from Citrus at 8,499 UAH after confirming stock, final price and delivery."
+    "description": "Only if Citrus restocks and the owner approves: buy Q7 TF+ White at 8,499 UAH after a fresh stock and checkout-price check. Do not order while the page shows OutOfStock; otherwise choose H40 at 10,212 UAH or do nothing."
   },
   "conditions": [
     {
       "condition_id": "K-001",
-      "text": "Owner explicitly approves spending 8,499 UAH and placing the order.",
+      "text": "Owner explicitly approves the purchase and D2 order at the then-current checked price (Q7 TF+ 8,499 UAH if restocked; H40 10,212 UAH otherwise).",
       "status": "open",
       "verification": "explicit owner confirmation; no order without it",
       "owner_required": true
     },
     {
       "condition_id": "K-002",
-      "text": "Citrus confirms the white Q7 TF+ is in stock, the checkout price is 8,499 UAH and delivery is available.",
+      "text": "Citrus confirms the white Q7 TF+ is in stock, the checkout price is 8,499 UAH and delivery is available. As of 2026-11-30T09:26Z the live page returned OutOfStock for both Q7 TF+ colours, so K-002 is not met.",
       "status": "open",
       "verification": "dated checkout or stock confirmation",
-      "owner_required": false
+      "owner_required": false,
+      "last_checked_at": "2026-11-30T09:26:26Z",
+      "observed_result": "OutOfStock on the white 1141767 and black 1141768 offers; price still listed at 8,499 UAH."
     },
     {
       "condition_id": "K-003",
-      "text": "If Q7 stock or price fails, choose H40 at 10,212 UAH or do nothing; do not silently pay a higher price.",
+      "text": "If Q7 stock or price fails, choose H40 at 10,212 UAH (verified InStock at 09:26Z) or do nothing; do not silently pay a higher price.",
       "status": "open",
       "verification": "recheck Enko and the owner's budget",
       "owner_required": true
@@ -68,11 +70,12 @@
     "C-021"
   ],
   "residual_risks": [
-    "Declared 65/70 dB may not reflect the owner's apartment.",
-    "The 8,499 UAH offer may expire or be out of stock; stock is not reserved.",
+    "Citrus returned OutOfStock for both Q7 TF+ colours on the same-day re-fetch; the 8,499 UAH figure is a listed price, not a currently payable one.",
+    "Declared 65/70 dB may not reflect the owner's apartment; the values are not comparable.",
     "Long-hair performance is supported by manufacturer claims, not a home test.",
     "Consumables and repair are not priced; the 1y/3y figures are lower bounds.",
     "Ukrainian warranty and service were not verified."
   ],
-  "no_action_reason": "preliminary"
+  "no_action_reason": "preliminary",
+  "leading_option_basis": "Lowest known listed cash outlay; not a current availability or purchase authorization. Citrus returned OutOfStock for both Q7 TF+ colours at 09:26-09:30Z."
 }

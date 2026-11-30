@@ -3,8 +3,9 @@
 **Версия:** 1.0  
 **Статус:** действующий оперативный источник состояния разработки и обязательная точка входа каждого нового кодера/агента.  
 **Обновлено:** 30 ноября 2026 года  
-**Рабочая ветка на проверенной исходной точке:** feature/p2-first-vertical-slice  
-**Последний проверенный базовый коммит до обновления этих документов:** e0474c0a1e175d19585d605fd119fc2543b29054. Документационные коммиты этой редакции продвигают HEAD; перед любой работой обязательно получить актуальный HEAD из GitHub/Git, не использовать SHA из старого handoff как текущий.
+**Рабочая ветка:** feature/p2-first-vertical-slice  
+**HEAD на входе этой редакции:** `355dc8767199b6d015e3a478f91f6c881a7a94d5`; `origin/feature/p2-first-vertical-slice` на момент fetch (2026-11-30T09:30Z) указывал на тот же коммит.  
+**Состояние worktree на входе:** чистый; далее изменён этой задачей. Перед любой работой всё равно получить актуальные branch/HEAD из Git: SHA этой строки — проверенная входная точка, а не гарантированно текущий HEAD после handoff-коммитов.
 
 **Опорные документы:** [ARCHITECTURE.md](ARCHITECTURE.md) — целевой инструмент; [RESEARCH-BASE.md](RESEARCH-BASE.md) — источники и исследования; [BRIEF-AND-INTERVIEW-SPEC.md](BRIEF-AND-INTERVIEW-SPEC.md) — детальный контракт взаимодействия.
 
@@ -44,9 +45,9 @@
 | Implementation Spec | BRIEF-AND-INTERVIEW-SPEC.md, редакция 5: подробный протокол Brief, owner inputs, вопросы, impact, достаточность, пауза/возобновление | PARTIAL относительно реализации |
 | Исследовательская база | RESEARCH-BASE.md — единый каталог источников и внутренних исследований; подробные исходные материалы сохранены в отдельных отчётах и пилотных архивах | DONE как начальный индекс; пополняется постоянно |
 | Engineer Hunter Skill | На рабочей ветке SKILL.md версии 1.5.0; канонический action/TCO-контракт синхронизирован с валидатором | FACT по файлу; качество поведения требует живых прогонов |
-| Валидатор P2 | protocol_v2.py, версия 2.1.0, область поддержки P2_READY_DEVICE_PILOT | Узкий реализованный срез, не универсальная схема |
+| Валидатор P2 | protocol_v2.py, версия 2.1.0, область поддержки P2_READY_DEVICE_PILOT; усилены exactly-one purchase, bidirectional unknown-cost integrity, active `no_action`, timestamp ordering и запрет invented chronology | Узкий реализованный срез, не универсальная схема |
 | Поддерживаемый профиль | Готовое физическое потребительское изделие, P2, R2/E2; без обязательных R3-компетенций, safety/legal и без P0/P1 | Ограничение текущей реализации |
-| Тестовый набор | 68 тестов: 29 legacy + 28 v2-контрактных + 6 проверок реальных архивов + 5 live-archive; фактический прогон 2026-11-30, exit 0 | DONE для текущего среза; независимый аудит всё ещё не выполнен |
+| Тестовый набор | 82 теста: 29 legacy + 40 v2-контрактных + 6 проверок реальных архивов + 7 live-archive; фактический прогон 2026-11-30, exit 0 | DONE для синтетического среза; live fresh-context review выполнен, но качество P2 полностью не подтверждено |
 | Первый пилот | pilots/EH-PILOT-001: исторический архив сохранён; pilots/EH-PILOT-001-M2 — миграционная копия с canonical decision/action/TCO; structural PASS, итог PARTIAL, Decision PRELIMINARY | PARTIAL (research) |
 | Второй clean-session архив | pilots/EH-CLEAN-E2E: исторический архив сохранён; pilots/EH-CLEAN-E2E-M2 — миграционная копия: 19 Sources, 19 Evidence, 21 Claims, 7 Unknowns, 3 Options; structural PASS, итог PARTIAL, Decision PRELIMINARY, action_gate requires_owner_decision | PARTIAL (research) |
 | Независимая свежая проверка второго архива | В архиве зафиксировано, что fresh-context reviewer был недоступен; полный непрерывный транскрипт диалога не сохранён, есть terminal summary и отдельный entry transcript первого пилота | NOT DONE |
@@ -82,64 +83,89 @@ Validation report показывает структурную целостнос
 | TCO | Компоненты `{name, kind, period, basis, amount|unknown_id}`; `tco_completeness`; детерминированный пересчёт 1y/3y, `price_uah`, `upfront_action_cost`; запрет ручной подмены и `Unknown=0`. | `test_tco_total_must_match_components`, `test_tco_component_change_requires_recalculated_total`, `test_unknown_cost_component_must_be_declared` — OK |
 | Action | Один контракт: `{type, option_id, currency, upfront_action_cost, description}`; `target`/`upfront_cost` — отклоняемые алиасы; действие сверяется с выбранным/ведущим вариантом и его cost model. Обновлены Skill, шаблоны, schema reference, architecture. | `test_action_uses_canonical_option_and_cost_fields`, `test_action_option_must_match_the_leading_option`, `test_noncanonical_decision_alias_is_rejected` — OK |
 | Историческая миграция | Оригиналы не изменялись. Созданы `EH-PILOT-001-M2` и `EH-CLEAN-E2E-M2` с новыми ID, `MIGRATION.md`, `manifest.migration`, source/migrated SHA-256; рекомендации и первичные captures сохранены. | `test_pilot_migration`: оба оригинала ожидаемо не проходят новый контракт, обе копии — structural PASS/PARTIAL; source and migrated ZIP hashes pinned — OK |
+| Exactly-one purchase | Каждый активный вариант обязан иметь ровно один `kind=purchase` с `period=once`; отсутствие, дубль или другой период блокируются. | `test_purchase_component_is_required`, `test_exactly_one_purchase_component_is_required`, `test_purchase_component_period_must_be_once` — OK |
+| Unknown-cost integrity | `unknown_cost_ids` и `tco_components[].unknown_id` двусторонни; каждый ID существует в `unknowns.jsonl`; unknown-компонент не имеет суммы и не попадает в known-итог; `do_nothing` требует реальный unknown-компонент. | `test_declared_unknown_must_have_a_component`, `test_component_unknown_must_exist_in_unknown_registry`, `test_unknown_component_is_not_folded_into_known_totals`, `test_do_nothing_requires_an_explicit_unknown_component` — OK |
+| Active no_action | `no_action.option_id` должен ссылаться на существующий активный вариант класса `do_nothing`; неактивный отклоняется. | `test_no_action_option_must_be_active` — OK |
+| Timestamp integrity | `updated_at` не раньше `created_at`; `progress.updated_at` внутри окна; `captured_at` не противоречит reconnaissance; стадии pipeline валидны, упорядочены и не пересекаются; `time_precision=unknown` требует null-времена. | `test_manifest_updated_at_cannot_precede_created_at`, `test_source_capture_must_fit_reconnaissance`, `test_pipeline_stage_times_must_be_ordered`, `test_pipeline_can_mark_unknown_time_without_inventing_it` — OK |
 
 **Точные проверки (2026-11-30, Python 3.12.8, Windows, repo root):**
 
 ```powershell
 python -m unittest discover -s skills/engineer-hunter/tests -v
-# exit 0; Ran 68 tests; OK
+# exit 0; Ran 82 tests; OK
 
-python skills/engineer-hunter/scripts/validate_research.py --output tests/.work/EH-PILOT-001-M2-final-validation.json pilots/EH-PILOT-001-M2
+python skills/engineer-hunter/scripts/validate_research.py --output skills/engineer-hunter/tests/.work/EH-PILOT-001-M2-final-validation.json pilots/EH-PILOT-001-M2
 # exit 1; final_gate=PARTIAL; structural_status=PASS; decision_status=PRELIMINARY; errors=[]
 
-python skills/engineer-hunter/scripts/validate_research.py --output tests/.work/EH-CLEAN-E2E-M2-final-validation.json pilots/EH-CLEAN-E2E-M2
+python skills/engineer-hunter/scripts/validate_research.py --output skills/engineer-hunter/tests/.work/EH-CLEAN-E2E-M2-final-validation.json pilots/EH-CLEAN-E2E-M2
 # exit 1; final_gate=PARTIAL; structural_status=PASS; decision_status=PRELIMINARY; errors=[]
 
-python skills/engineer-hunter/scripts/validate_research.py --output tests/.work/EH-LIVE-001-final-validation.json pilots/EH-LIVE-001
+python skills/engineer-hunter/scripts/validate_research.py --output skills/engineer-hunter/tests/.work/EH-LIVE-001-final-validation.json pilots/EH-LIVE-001
 # exit 1; final_gate=PARTIAL; structural_status=PASS; errors=[]; Decision PRELIMINARY
 
-python skills/engineer-hunter/scripts/validate_research.py --output tests/.work/EH-PILOT-001-final-validation.json pilots/EH-PILOT-001
+python skills/engineer-hunter/scripts/validate_research.py --output skills/engineer-hunter/tests/.work/EH-PILOT-001-final-validation.json pilots/EH-PILOT-001
 # exit 1; BLOCKED/FAIL; expected: noncanonical TCO/action/decision fields
 
-python skills/engineer-hunter/scripts/validate_research.py --output tests/.work/EH-CLEAN-E2E-final-validation.json pilots/EH-CLEAN-E2E
+python skills/engineer-hunter/scripts/validate_research.py --output skills/engineer-hunter/tests/.work/EH-CLEAN-E2E-final-validation.json pilots/EH-CLEAN-E2E
 # exit 1; BLOCKED/FAIL; expected: target/upfront_cost aliases and guaranteed silence
 
 python scripts/check_markdown_links.py
 # exit 0; checked 47 Markdown files
 
 python scripts/build_offline_bundle.py
-# exit 0; dist/engineer-hunter-offline-v1.5.0.zip; 163 payload files
+# exit 0; dist/engineer-hunter-offline-v1.5.0.zip; 33 payload files
 ```
 
 **Hashes.** Originals (unchanged, checked by test):
 `EH-PILOT-001.zip` = `67df35a667db6db1cb0c0885251c3bb82ef3eb90e95802481258e075dba73bb9`;
 `EH-CLEAN-E2E.zip` = `ff4555800de61ac389147ac7266327e0a426a926b1780335593186615eed3592`.
-Migrated zips: `EH-PILOT-001-M2.zip` = `561157bd88955d33e413ff7e09a2d840cb68497664e7fcc3b12320a0e4c2d9ac`;
-`EH-CLEAN-E2E-M2.zip` = `3dee2715f6d0cbd44e90a4df09f9bb39dda3c05bcf9f2b84f598f1314c8236b4`.
-Index: `pilots/MIGRATIONS.md`. Offline bundle SHA-256: `6eb547fd8108aa53978124c340e7af5e9dc3c7c8fe7cc80a952f6bbed34ce1d3`.
+Migrated zips: `EH-PILOT-001-M2.zip` = `c3125f9b207329950b4f88f6923a443de0eece94d2fa17f7dd70c2ba9deaee1c`;
+`EH-CLEAN-E2E-M2.zip` = `02e850d03fa33934a9df1b9ab777338b3eae721b92cf05b6c4c853da2b2714ca`.
+Index: `pilots/MIGRATIONS.md`. Live zip: `EH-LIVE-001.zip` = `a9dde040ccb70ffbe3df02042a907b872cfbcda8751c627c06c2436998451744`. Offline bundle: `dist/engineer-hunter-offline-v1.5.0.zip` = `87339d37fddb6044bead933821de93ead8951b5f5262fa7470b4030cc7ca3f7d` (33 payload files).
 
 **Коммит реализации:** `1e8026c8e30c0693d32edd91cf21b93a0fa5c16e`; ветка `feature/p2-first-vertical-slice` отправлена в `origin` (remote HEAD совпал на момент проверки). Финальный docs-коммит этой записи идёт следом и не меняет код/архивы.
 
-**Что не доказано этими проверками:** обе миграционные копии остаются research-`PARTIAL` (decision claims `PARTIALLY_VERIFIED`, владелец не подтвердил покупку); fresh-context review не проводился; полного непрерывного транскрипта clean-прогона нет. Исходные архивы намеренно не проходят новый контракт — это исторические срезы, а не действующие PASS-архивы; миграция не выдаётся за оригинал.
+**Что не доказано этими проверками:** обе миграционные копии остаются research-`PARTIAL` (decision claims `PARTIALLY_VERIFIED`, владелец не подтвердил покупку); fresh-context review именно этих M2-копий не проводился (live-review относится к отдельному `EH-LIVE-001`); полного непрерывного транскрипта clean-прогона нет. Исходные архивы намеренно не проходят новый контракт — это исторические срезы, а не действующие PASS-архивы; миграция не выдаётся за оригинал.
 
-### DONE — post-fix live P2 run (`EH-LIVE-001`)
+### DONE — post-fix live P2 run and fresh-context review (`EH-LIVE-001`)
 
-**Выполнено 2026-11-30.** Отдельный live-архив: операторский P2-бриф (робот-пылесос для 48 м², ламинат/плитка, длинные волосы, до 12 000 грн), 4 реальных источника, 4 evidence, 8 claims, 4 Unknowns, 2 покупных варианта + `do_nothing`. Это не реальный покупатель и не авторизованная покупка; это live-тест методики на реальном товарном рынке.
+**Выполнено 2026-11-30.** Отдельный live-архив: операторский P2-бриф (робот-пылесос для 48 м², ламинат/плитка, длинные волосы, до 12 000 грн), 4 реальных источника, 4 evidence, 8 claims, 4 Unknowns, 2 покупных варианта + `do_nothing`. Это не реальный покупатель и не авторизованная покупка.
 
 | Поле | Значение |
 |---|---|
 | Архив | `pilots/EH-LIVE-001/`, запись `pilots/EH-LIVE-001.md` |
+| ZIP SHA-256 | `a9dde040ccb70ffbe3df02042a907b872cfbcda8751c627c06c2436998451744` |
 | Валидация | exit 1; `PARTIAL`; structural `PASS`; errors `[]`; decision `PRELIMINARY`; gate `requires_owner_decision` |
-| ZIP SHA-256 | `4f07b91aef1e3544be7f6d42a6e826db4a7229f3b11da273868dfa7806b9b41c` |
 | Модель/провайдер | `deepseek-v4.1-flash` / DeepAI Code, DeepSeek Harness |
 | Среда | Windows 11; Python 3.12.8; harness `web_fetch` |
-| Ограничения | HTML обрезан на 100 000 символов; нет checkout, измерения шума, цен расходников и fresh-context review; review не симулировался |
+| Review | `deepai/qwen-3.8-flash`, session `01a22bc4-aac5-752b-a94d-579aed37dc09`, `fresh_context`, `internal_reviewer`; артефакты `reviews/C-010.json` … `reviews/C-021.json`, `reviews/README.md`, `reviews/INTEGRATION.md` |
 
-Live-прогон подтверждает, что после исправлений можно собрать структурно валидный P2-архив с реальными источниками, lower-bound TCO, Unknown вместо нуля и PRELIMINARY-решением без покупки. Он **не** доказывает финальную правильность рекомендации и не заменяет независимую проверку.
+**Результаты review по точным Claim ID:**
 
-### NEXT — независимая fresh-context проверка `EH-LIVE-001`
+| Claim | Решение | Что установлено |
+|---|---|---|
+| `C-010` | reject | Цена/идентичность Q7 TF+ White 8 499 UAH подтверждены, но Citrus на том же URL в 09:26:26Z отдаёт `schema.org/OutOfStock`; чёрный 1141768 тоже OutOfStock. Claim остаётся `PARTIALLY_VERIFIED`, availability не используется для покупки. |
+| `C-011` | confirm | 10 000 Pa, 65 dB, 280 мл, 150 мин и Dual Anti-Tangle подтверждены на Roborock SG; блок общий для Q7 TF/TF+, регион — сингапурская витрина, не гарантия UA. |
+| `C-012` | confirm | Enko H40 10 212 UAH, InStock, 70 дБ, 0,4 л, 180 мин воспроизведены в 09:26:28Z; это retail declarations. |
+| `C-013` | confirm | Xiaomi H40: 10 000 Pa (turbo, сноска), anti-tangle, mop pad и mop-cleaning dock; на странице Xiaomi нет dB. |
+| `C-020` | confirm | Пересчёт 1y/3y: 8 499 / 10 212 UAH lower bound; unknown U-002/U-003 явные, не обнулены; Q7 — цена OutOfStock-листинга. |
+| `C-021` | confirm | 10 212 − 8 499 = 1 713 UAH; 65 дБ и 70 дБ несопоставимы, доказанного преимущества Q7 по шуму нет. |
 
-Передать `pilots/EH-LIVE-001/` отдельному агенту в чистом контексте для проверки decision-relevant claims (C-010…C-021), reopen источников, арифметики lower bound и условий. Результат оформить как реальные reviewer-артефакты; если проверка недоступна — оставить статус `PARTIAL` и не симулировать `VERIFIED`. Критерий: либо подтверждённые claims с артефактами и пересчитанным gate, либо честный `PARTIAL` с перечнем непроверенного.
+Пять claims переведены в `VERIFIED` с `verification.review_artifact_path`; `C-010` оставлен `PARTIALLY_VERIFIED`. Итоговый gate поэтому честно `PARTIAL`, а не PASS. `O-001` остаётся ведущим только как лид по названной цене: K-002 не выполнено, Q7 сейчас нельзя купить; H40 за 10 212 UAH — единственный проверенный InStock-вариант в бюджете. Покупка не выполнялась, D2 у владельца.
+
+**Timestamp policy.** `created_at=2026-11-30T07:58:34Z` — сохранённое время сборки; `updated_at` — реальное время refresh; `captured_at` всех источников помечен `approximate`; все девять стадий pipeline имеют `time_precision=unknown` и null-времена. Точное время фаз не сохранялось и не выдумывалось; review timestamps лежат в 09:23–09:33Z.
+
+**Ограничения.** Review внутренний, не внешний эксперт и не buyer; `independent_source_ids`/`independent_evidence_ids` пусты (повторное открытие того же URL — repeatability, не независимый источник). Нет checkout, оплаты, бронирования, домашнего замера шума и цен расходников; HTML обрезан на 100 000 символов; Roborock открывался через браузер после curl 429/403. Полный Skill-прогон reviewer не выполнял. Зелёная структурная валидация не равна подтверждённому качеству P2.
+
+### NEXT — split time-sensitive availability from price claims
+
+Закрыть дефект, найденный review: `C-010` смешивает цену/идентичность и наличие, а approximate `captured_at` не даёт якоря для availability.
+
+1. Ввести отдельный availability-фрагмент с точным UTC `retrieved_at`, HTTP-статусом, URL и SHA-256 сырого ответа; не использовать approximate `captured_at` как доказательство наличия.
+2. Разделить `C-010` на price/identity claim и availability claim; для каждого — отдельные evidence и review. Добавить отрицательный тест: availability claim без точного timestamp/HTTP-статуса блокируется.
+3. Пересобрать `EH-LIVE-001` без изменения результатов review, обновить manifest/ZIP и прогнать validator + свежий review. До подтверждения availability решение остаётся `PRELIMINARY`, Q7 — не purchase-ready.
+
+**Критерий:** availability подтверждена или опровергнута с точным временем и сырым артефактом; composite-claim исчез; gate остаётся `PARTIAL`, пока владелец не подтвердит покупку.
 
 ## 5. Следующие направления после NEXT
 

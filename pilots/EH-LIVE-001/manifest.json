@@ -7,8 +7,8 @@
   "target": {
     "name": "Robot vacuum for 48 m2 hard floors with long hair"
   },
-  "created_at": "2026-11-30T10:05:00+02:00",
-  "updated_at": "2026-11-30T07:58:34Z",
+  "created_at": "2026-11-30T07:58:34Z",
+  "updated_at": "2026-11-30T09:44:33Z",
   "research_status": "PARTIAL",
   "profile": "P2",
   "support_scope": "P2_READY_DEVICE_PILOT",
@@ -26,123 +26,133 @@
     "remaining_steps": [],
     "next_action": {
       "type": "owner_decision",
-      "description": "Owner confirms stock, final price and purchase of O-001; otherwise choose H40 or do_nothing."
+      "description": "Owner checks current Q7 TF+ stock/price; if Citrus is InStock, decide on 8,499 UAH; otherwise choose H40 at 10,212 UAH or do_nothing. Purchase remains D2."
     },
     "waiting_for_user": null,
     "last_impact_id": null,
     "stale_evidence_ids": [],
-    "updated_at": "2026-11-30T10:05:00+02:00"
+    "updated_at": "2026-11-30T09:36:58Z"
   },
+  "timestamp_policy": "Archive construction time is preserved. Exact brief-receipt, source-fetch and stage times were not preserved; brief timestamps and source captured_at values are approximate at archive build, and pipeline stage times are unknown.",
   "pipeline": [
     {
       "stage": "scope",
       "status": "completed",
-      "started_at": "2026-11-30T09:55:00+02:00",
-      "finished_at": "2026-11-30T09:57:00+02:00",
-      "notes": "Operator-provided live P2 brief; R2/E2; D1 choose_model; purchase remains D2."
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Operator-provided live P2 brief; R2/E2; D1 choose_model; purchase remains D2. Exact time was not preserved; order only."
     },
     {
       "stage": "plan",
       "status": "completed",
-      "started_at": "2026-11-30T09:57:00+02:00",
-      "finished_at": "2026-11-30T09:58:00+02:00",
-      "notes": "Planned current offers, anti-tangle/mop declarations, lower-bound TCO and a no-purchase baseline."
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Planned current offers, anti-tangle/mop declarations, lower-bound TCO and a no-purchase baseline. Exact time was not preserved; order only."
     },
     {
       "stage": "tool_preflight",
       "status": "completed",
-      "started_at": "2026-11-30T09:58:00+02:00",
-      "finished_at": "2026-11-30T10:00:00+02:00",
-      "notes": "Checked web_fetch, Python and PowerShell; no browser or fresh reviewer."
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Initial preflight checked web_fetch, Python and PowerShell. A separate fresh-context reviewer later re-opened the primary URLs and used a browser tab for roborock.sg; exact original stage times were not preserved."
     },
     {
       "stage": "reconnaissance",
       "status": "completed",
-      "started_at": "2026-11-30T10:00:00+02:00",
-      "finished_at": "2026-11-30T10:03:00+02:00",
-      "notes": "Captured Citrus Q7, Roborock Q7, Enko H40 and Xiaomi H40 specs; 4 sources."
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Captured Citrus Q7, Roborock Q7, Enko H40 and Xiaomi H40 specs; 4 sources. Exact time was not preserved; order only."
     },
     {
       "stage": "normalization",
       "status": "completed",
-      "started_at": "2026-11-30T10:03:00+02:00",
-      "finished_at": "2026-11-30T10:04:00+02:00",
-      "notes": "Normalized UAH prices, stock and declared specifications; recorded raw hashes."
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Normalized UAH prices, stock and declared specifications; recorded raw hashes. Exact time was not preserved; order only."
     },
     {
       "stage": "analysis",
       "status": "completed",
-      "started_at": "2026-11-30T10:04:00+02:00",
-      "finished_at": "2026-11-30T10:06:00+02:00",
-      "notes": "Built two buy options plus do_nothing; TCO lower bounds only; no unknown-as-zero."
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Built two buy options plus do_nothing; TCO lower bounds only; no unknown-as-zero. Exact time was not preserved; order only."
     },
     {
       "stage": "claim_verification",
       "status": "partial",
-      "started_at": "2026-11-30T10:06:00+02:00",
-      "finished_at": "2026-11-30T10:08:00+02:00",
-      "notes": "External claims remain PARTIALLY_VERIFIED; no fresh-context reviewer and no independent measurement."
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Fresh-context reviewer examined C-010, C-011, C-012, C-013, C-020 and C-021. C-011/C-012/C-013/C-020/C-021 confirmed; C-010 rejected as written because Citrus returned OutOfStock on the same-day re-fetch. Artifacts in reviews/. Exact stage time was not preserved."
     },
     {
       "stage": "archive",
       "status": "completed",
-      "started_at": "2026-11-30T10:08:00+02:00",
-      "finished_at": "2026-11-30T10:10:00+02:00",
-      "notes": "Wrote schema 2.0 brief, claims, evidence, options, decision and coverage."
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Wrote schema 2.0 brief, claims, evidence, options, decision and coverage. Exact time was not preserved; order only."
     },
     {
       "stage": "report",
       "status": "completed",
-      "started_at": "2026-11-30T10:10:00+02:00",
-      "finished_at": "2026-11-30T10:12:00+02:00",
-      "notes": "Owner-facing report with conditions, unknown costs and limitations."
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Owner-facing report updated with reviewer outcomes and the current Q7 OutOfStock limitation. Exact stage time was not preserved."
     }
   ],
   "artifacts": [
     {
       "path": "analysis/comparison.md",
-      "sha256": "b1d830a561dc3f36a520f60cd0628df7dadc76b2d5f82739f84f7758dcec68fd",
-      "size_bytes": 635
+      "sha256": "2cb37adb4daab60b425104183b823dc6d35754df7935746f756ef2333aeb3f71",
+      "size_bytes": 957
     },
     {
       "path": "analysis/tco.md",
-      "sha256": "cc677611b4e2fba72b0a3721e5426d5ebfcf9470c6228a6570eca0b5a4cd0cf3",
-      "size_bytes": 469
+      "sha256": "37d59e5b9519da921f940c15e1b918403b108c42eef5a4819138e6ef541a573f",
+      "size_bytes": 736
     },
     {
       "path": "brief.json",
-      "sha256": "69c87f3dbf61e86fc610719fcbbdde900df5da5ed93ce4d45a6c773cdd19b492",
-      "size_bytes": 2513
+      "sha256": "4bb7985767fad4ebe309744b3d66ec22a6102c4ef982526115377346bd736226",
+      "size_bytes": 2587
     },
     {
       "path": "claims.jsonl",
-      "sha256": "160750de5f607d84b8e0dca5ef5c5b8871d62bfc363b92128792267fd06f5ba8",
-      "size_bytes": 3752
+      "sha256": "59d705a222d9f56ccab93e4a71c359d07f189592f9664cf746adf2acf268ffba",
+      "size_bytes": 5893
     },
     {
       "path": "coverage.json",
-      "sha256": "e06dd66343e7db2527e0d9af15e402f249da54110dd18b50f956f4a6e4216530",
-      "size_bytes": 3340
+      "sha256": "f2cbb60c95a5faeda02373e6ea1efcafb29716b9aeb5d055d733db3ff8976790",
+      "size_bytes": 3480
     },
     {
       "path": "decision.json",
-      "sha256": "5aef61215a36b702543068d16dd792516a894d579a264d9aeecadc67212d0e35",
-      "size_bytes": 2813
+      "sha256": "888866ccfca5b753de093fe09146e31deaaace7dc64c6163281d8ffc93fc6aac",
+      "size_bytes": 3740
     },
     {
       "path": "evidence.jsonl",
-      "sha256": "c66b52f1c5abcf2a0eb01c23fa81486d69997500cb66fb9202f3328c181dc079",
-      "size_bytes": 1767
+      "sha256": "6803ed8705b336a7c4de96245adcedb0fe676d5be9bc7339e717eb8d7b115519",
+      "size_bytes": 1907
     },
     {
       "path": "logs/run-metadata.md",
-      "sha256": "da6f82269b8e931db31fbbee74d50161051e2eb75c1ee91abcafa65a067c9750",
-      "size_bytes": 594
+      "sha256": "ca9e821089e61d75488a0a00c07b6d092ec0649cfd927f9055d5cc5e07adf2d4",
+      "size_bytes": 1103
     },
     {
       "path": "options.json",
-      "sha256": "d5d8f45270c90efdf1911c7b157dbb65f764e3d11cd5a5426fe79f6ad00779f0",
-      "size_bytes": 6242
+      "sha256": "96a526ecebcaabd8f40757947d9107320a82f773d47ecc418e39eaa53bf115c8",
+      "size_bytes": 6486
     },
     {
       "path": "plan.md",
@@ -176,23 +186,63 @@
     },
     {
       "path": "README.md",
-      "sha256": "ad58cfb0660fba9c0919cea328c2a2a02a373861dfcff1236de60e2c9a9417f4",
-      "size_bytes": 284
+      "sha256": "2b64d4cb3d1e32ea761267cbd8fa25173a186aad13ce5fc06684b0741899000d",
+      "size_bytes": 508
     },
     {
       "path": "report.md",
-      "sha256": "9793ce426e13d68fc1c843557edd2681e4b8f02ba23f81557167768dd9bb7ff8",
-      "size_bytes": 4659
+      "sha256": "20c514c67d55a25710d3323a35581b0bcaba3f18b13c6def026019b657d593f2",
+      "size_bytes": 9014
+    },
+    {
+      "path": "reviews/C-010.json",
+      "sha256": "8783315095c710e703e961ffa028ff8d9080a6d1c42cd80bf90b0f1b8bea7293",
+      "size_bytes": 6820
+    },
+    {
+      "path": "reviews/C-011.json",
+      "sha256": "cf54c4936690d97bb559e8f6ce2978fce8f5ef13773313442ebcf3f42e890cb2",
+      "size_bytes": 6374
+    },
+    {
+      "path": "reviews/C-012.json",
+      "sha256": "353017bd494202e9af49b17430f727718d677cce1d89eba01f9b2cf0c8fde8de",
+      "size_bytes": 5914
+    },
+    {
+      "path": "reviews/C-013.json",
+      "sha256": "f155bb995b6645affd96a85fab768da749ac0188084b4daa89b60bf27db1e831",
+      "size_bytes": 5734
+    },
+    {
+      "path": "reviews/C-020.json",
+      "sha256": "df2dc9faaf5e3cc38ee3269c297e2ae126ca9d8383d7502a2549ccb2f799d48b",
+      "size_bytes": 5647
+    },
+    {
+      "path": "reviews/C-021.json",
+      "sha256": "c838e89956d9e8969be3a216e9d00dac708c78038d00afb3191145dbd6e03707",
+      "size_bytes": 5942
+    },
+    {
+      "path": "reviews/INTEGRATION.md",
+      "sha256": "bae849e56f385bd6798e3c4c9c45b57b5857d6834a8a422f5c8f14bca6a7d653",
+      "size_bytes": 1910
+    },
+    {
+      "path": "reviews/README.md",
+      "sha256": "e1433e8661a0bb0be8fbf2f12ae8defba9b54625c1f1969108545a2b89f1e315",
+      "size_bytes": 14492
     },
     {
       "path": "sources.jsonl",
-      "sha256": "3e1e29dbaf201d1938a7f252efdb53109835299a566e49e2f102c2a80865dff4",
-      "size_bytes": 2943
+      "sha256": "d1aa495e27311e2ca6658aea94f590310d1a2e69fca4b5d882e7c366dad6a7f8",
+      "size_bytes": 3351
     },
     {
       "path": "tool-preflight.json",
-      "sha256": "f84814fd5eb0be621c56cdfbe9b3544f1ff9fc71046f3cad6141db0fb40087d9",
-      "size_bytes": 1492
+      "sha256": "955b7daf9f6924ea98b4b4718aaf2df27d5e5d28965f5c4928c81014616b52cf",
+      "size_bytes": 2442
     },
     {
       "path": "unknowns.jsonl",

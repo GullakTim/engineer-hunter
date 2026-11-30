@@ -32,7 +32,7 @@ Schema 2.0 P2 pilot archive. Research date: 2026-11-29 (Europe/Kyiv).
 From the repository root:
 
 ```powershell
-python skills/engineer-hunter/scripts/validate_research.py --refresh-manifest pilots/EH-CLEAN-E2E
+python skills/engineer-hunter/scripts/validate_research.py --refresh-manifest pilots/EH-CLEAN-E2E-M2
 ```
 
 The validator writes `validation-report.json`. Do not hand-edit hashes, the manifest artifact list or the validation report.

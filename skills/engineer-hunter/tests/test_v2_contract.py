@@ -189,6 +189,169 @@ class V2ContractTests(unittest.TestCase):
         self.assertEqual(result['final_gate'], 'BLOCKED')
         self.assertTrue(any('do_nothing must use tco_completeness=unknown' in x for x in result['errors']), result['errors'])
 
+    def test_purchase_component_is_required(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        option = options['options'][0]
+        option['cost_model']['tco_components'] = [c for c in option['cost_model']['tco_components'] if c['kind'] != 'purchase']
+        option['cost_model'].update(price_uah=0, upfront_action_cost=0, tco_1y=1999, tco_3y=5997)
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('exactly one purchase component' in x for x in result['errors']), result['errors'])
+
+    def test_exactly_one_purchase_component_is_required(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        option = options['options'][0]
+        option['cost_model']['tco_components'].append({
+            'name': 'Duplicate purchase', 'kind': 'purchase', 'period': 'once',
+            'amount': 0, 'basis': 'duplicate test component'
+        })
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('exactly one purchase component' in x for x in result['errors']), result['errors'])
+
+    def test_purchase_component_period_must_be_once(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        option = options['options'][0]
+        option['cost_model']['tco_components'][0]['period'] = 'per_year'
+        option['cost_model']['tco_3y'] = 32994
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('purchase component must have period=once' in x for x in result['errors']), result['errors'])
+
+    def test_declared_unknown_must_have_a_component(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        option = options['options'][0]
+        option['cost_model']['unknown_cost_ids'] = ['U-001']
+        option['cost_model']['tco_completeness'] = 'lower_bound'
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('no tco_component has unknown_id' in x for x in result['errors']), result['errors'])
+
+    def test_unknown_component_is_not_folded_into_known_totals(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        option = options['options'][0]
+        option['cost_model']['tco_components'].append({
+            'name': 'Unpriced repair risk', 'kind': 'repair', 'period': 'per_year',
+            'unknown_id': 'U-001', 'basis': 'test-only explicit unknown'
+        })
+        option['cost_model']['unknown_cost_ids'] = ['U-001']
+        option['cost_model']['tco_completeness'] = 'lower_bound'
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'PASS', result['errors'])
+        self.assertEqual(result['structural_status'], 'PASS')
+        updated = load(path)['options'][0]['cost_model']
+        self.assertEqual(updated['tco_1y'], 10998)
+        self.assertEqual(updated['tco_3y'], 14996)
+
+    def test_component_unknown_must_exist_in_unknown_registry(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        option = options['options'][0]
+        option['cost_model']['tco_components'].append({
+            'name': 'Unregistered unknown', 'kind': 'repair', 'period': 'once',
+            'unknown_id': 'U-999', 'basis': 'test-only unknown id'
+        })
+        option['cost_model']['unknown_cost_ids'] = ['U-999']
+        option['cost_model']['tco_completeness'] = 'lower_bound'
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('unknown U-999' in x for x in result['errors']), result['errors'])
+
+    def test_do_nothing_requires_an_explicit_unknown_component(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        do_nothing = next(o for o in options['options'] if o['class'] == 'do_nothing')
+        do_nothing['cost_model']['tco_components'] = [c for c in do_nothing['cost_model']['tco_components'] if 'unknown_id' not in c]
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('do_nothing must contain at least one tco_component with unknown_id' in x for x in result['errors']), result['errors'])
+
+    def test_no_action_option_must_be_active(self):
+        options_path = self.root / 'options.json'
+        options = load(options_path)
+        do_nothing = next(o for o in options['options'] if o['class'] == 'do_nothing')
+        do_nothing['status'] = 'rejected'
+        do_nothing['rejection_reason'] = 'Test-only inactive do_nothing option.'
+        dump(options_path, options)
+        decision_path = self.root / 'decision.json'
+        decision = load(decision_path)
+        decision.update({
+            'status': 'FINAL', 'outcome': 'wait', 'chosen_option_id': 'O-003',
+            'leading_option_id': None, 'no_action_reason': None,
+            'action_gate': 'requires_owner_decision',
+            'action': {'type': 'no_action', 'option_id': 'O-003', 'currency': 'UAH', 'upfront_action_cost': 0},
+        })
+        dump(decision_path, decision)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('active do_nothing' in x for x in result['errors']), result['errors'])
+
+    def test_manifest_updated_at_cannot_precede_created_at(self):
+        path = self.root / 'manifest.json'
+        manifest = load(path)
+        manifest['created_at'] = '2030-01-01T12:00:00Z'
+        manifest['updated_at'] = '2029-01-01T12:00:00Z'
+        manifest['progress']['updated_at'] = '2030-01-01T12:00:00Z'
+        dump(path, manifest)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('manifest.updated_at cannot be earlier than manifest.created_at' in x for x in result['errors']), result['errors'])
+
+    def test_source_capture_must_fit_reconnaissance(self):
+        manifest_path = self.root / 'manifest.json'
+        manifest = load(manifest_path)
+        manifest['pipeline'] = [{
+            'stage': 'reconnaissance', 'status': 'completed',
+            'started_at': '2026-11-29T11:50:00Z', 'finished_at': '2026-11-29T11:55:00Z',
+            'time_precision': 'exact', 'notes': 'Test window.',
+        }]
+        dump(manifest_path, manifest)
+        sources_path = self.root / 'sources.jsonl'
+        sources = [json.loads(line) for line in sources_path.read_text(encoding='utf-8').splitlines() if line.strip()]
+        sources[0]['captured_at'] = '2026-11-29T12:00:00Z'
+        sources_path.write_text(''.join(json.dumps(row, ensure_ascii=False) + '\n' for row in sources), encoding='utf-8')
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('captured_at is outside the reconnaissance window' in x for x in result['errors']), result['errors'])
+
+    def test_pipeline_stage_times_must_be_ordered(self):
+        path = self.root / 'manifest.json'
+        manifest = load(path)
+        manifest['updated_at'] = '2026-11-29T12:30:00Z'
+        manifest['progress']['updated_at'] = '2026-11-29T12:30:00Z'
+        manifest['pipeline'] = [
+            {'stage': 'scope', 'status': 'completed', 'started_at': '2026-11-29T12:00:00Z', 'finished_at': '2026-11-29T12:10:00Z'},
+            {'stage': 'plan', 'status': 'completed', 'started_at': '2026-11-29T12:05:00Z', 'finished_at': '2026-11-29T12:20:00Z'},
+        ]
+        dump(path, manifest)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('overlaps or precedes the previous stage' in x for x in result['errors']), result['errors'])
+
+    def test_pipeline_can_mark_unknown_time_without_inventing_it(self):
+        path = self.root / 'manifest.json'
+        manifest = load(path)
+        manifest['pipeline'] = [{
+            'stage': 'reconnaissance', 'status': 'completed',
+            'started_at': None, 'finished_at': None, 'time_precision': 'unknown',
+            'notes': 'Exact stage time was not preserved; order only.',
+        }]
+        dump(path, manifest)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'PASS', result['errors'])
+
     def test_chosen_option_requires_choose_model_scope(self):
         brief = load(self.root / 'brief.json')
         brief['owner_inputs'][0]['delegation']['scope'] = 'choose_color'

@@ -21,8 +21,8 @@ class RealPilotMigrationTests(unittest.TestCase):
     expected_zip_hashes = {
         "EH-PILOT-001.zip": "67df35a667db6db1cb0c0885251c3bb82ef3eb90e95802481258e075dba73bb9",
         "EH-CLEAN-E2E.zip": "ff4555800de61ac389147ac7266327e0a426a926b1780335593186615eed3592",
-        "EH-PILOT-001-M2.zip": "561157bd88955d33e413ff7e09a2d840cb68497664e7fcc3b12320a0e4c2d9ac",
-        "EH-CLEAN-E2E-M2.zip": "3dee2715f6d0cbd44e90a4df09f9bb39dda3c05bcf9f2b84f598f1314c8236b4",
+        "EH-PILOT-001-M2.zip": "c3125f9b207329950b4f88f6923a443de0eece94d2fa17f7dd70c2ba9deaee1c",
+        "EH-CLEAN-E2E-M2.zip": "02e850d03fa33934a9df1b9ab777338b3eae721b92cf05b6c4c853da2b2714ca",
     }
 
     def test_source_and_migrated_zips_remain_byte_identical(self):

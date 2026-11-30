@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "research_id": "EH-LIVE-001",
-  "generated_at": "2026-11-30T10:05:00+02:00",
+  "generated_at": "2026-11-30T09:37:42Z",
   "questions": [
     {
       "question_id": "Q-001",
@@ -37,7 +37,7 @@
         "C-010",
         "C-012"
       ],
-      "notes": "Both offers are in stock on the captured page, but no checkout was performed."
+      "notes": "Both listings have a dated price; Citrus Q7 TF+ returned OutOfStock at 2026-11-30T09:26Z, while Enko H40 was InStock at 09:26:28Z, so only H40 is currently purchase-ready."
     },
     {
       "question_id": "Q-003",
@@ -60,7 +60,7 @@
         "C-011",
         "C-013"
       ],
-      "notes": "Both declare anti-tangle and mopping hardware; no home test or independent measurement."
+      "notes": "Both declare anti-tangle and mopping hardware; 65 dB and 70 dB are not comparable and no home test exists."
     },
     {
       "question_id": "Q-004",
@@ -80,7 +80,7 @@
       "claim_ids": [
         "C-020"
       ],
-      "notes": "8,499 vs 10,212 UAH lower bound; consumables, energy and repair excluded."
+      "notes": "8,499 vs 10,212 UAH lower bounds; the Q7 figure is a listed price for an OutOfStock offer, and consumables, energy and repair remain excluded."
     },
     {
       "question_id": "Q-005",
@@ -102,7 +102,7 @@
         "C-012",
         "C-020"
       ],
-      "notes": "Q7 lead is conditional on stock, checkout price and owner approval."
+      "notes": "K-002 failed on 2026-11-30T09:26Z (Citrus OutOfStock); H40 at 10,212 UAH is the current in-stock fallback. Owner approval remains required."
     }
   ],
   "owner_questions": []

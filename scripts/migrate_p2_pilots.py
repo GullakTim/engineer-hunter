@@ -57,6 +57,17 @@ def normalize_period(value):
     }.get(str(value).strip().lower(), value)
 
 
+def unknown_kind(question: str) -> str:
+    low = question.lower()
+    if "repair" in low or "service" in low:
+        return "repair"
+    if any(word in low for word in ("bag", "filter", "brush", "mop", "consumable", "price")):
+        return "consumables"
+    if any(word in low for word in ("energy", "electric")):
+        return "energy"
+    return "other"
+
+
 def recompute(cost):
     once = one = three = 0.0
     purchase = 0.0
@@ -118,6 +129,14 @@ def migrate_decision(root: Path, options_doc: dict):
 def migrate_options(root: Path, do_nothing_unknown: dict):
     path = root / "options.json"
     doc = load(path)
+    unknown_questions = {
+        row.get("unknown_id"): row.get("question", "")
+        for row in (
+            json.loads(line)
+            for line in (root / "unknowns.jsonl").read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        )
+    }
     for option in doc.get("options", []):
         cost = option.get("cost_model")
         if not isinstance(cost, dict):
@@ -160,6 +179,16 @@ def migrate_options(root: Path, do_nothing_unknown: dict):
                 "consumables and household noise are not measured; this is not a zero-cost or guaranteed-silence advantage."
             )
         else:
+            for unknown_id in cost.get("unknown_cost_ids", []):
+                if any(component.get("unknown_id") == unknown_id for component in cost.get("tco_components", [])):
+                    continue
+                cost.setdefault("tco_components", []).append({
+                    "name": f"Unpriced cost {unknown_id}",
+                    "kind": unknown_kind(unknown_questions.get(unknown_id, "")),
+                    "period": "per_year",
+                    "unknown_id": unknown_id,
+                    "basis": "declared unknown in the source archive; no amount asserted",
+                })
             once, one, three, purchase = recompute(cost)
             cost["price_uah"] = purchase
             cost["upfront_action_cost"] = once

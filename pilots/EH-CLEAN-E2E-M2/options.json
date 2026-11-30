@@ -27,10 +27,10 @@
       ],
       "cost_model": {
         "currency": "UAH",
-        "price_uah": 8499.0,
-        "upfront_action_cost": 8499.0,
-        "tco_1y": 10895.0,
-        "tco_3y": 15687.0,
+        "price_uah": 8499,
+        "upfront_action_cost": 8499,
+        "tco_1y": 10895,
+        "tco_3y": 15687,
         "tco_components": [
           {
             "name": "purchase",
@@ -45,6 +45,20 @@
             "period": "per_year",
             "basis": "10 dust bags at 100 UAH, filter 299, main brush 399, side brush 299, mop pad 399",
             "kind": "consumables"
+          },
+          {
+            "name": "Unpriced cost U-003",
+            "kind": "repair",
+            "period": "per_year",
+            "unknown_id": "U-003",
+            "basis": "declared unknown in the source archive; no amount asserted"
+          },
+          {
+            "name": "Unpriced cost U-006",
+            "kind": "consumables",
+            "period": "per_year",
+            "unknown_id": "U-006",
+            "basis": "declared unknown in the source archive; no amount asserted"
           }
         ],
         "tco_assumptions": [
@@ -84,10 +98,10 @@
       ],
       "cost_model": {
         "currency": "UAH",
-        "price_uah": 10212.0,
-        "upfront_action_cost": 10212.0,
-        "tco_1y": 12604.0,
-        "tco_3y": 17388.0,
+        "price_uah": 10212,
+        "upfront_action_cost": 10212,
+        "tco_1y": 12604,
+        "tco_3y": 17388,
         "tco_components": [
           {
             "name": "purchase",
@@ -102,6 +116,20 @@
             "period": "per_year",
             "basis": "4 bags at 149 UAH, filter 2-pack 499, main brush 499, side brush 399, mop pad 399",
             "kind": "consumables"
+          },
+          {
+            "name": "Unpriced cost U-003",
+            "kind": "repair",
+            "period": "per_year",
+            "unknown_id": "U-003",
+            "basis": "declared unknown in the source archive; no amount asserted"
+          },
+          {
+            "name": "Unpriced cost U-006",
+            "kind": "consumables",
+            "period": "per_year",
+            "unknown_id": "U-006",
+            "basis": "declared unknown in the source archive; no amount asserted"
           }
         ],
         "tco_assumptions": [

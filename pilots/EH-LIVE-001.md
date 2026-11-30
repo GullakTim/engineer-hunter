@@ -8,12 +8,12 @@
 | Model / provider | `deepseek-v4.1-flash` / DeepAI Code, DeepSeek Harness |
 | Environment | Windows 11, Python 3.12.8, PowerShell; harness `web_fetch` only for pages |
 | Captured sources | Citrus Q7 TF+ offer; Roborock Q7 TF+ product page; Enko H40 offer; Xiaomi H40 specifications |
-| Archive | `pilots/EH-LIVE-001/`; ZIP SHA-256 `4f07b91aef1e3544be7f6d42a6e826db4a7229f3b11da273868dfa7806b9b41c` |
+| Archive | `pilots/EH-LIVE-001/`; ZIP SHA-256 `a9dde040ccb70ffbe3df02042a907b872cfbcda8751c627c06c2436998451744` |
 | Validation | `PARTIAL`, structural `PASS`, errors `[]`, decision `PRELIMINARY`, gate `requires_owner_decision` |
 | Purchase | Not attempted; D2 remains with the owner |
-| Independent review | None; no fresh-context reviewer was available and none was simulated |
+| Independent review | Internal fresh-context review by `deepai/qwen-3.8-flash` (session `01a22bc4-aac5-752b-a94d-579aed37dc09`); six artifacts under `reviews/`. C-011/C-012/C-013/C-020/C-021 confirmed; C-010 rejected as written because Citrus returned OutOfStock. This is not an external expert, buyer or checkout. |
 
-The brief is an operator-provided live exercise, not a verified real buyer or an authorized purchase. The archive preserves the request, 4 source captures, 4 evidence records, 8 claims, 4 unknowns, 3 options, decision, report, tool preflight and run metadata. Raw HTML was truncated at 100,000 characters by the harness; this is recorded in the archive.
+The brief is an operator-provided live exercise, not a verified real buyer or an authorized purchase. The archive preserves the request, 4 source captures, 4 evidence records, 8 claims, 4 unknowns, 3 options, decision, report, tool preflight, run metadata and six reviewer artifacts. Raw HTML was truncated at 100,000 characters by the harness; this is recorded in the archive. Citrus showed OutOfStock for Q7 TF+ on the same-day re-fetch, so O-001 is a listed-price lead, not a current purchase; H40 at 10,212 UAH is the verified InStock alternative.
 
 ```powershell
 python skills/engineer-hunter/scripts/validate_research.py pilots/EH-LIVE-001

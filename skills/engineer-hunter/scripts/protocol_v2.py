@@ -37,6 +37,9 @@ DECISION_OUTCOMES = {'buy', 'adapt', 'build', 'hybrid', 'repair', 'process_chang
 ACTION_TYPES = {'buy', 'no_action', 'repair', 'build', 'adapt', 'hybrid', 'process_change'}
 TCO_COMPLETENESS = {'complete', 'lower_bound', 'unknown'}
 TCO_PERIODS = {'once', 'per_year'}
+PIPELINE_STAGES = {'scope', 'plan', 'tool_preflight', 'reconnaissance', 'normalization', 'analysis', 'claim_verification', 'archive', 'report'}
+PIPELINE_STATUSES = {'completed', 'partial', 'skipped', 'blocked', 'planned', 'in_progress'}
+TIME_PRECISIONS = {'exact', 'approximate', 'unknown'}
 OPTION_STATES = {'candidate', 'shortlisted', 'rejected', 'invalidated'}
 OPTION_CLASSES = {'buy', 'repair', 'build', 'adapt', 'hybrid', 'process_change', 'do_nothing'}
 SOURCE_TYPES = {'manufacturer', 'retailer', 'independent_review', 'owner_document', 'other'}
@@ -71,6 +74,16 @@ def is_iso(value):
         return True
     except ValueError:
         return False
+
+
+def parse_iso(value):
+    if not is_iso(value):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo is not None else None
 
 
 def is_text(value):
@@ -623,6 +636,81 @@ def atomic_write(path: Path, content: str):
                 pass
 
 
+def validate_manifest_timeline(manifest, sources, report):
+    created = parse_iso(manifest.get('created_at'))
+    updated = parse_iso(manifest.get('updated_at'))
+    progress = manifest.get('progress') if isinstance(manifest.get('progress'), dict) else {}
+    progress_time = parse_iso(progress.get('updated_at'))
+    if created is None or updated is None:
+        report.error('manifest.created_at and manifest.updated_at must be timezone-aware ISO-8601')
+        return
+    if updated < created:
+        report.error('manifest.updated_at cannot be earlier than manifest.created_at')
+    if progress_time is None:
+        report.error('manifest.progress.updated_at must be timezone-aware ISO-8601')
+    else:
+        if progress_time < created:
+            report.error('manifest.progress.updated_at cannot be earlier than manifest.created_at')
+        if progress_time > updated:
+            report.error('manifest.progress.updated_at cannot be later than manifest.updated_at')
+
+    captured_times = []
+    for source in sources:
+        if not isinstance(source, dict):
+            continue
+        captured = parse_iso(source.get('captured_at'))
+        if captured is None:
+            report.error(f'sources.{source.get("source_id")}.captured_at must be timezone-aware ISO-8601')
+            continue
+        if captured < created or captured > updated:
+            report.error(f'sources.{source.get("source_id")}.captured_at is outside the manifest created/updated window')
+        captured_times.append((source.get('source_id'), captured))
+
+    pipeline = manifest.get('pipeline')
+    if not isinstance(pipeline, list):
+        report.error('manifest.pipeline must be an array')
+        return
+    previous_end = None
+    reconnaissance = None
+    for index, stage in enumerate(pipeline, 1):
+        label = f'manifest.pipeline[{index}]'
+        if not isinstance(stage, dict):
+            report.error(f'{label} must be an object')
+            continue
+        if stage.get('stage') not in PIPELINE_STAGES:
+            report.error(f'{label}.stage is invalid')
+        if stage.get('status') not in PIPELINE_STATUSES:
+            report.error(f'{label}.status is invalid')
+        precision = stage.get('time_precision', 'exact')
+        if precision not in TIME_PRECISIONS:
+            report.error(f'{label}.time_precision must be exact, approximate or unknown')
+            continue
+        if precision == 'unknown':
+            if stage.get('started_at') is not None or stage.get('finished_at') is not None:
+                report.error(f'{label}: time_precision=unknown requires started_at and finished_at to be null')
+            continue
+        started = parse_iso(stage.get('started_at'))
+        finished = parse_iso(stage.get('finished_at'))
+        if started is None or finished is None:
+            report.error(f'{label}: exact/approximate time requires both timezone-aware started_at and finished_at')
+            continue
+        if finished < started:
+            report.error(f'{label}: finished_at cannot be earlier than started_at')
+        if started < created or finished > updated:
+            report.error(f'{label}: stage time is outside the manifest created/updated window')
+        if previous_end is not None and started < previous_end:
+            report.error(f'{label}: stage overlaps or precedes the previous stage')
+        previous_end = finished
+        if stage.get('stage') == 'reconnaissance':
+            reconnaissance = (started, finished)
+
+    if reconnaissance is not None:
+        started, finished = reconnaissance
+        for source_id, captured in captured_times:
+            if captured < started or captured > finished:
+                report.error(f'sources.{source_id}.captured_at is outside the reconnaissance window')
+
+
 def validate_v2(root: Path):
     report = Report()
     if not root.is_dir():
@@ -679,6 +767,7 @@ def validate_v2(root: Path):
     if not isinstance(progress.get('next_action'), dict) or not is_text(progress['next_action'].get('type')):
         report.error('manifest.progress.next_action is required')
     require_time(progress, 'updated_at', 'manifest.progress', report)
+    validate_manifest_timeline(manifest, sources, report)
     validate_brief(root, brief, manifest, report)
     validate_coverage(coverage, brief, manifest, report)
     source_ids = validate_sources(root, sources, report)
@@ -807,7 +896,9 @@ def validate_cost_model(cost, option, currency, unknown_ids, report):
     one_year_known = 0.0
     three_year_known = 0.0
     purchase_total = 0.0
-    has_purchase_component = False
+    purchase_components = []
+    if len(declared_unknown) != len(set(declared_unknown)):
+        report.error(f'{label}.cost_model.unknown_cost_ids contains duplicates')
     for index, component in enumerate(components, 1):
         where = f'{label}.tco_components[{index}]'
         if not isinstance(component, dict):
@@ -819,8 +910,8 @@ def validate_cost_model(cost, option, currency, unknown_ids, report):
         period = component.get('period')
         if period not in TCO_PERIODS:
             report.error(f'{where}.period must be once or per_year')
-        if component.get('kind') == 'purchase' and period == 'once':
-            has_purchase_component = True
+        if component.get('kind') == 'purchase':
+            purchase_components.append((where, period))
         unknown_id = component.get('unknown_id')
         amount = component.get('amount')
         if unknown_id is not None:
@@ -844,16 +935,21 @@ def validate_cost_model(cost, option, currency, unknown_ids, report):
             three_year_known += amount * 3
         if component.get('kind') == 'purchase' and period == 'once':
             purchase_total += amount
-    if not has_purchase_component:
-        report.error(f'{label}.cost_model must contain one once purchase component')
+    if len(purchase_components) != 1:
+        report.error(f'{label}.cost_model must contain exactly one purchase component with period=once; found {len(purchase_components)}')
+    for where, period in purchase_components:
+        if period != 'once':
+            report.error(f'{where}: purchase component must have period=once')
     for unknown_id in declared_unknown:
         if unknown_id not in unknown_ids:
             report.error(f'{label}.cost_model.unknown_cost_ids references unknown {unknown_id}')
+        if unknown_id not in component_unknown:
+            report.error(f'{label}.cost_model.unknown_cost_ids references {unknown_id} but no tco_component has unknown_id={unknown_id}')
     complete = cost.get('tco_completeness')
     if complete not in TCO_COMPLETENESS:
         report.error(f'{label}.cost_model.tco_completeness must be complete, lower_bound or unknown')
         complete = None
-    has_unknown = bool(declared_unknown or component_unknown)
+    has_unknown = bool(component_unknown)
     if complete == 'complete' and has_unknown:
         report.error(f'{label}: tco_completeness=complete contradicts explicit unknown costs')
     if complete in {'lower_bound', 'unknown'} and not has_unknown:
@@ -880,6 +976,8 @@ def validate_cost_model(cost, option, currency, unknown_ids, report):
     elif abs(upfront - once_total) > 0.01:
         report.error(f'{label}.cost_model.upfront_action_cost must equal the once component sum ({once_total:.2f})')
     if option.get('class') == 'do_nothing':
+        if not component_unknown:
+            report.error(f'{label}: do_nothing must contain at least one tco_component with unknown_id; a declared unknown_cost_ids entry alone is insufficient')
         if is_number(price) and price != 0:
             report.error(f'{label}: do_nothing cannot carry a purchase price')
         if is_number(upfront) and upfront != 0:
@@ -1080,7 +1178,7 @@ def validate_decision(decision, brief, options, claims, unknowns, progress, repo
     action_cost = action.get('upfront_action_cost')
     if action_type == 'no_action':
         if option_id is not None:
-            if option_id not in option_ids or option_by_id.get(option_id, {}).get('class') != 'do_nothing':
+            if option_id not in active_ids or option_by_id.get(option_id, {}).get('class') != 'do_nothing':
                 report.error('decision.action.option_id must reference the active do_nothing option for no_action')
         if action_currency != options.get('currency'):
             report.error('decision.action.currency must match options.currency for no_action')
