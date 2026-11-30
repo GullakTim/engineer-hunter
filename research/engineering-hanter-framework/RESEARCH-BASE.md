@@ -46,7 +46,7 @@
 | RB-010 | [SKILL.md — текущая реализация Skill](../../skills/engineer-hunter/SKILL.md) | Исполняемые инструкции текущего P2-среза и общие исследовательские правила | FACT только для указанной ветки/версии; поведение подтверждается прогонами отдельно |
 | RB-011 | [scripts/protocol_v2.py — валидатор P2](../../skills/engineer-hunter/scripts/protocol_v2.py) | Детерминированные структурные/семантические проверки текущего узкого профиля | FACT по коду на ветке; не является универсальной архитектурной схемой |
 | RB-012 | [scripts/owner_input.py](../../skills/engineer-hunter/scripts/owner_input.py) | Запись и применение дополнительных пользовательских входов | FACT по коду на ветке; ограничения должны сверяться с актуальным кодом |
-| RB-013 | [pilots/EH-LIVE-001](../../pilots/EH-LIVE-001/README.md) | Post-fix live P2 run: операторский бриф, 4 реальных источника, lower-bound TCO, PRELIMINARY-решение | PARTIAL; не реальный покупатель, нет checkout/измерений/fresh-context review |
+| RB-013 | [pilots/EH-LIVE-001](../../pilots/EH-LIVE-001/README.md) | Post-fix live P2 run: операторский бриф, 4 реальных источника, lower-bound TCO, PRELIMINARY-решение; внутренний fresh-context review Qwen 3.8 Flash | PARTIAL; не реальный покупатель, нет checkout/измерений; C-010 отклонён по OutOfStock, review не внешний |
 
 ## 3. Внешние проекты и технические референсы
 

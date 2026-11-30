@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "pilots" / "EH-LIVE-001"
+# Historical generator: its generated text predates the Qwen review, the OutOfStock
+# correction and the refreshed manifest. Do not regenerate or treat it as final.
 if (ROOT / "reviews").is_dir():
     raise SystemExit(
         "EH-LIVE-001 now contains independent review artifacts; refusing to overwrite the "
