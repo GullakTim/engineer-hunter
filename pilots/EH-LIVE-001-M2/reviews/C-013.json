@@ -1,0 +1,85 @@
+{
+  "claim_id": "C-013",
+  "claim_statement": "Xiaomi specifies H40 at 10,000 Pa with multidimensional anti-tangle technology and includes a mop pad and mop-cleaning dock.",
+  "claim_scope": "Manufacturer specification page, global",
+  "evidence_ids": [
+    "E-004"
+  ],
+  "decision": "confirm",
+  "reviewer_id": "reviewer:qwen-3.8-flash:fresh-2026-11-30T09:23:58Z",
+  "reviewer_session_id": "01a22bc4-aac5-752b-a94d-579aed37dc09",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "reviewer_model": "deepai/qwen-3.8-flash",
+  "reviewer_environment": "DeepAI Code app-owned subagent; Windows 10; fresh context (session started 2026-11-30T09:23:58Z, no prior conversation copied); web_fetch = curl over HTTPS (citrus.ua, enko.ua, mi.com) plus the DeepAI Code collaborative browser tab for www.roborock.sg, which returned HTTP 429/403 to curl; local archive reads and sha256 recomputation with Python 3.12.8.",
+  "reviewed_at": "2026-11-30T09:33:00Z",
+  "checked_at": "2026-11-30T09:33:00Z",
+  "checks": {
+    "claim_statement": {
+      "result": "pass",
+      "detail": "Each element is present on the primary specification page: '10000Pa powerful suction fan blower' with the explanatory footnote; 'Multidimensional anti-tangle technology' in the page/og/itemprop description and in the feature block 'Anti-tangle vacuuming/mopping with large-capacity dust collection'; package contents list 'Mop pad x1 (not installed)' and 'Charging & mop-cleaning dock x1'."
+    },
+    "identity_sku": {
+      "result": "pass",
+      "detail": "Page is 'Xiaomi Robot Vacuum H40 Specs - Xiaomi Global'; specification block gives 'Product model OV51JCZ', 340x340x97 mm, 70 W rated power, 14.4 V, 5200 mAh nominal, 3.64 kg. These match the Enko H40 listing field for field, so manufacturer page and UA offer describe the same model."
+    },
+    "price_currency": {
+      "result": "not_applicable",
+      "detail": "No price claim; mi.com/global carries no UAH price for this SKU in the capture."
+    },
+    "availability": {
+      "result": "not_applicable",
+      "detail": "Manufacturer spec page states no stock for the UA channel."
+    },
+    "geography": {
+      "result": "pass_with_caveat",
+      "detail": "Region label 'Global' is fair for this page (og:locale en-001, 'Global Home'), and it documents an 'EU/UK standard' dock input 220-240 V ~ 50/60 Hz alongside a US 100-130 V variant. It still does not prove the Ukrainian retail channel, warranty or app region."
+    },
+    "specs_and_conditions": {
+      "result": "pass",
+      "detail": "Conditions are disclosed by this manufacturer, which matters for comparability: '*10000Pa ... Data tested by the manufacturer. With a full charge and in turbo mode ... up to 10,000Pa'; '180-minute ... tested on an open tile surface at different power levels ... up to 180 minutes in standard mode'; '*210mL water tank ... measured with a measuring cup'. So 10,000 Pa is a turbo-mode self-test and 180 min is standard-mode."
+    },
+    "noise_comparability": {
+      "result": "pass",
+      "detail": "Counter-check completed: the manufacturer page publishes no noise figure (0 occurrences of 'dB' in the archived capture and in the live re-fetch), so 70 dB exists only as a retailer declaration and cannot be matched to the 65 dB figure from a different vendor's storefront."
+    },
+    "tco_arithmetic": {
+      "result": "not_applicable",
+      "detail": "No monetary content."
+    },
+    "unknown_costs": {
+      "result": "pass",
+      "detail": "No cost asserted or zeroed; consumables stay unknown (U-002)."
+    },
+    "recommendation_scope": {
+      "result": "pass_with_caveat",
+      "detail": "Supports 'H40 declares anti-tangle hardware, mop pad and a mop-cleaning dock'. Hair handling remains a manufacturer claim; no independent or home test exists for either candidate."
+    }
+  },
+  "independent_source_ids": [],
+  "independent_evidence_ids": [],
+  "source_checks": [
+    {
+      "url": "raw/sources/S-004.html (archived capture of https://www.mi.com/global/product/xiaomi-robot-vacuum-h40/specs/)",
+      "checked_at": "2026-11-30T09:24:30Z",
+      "result": "ok",
+      "detail": "sha256 recomputed, matches manifest (efef07ab...c964). 91,157 bytes; full page captured (no truncation below the needed content)."
+    },
+    {
+      "url": "https://www.mi.com/global/product/xiaomi-robot-vacuum-h40/specs/",
+      "checked_at": "2026-11-30T09:26:29Z",
+      "result": "ok",
+      "detail": "curl HTTP 200, 91,157 bytes; live sha256 2429de23...67fd differs from archive only by whitespace around an inline script block; content-equivalent. Title, 10000Pa footnotes, 'Multidimensional anti-tangle technology', mop pad and dock lines all reproduced."
+    }
+  ],
+  "archive_artifact_verification": {
+    "raw_files_checked": [
+      "raw/sources/S-004.html"
+    ],
+    "sha256_match": true,
+    "detail": "sha256 of each archived raw capture recomputed and compared with sources.jsonl/manifest.json."
+  },
+  "notes": "Confirmed. This is the strongest evidence item in the archive: primary manufacturer page, live-reproducible, and it even discloses its own test conditions. The condition disclosure is the reason the H40 numbers cannot be naively ranked against Roborock's figures, which carry no stated mode or standard (see C-021).",
+  "single_source_rationale": "For 'what Xiaomi specifies', the manufacturer specification page is the authoritative primary source; the live re-fetch is byte-length identical to the archived capture and differs only in whitespace near one inline script, so the archived evidence is not stale."
+}

@@ -1,0 +1,101 @@
+{
+  "claim_id": "C-033",
+  "claim_statement": "The saved Enko HTML fetched at 2026-11-30T10:53:33Z says Xiaomi Robot Vacuum H40 is schema.org/InStock and lists 10,212 UAH; HTTP 200, body truncated at 100,000 characters.",
+  "claim_scope": "Enko Xiaomi H40, saved raw HTML, 2026-11-30T10:53:33Z",
+  "evidence_ids": [
+    "E-007"
+  ],
+  "decision": "confirm",
+  "reviewer_id": "reviewer:deepseek-v4.1-flash:m2-fresh-2026-11-30T11:12:35Z",
+  "reviewer_session_id": "cf1ab972-f776-4bc7-9d63-e79350abfd97",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "reviewer_model": "deepai/deepseek-v4.1-flash",
+  "reviewer_environment": "DeepAI Code fresh-context reviewer session (no researcher conversation copied); Windows 10 Pro; PowerShell 5.1 and Node.js; read-only inspection of pilots/EH-LIVE-001-M2; SHA-256 recomputed with Get-FileHash; raw HTML parsed locally with JavaScript; no live web fetch, no checkout, no reservation and no purchase.",
+  "reviewed_at": "2026-11-30T11:18:30Z",
+  "checked_at": "2026-11-30T11:20:36Z",
+  "checks": {
+    "identity": {
+      "result": "pass",
+      "detail": "The saved body's JSON-LD Product name is 'Робот пилосос Xiaomi Robot Vacuum H40'; brand Xiaomi; sku 702965; mpn 'Robot Vacuum H40'. The page title/meta also identify Xiaomi Robot Vacuum H40. The listing identity matches C-033."
+    },
+    "price_currency": {
+      "result": "pass",
+      "detail": "offers.price = '10212.00', priceCurrency = UAH, seller = Enko. The meta description says 'ціна 10 212 ₴'. This is exactly the claimed 10,212 UAH. It is a listed price; no checkout price was tested."
+    },
+    "availability": {
+      "result": "pass",
+      "detail": "offers.availability = 'https://schema.org/InStock'; meta description says 'В наявності'. The InStock part of C-033 is directly supported by the saved body."
+    },
+    "http_status": {
+      "result": "pass_with_caveat",
+      "detail": "sources.jsonl S-007 and E-007 record HTTP 200; no separate HTTP header artifact exists and the body cannot prove its own status code. HTTP 200 is supported by archive metadata, not independently from the body."
+    },
+    "truncation": {
+      "result": "pass",
+      "detail": "The file is exactly 100,000 UTF-16 code units (JavaScript string length) and 101,913 UTF-8 bytes; it ends mid-CSS declaration, confirming truncation. The complete JSON-LD Product/offers block is inside the captured prefix."
+    },
+    "captured_at": {
+      "result": "pass_with_caveat",
+      "detail": "sources.jsonl S-007 gives request_started_at = captured_at = 2026-11-30T10:53:33Z with captured_at_precision=exact. The body carries no server timestamp, so the time is archive metadata, not an independently provable event time."
+    },
+    "spec_side_notes": {
+      "result": "pass_with_caveat",
+      "detail": "The Enko JSON-LD contains 'Потужність всмоктування' = '10 000 Вт', an evident unit error because Xiaomi declares 10,000 Pa; C-033 does not use suction, so this does not affect the claim. JSON-LD also declares a 12-month WarrantyPromise, which is a retailer declaration and not proof of Ukrainian service quality."
+    },
+    "decision_relevance": {
+      "result": "pass_with_caveat",
+      "detail": "Supports O-002.purchase_readiness.availability=in_stock and the 10,212 UAH list price. It does not by itself prove the mandatory anti-tangle/mopping requirements (C-012/C-013 do), nor noise, consumables, service or checkout. InStock is a page snapshot, not a reservation."
+    }
+  },
+  "independent_source_ids": [],
+  "independent_evidence_ids": [],
+  "source_checks": [
+    {
+      "url": "raw/availability/2026-11-30T105333Z-enko-h40.html",
+      "checked_at": "2026-11-30T11:18:30Z",
+      "result": "ok",
+      "detail": "SHA-256 recomputed = 620a0c4e044ebdc4356de46be76dba76ffc3dc28ccf3351ad55a149ee23b98ed, matching sources.jsonl S-007.artifact_sha256. Length 100,000 code units / 101,913 bytes. JSON-LD confirms Xiaomi H40, 10212.00 UAH, InStock."
+    },
+    {
+      "url": "sources.jsonl S-007; evidence.jsonl E-007",
+      "checked_at": "2026-11-30T11:18:30Z",
+      "result": "pass_with_caveat",
+      "detail": "Locator, exact capture time, HTTP 200, truncation policy and price all agree. E-007's 'page description says В наявності' is directly present in the meta description."
+    },
+    {
+      "url": "manifest.json artifacts[]",
+      "checked_at": "2026-11-30T11:20:36Z",
+      "result": "pass",
+      "detail": "manifest.json now lists raw/availability/2026-11-30T105333Z-enko-h40.html with the same SHA-256 as sources.jsonl; the earlier omission was repaired during review."
+    }
+  ],
+  "archive_artifact_verification": {
+    "raw_files_checked": [
+      "raw/availability/2026-11-30T105333Z-enko-h40.html"
+    ],
+    "sha256_match": true,
+    "sha256_details": [
+      {
+        "path": "raw/availability/2026-11-30T105333Z-enko-h40.html",
+        "recomputed": "620a0c4e044ebdc4356de46be76dba76ffc3dc28ccf3351ad55a149ee23b98ed",
+        "sources_jsonl": "620a0c4e044ebdc4356de46be76dba76ffc3dc28ccf3351ad55a149ee23b98ed",
+        "manifest": "620a0c4e044ebdc4356de46be76dba76ffc3dc28ccf3351ad55a149ee23b98ed"
+      }
+    ],
+    "manifest_listed": true,
+    "manifest_match": true,
+    "detail": "The raw file hash matches sources.jsonl and manifest.json (manifest regenerated 2026-11-30T11:19:12Z). The archive now lists the raw availability capture and its hash.",
+    "manifest_reverified_at": "2026-11-30T11:20:36Z"
+  },
+  "status_recommendation": "VERIFIED as scoped; keep HTTP 200 labelled metadata-only.",
+  "notes": "Confirmed as scoped: H40 identity, listed price and InStock availability in the 10:53:33Z saved capture. The operator should set C-033 to VERIFIED and record that HTTP 200 is metadata-only. Do not turn InStock into a reservation, a checkout guarantee, or an overall product win; the unit-error suction field and the 12-month retailer warranty must not be propagated as evidence.",
+  "post_review_archive_changes": [
+    {
+      "at": "2026-11-30T11:19:12Z",
+      "artifact": "manifest.json",
+      "change": "Regenerated with 38 artifacts, including the raw availability captures; all data-artifact hashes match disk."
+    }
+  ]
+}

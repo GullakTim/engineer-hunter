@@ -1,0 +1,124 @@
+{
+  "schema_version": "2.1",
+  "research_id": "EH-LIVE-001-M2",
+  "generated_at": "2026-11-30T11:17:07Z",
+  "questions": [
+    {
+      "question_id": "Q-001",
+      "question": "What does the owner need and what authority is delegated?",
+      "criterion": "The brief records the owner facts without inventing consent.",
+      "bar": "Room, floor types, long hair, budget and D1 choose_model are explicit.",
+      "priority": "critical",
+      "status": "PASS",
+      "source_ids": [],
+      "evidence_ids": [],
+      "claim_ids": [
+        "C-001",
+        "C-002"
+      ],
+      "notes": "Operator-provided live test brief; purchase remains D2."
+    },
+    {
+      "question_id": "Q-002",
+      "question": "Which models have current Ukrainian offers within 12,000 UAH?",
+      "criterion": "At least two non-do_nothing options have a dated price and stock status.",
+      "bar": "Dated retailer capture with numeric price.",
+      "priority": "critical",
+      "status": "PARTIAL",
+      "source_ids": [
+        "S-001",
+        "S-003",
+        "S-006",
+        "S-007"
+      ],
+      "evidence_ids": [
+        "E-001",
+        "E-003",
+        "E-006",
+        "E-007"
+      ],
+      "claim_ids": [
+        "C-030",
+        "C-032",
+        "C-033",
+        "C-012"
+      ],
+      "notes": "Both listings have a dated price. The saved 2026-11-30T10:53:33Z captures show Citrus Q7 TF+ White OutOfStock and Enko H40 InStock; only H40 is currently purchase-ready. Q7 retains price leadership."
+    },
+    {
+      "question_id": "Q-003",
+      "question": "Do the candidates address long hair and mopping?",
+      "criterion": "Compare manufacturer/retailer declarations for anti-tangle and mopping.",
+      "bar": "Primary product page plus retailer declaration.",
+      "priority": "high",
+      "status": "PARTIAL",
+      "source_ids": [
+        "S-002",
+        "S-003",
+        "S-004"
+      ],
+      "evidence_ids": [
+        "E-002",
+        "E-003",
+        "E-004"
+      ],
+      "claim_ids": [
+        "C-011",
+        "C-013"
+      ],
+      "notes": "Both declare anti-tangle and mopping hardware; 65 dB and 70 dB are not comparable and no home test exists."
+    },
+    {
+      "question_id": "Q-004",
+      "question": "What is the known 1-year and 3-year cash outlay?",
+      "criterion": "Every active option has totals derived from components, and unknowns are not converted to zero.",
+      "bar": "Purchase plus explicit unknown consumables; totals labelled lower bound.",
+      "priority": "high",
+      "status": "PARTIAL",
+      "source_ids": [
+        "S-001",
+        "S-003"
+      ],
+      "evidence_ids": [
+        "E-001",
+        "E-003"
+      ],
+      "claim_ids": [
+        "C-020"
+      ],
+      "notes": "8,499 vs 10,212 UAH lower bounds. The Q7 figure is a listed price for an OutOfStock offer; H40 is the purchase-ready listing. Consumables, energy and repair remain excluded; 3y=1y is a lower-bound artifact."
+    },
+    {
+      "question_id": "Q-005",
+      "question": "What conditions change the preliminary recommendation?",
+      "criterion": "Name the owner approval, stock/price check and fallback.",
+      "bar": "Conditions and residual risks are recorded in decision.json.",
+      "priority": "high",
+      "status": "PARTIAL",
+      "source_ids": [
+        "S-001",
+        "S-003",
+        "S-005",
+        "S-006",
+        "S-007"
+      ],
+      "evidence_ids": [
+        "E-001",
+        "E-003",
+        "E-005",
+        "E-006",
+        "E-007"
+      ],
+      "claim_ids": [
+        "C-030",
+        "C-031",
+        "C-032",
+        "C-033",
+        "C-012",
+        "C-020"
+      ],
+      "notes": "O-001 remains price leader but OutOfStock; O-002 H40 is the only purchase-ready option. Owner approval D2 and a fresh H40 stock/checkout check remain required. If H40 fails, do not silently substitute OutOfStock Q7. H40 service/warranty is U-005; U-004 is Q7-scoped."
+    }
+  ],
+  "owner_questions": []
+}

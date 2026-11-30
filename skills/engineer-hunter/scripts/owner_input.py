@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Idempotent, atomic owner-input append for a schema 2.0 archive.
+"""Idempotent, atomic owner-input append for a schema 2.0/2.1 archive.
 
 This is a small file transaction helper, not an orchestrator. It is used for the
 first P2 slice where one owner sentence and at most one blocking question exist.
@@ -14,7 +14,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from protocol_v2 import SCHEMA_VERSION, atomic_write
+from protocol_v2 import SUPPORTED_SCHEMA_VERSIONS, atomic_write
 
 
 def now_iso():
@@ -100,8 +100,9 @@ def record_owner_input(root: Path, *, input_id: str, kind: str, raw_text: str, r
     manifest_path = root / 'manifest.json'
     brief = load_object(brief_path)
     manifest = load_object(manifest_path)
-    if brief.get('schema_version') != SCHEMA_VERSION or manifest.get('schema_version') != SCHEMA_VERSION:
-        raise ValueError('owner-input helper requires schema_version 2.0')
+    if (brief.get('schema_version') not in SUPPORTED_SCHEMA_VERSIONS
+            or manifest.get('schema_version') not in SUPPORTED_SCHEMA_VERSIONS):
+        raise ValueError('owner-input helper requires schema_version 2.0 or 2.1')
     if not isinstance(input_id, str) or not input_id.startswith('IN-'):
         raise ValueError('input_id must use the IN- prefix')
     raw_bytes = raw_text.encode('utf-8')
@@ -178,7 +179,7 @@ def record_owner_input(root: Path, *, input_id: str, kind: str, raw_text: str, r
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description='Idempotently append one owner input to a schema 2.0 archive')
+    parser = argparse.ArgumentParser(description='Idempotently append one owner input to a schema 2.0/2.1 archive')
     parser.add_argument('archive', type=Path)
     parser.add_argument('--input-id', required=True)
     parser.add_argument('--kind', required=True)

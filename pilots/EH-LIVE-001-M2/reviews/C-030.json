@@ -1,0 +1,101 @@
+{
+  "claim_id": "C-030",
+  "claim_statement": "Citrus lists Roborock Q7 TF+ White 1141767 at 8,499 UAH; this claim covers identity and price only, not availability.",
+  "claim_scope": "Citrus offer, 2026-11-30 capture; identity/price component split from composite C-010",
+  "evidence_ids": [
+    "E-001",
+    "E-006"
+  ],
+  "decision": "confirm",
+  "reviewer_id": "reviewer:deepseek-v4.1-flash:m2-fresh-2026-11-30T11:12:35Z",
+  "reviewer_session_id": "cf1ab972-f776-4bc7-9d63-e79350abfd97",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "reviewer_model": "deepai/deepseek-v4.1-flash",
+  "reviewer_environment": "DeepAI Code fresh-context reviewer session (no researcher conversation copied); Windows 10 Pro; PowerShell 5.1 and Node.js; read-only inspection of pilots/EH-LIVE-001-M2; SHA-256 recomputed with Get-FileHash; raw HTML parsed locally with JavaScript; no live web fetch, no checkout, no reservation and no purchase.",
+  "reviewed_at": "2026-11-30T11:18:30Z",
+  "checked_at": "2026-11-30T11:20:36Z",
+  "checks": {
+    "claim_statement": {
+      "result": "pass",
+      "detail": "The saved Citrus body fetched at 2026-11-30T10:53:33Z contains JSON-LD Product name 'Робот-пилосос Roborock Q7 TF+ 1141767 White' and offers {price: 8499, priceCurrency: 'UAH', seller: 'Цитрус'}. The older approximate S-001 capture also contains 1141767 and price 8499. The statement is expressly limited to identity and price and makes no availability assertion."
+    },
+    "identity_sku": {
+      "result": "pass_with_caveat",
+      "detail": "1141767 is confirmed as the retailer's listing/title string, not as a manufacturer SKU. The same JSON-LD sets sku=mpn=794399 and brand='RoboRock'. Identity is established at Citrus-listing level; no EAN/manufacturer cross-check was possible."
+    },
+    "price_currency": {
+      "result": "pass",
+      "detail": "8,499 UAH is reproduced in both S-001 (old capture) and S-006 (current capture), with priceCurrency UAH and seller Цитрус. It is a listed price; offers.priceValidUntil is 2026-11-30 and no checkout price was tested."
+    },
+    "availability_scope": {
+      "result": "pass",
+      "detail": "C-030 explicitly excludes availability. The current E-006 body says OutOfStock, so the claim cannot be read as an InStock statement. E-001's historical InStock value is present only as provenance for the price/identity component and must not leak into availability."
+    },
+    "timestamp_provenance": {
+      "result": "pass_with_caveat",
+      "detail": "S-001 captured_at 2026-11-30T07:58:34Z is marked 'approximate' (archive-construction time); C-030 does not depend on it as an event timestamp. S-006's 10:53:33Z is exact capture metadata, not a server-clock proof."
+    },
+    "decision_relevance": {
+      "result": "pass",
+      "detail": "Supports O-001's price leadership at 8,499 UAH. It does not support purchase readiness or current availability, which are covered by C-031/C-032."
+    }
+  },
+  "independent_source_ids": [],
+  "independent_evidence_ids": [],
+  "source_checks": [
+    {
+      "url": "raw/sources/S-001.html (archived capture of https://citrus.ua/roboty-uborshhiki/robot-pilosos-roborock-q7-tfplus-white-794399.html)",
+      "checked_at": "2026-11-30T11:18:30Z",
+      "result": "ok",
+      "detail": "SHA-256 recomputed = 91da2a887849b0323cf7bbf164a52415f33946711361fc92cab4025f032a5e01, matching sources.jsonl S-001 and manifest.json. File is 100,000 UTF-16 code units / 117,363 bytes. JSON-LD: name contains 'Q7 TF+ 1141767 White', price 8499, currency UAH, historical availability InStock."
+    },
+    {
+      "url": "raw/availability/2026-11-30T105333Z-citrus-q7-white.html (saved capture of the same URL)",
+      "checked_at": "2026-11-30T11:18:30Z",
+      "result": "ok",
+      "detail": "SHA-256 recomputed = 5a27f112f1a09a15d81e80f51e292432906666e6544893732269e29e49a11bde, matching sources.jsonl S-006. File is exactly 100,000 UTF-16 code units / 117,395 bytes. JSON-LD: name contains 'Q7 TF+ 1141767 White', price 8499, currency UAH, availability OutOfStock."
+    },
+    {
+      "url": "manifest.json artifacts[]",
+      "checked_at": "2026-11-30T11:20:36Z",
+      "result": "pass",
+      "detail": "manifest.json now lists raw/availability/2026-11-30T105333Z-citrus-q7-white.html with the same SHA-256 as sources.jsonl; the earlier omission was repaired during review."
+    }
+  ],
+  "archive_artifact_verification": {
+    "raw_files_checked": [
+      "raw/sources/S-001.html",
+      "raw/availability/2026-11-30T105333Z-citrus-q7-white.html"
+    ],
+    "sha256_match": true,
+    "sha256_details": [
+      {
+        "path": "raw/sources/S-001.html",
+        "recomputed": "91da2a887849b0323cf7bbf164a52415f33946711361fc92cab4025f032a5e01",
+        "sources_jsonl": "91da2a887849b0323cf7bbf164a52415f33946711361fc92cab4025f032a5e01",
+        "manifest": "91da2a887849b0323cf7bbf164a52415f33946711361fc92cab4025f032a5e01"
+      },
+      {
+        "path": "raw/availability/2026-11-30T105333Z-citrus-q7-white.html",
+        "recomputed": "5a27f112f1a09a15d81e80f51e292432906666e6544893732269e29e49a11bde",
+        "sources_jsonl": "5a27f112f1a09a15d81e80f51e292432906666e6544893732269e29e49a11bde",
+        "manifest": "5a27f112f1a09a15d81e80f51e292432906666e6544893732269e29e49a11bde"
+      }
+    ],
+    "manifest_listed": true,
+    "manifest_match": true,
+    "detail": "The raw file hash matches sources.jsonl and manifest.json (manifest regenerated 2026-11-30T11:19:12Z). The archive now lists the raw availability capture and its hash.",
+    "manifest_reverified_at": "2026-11-30T11:20:36Z"
+  },
+  "status_recommendation": "VERIFIED for identity/price only, with the explicit no-availability scope preserved.",
+  "notes": "Confirmed as scoped: identity and listed price only, not availability. The operator should change C-030 from UNVERIFIED to VERIFIED after integrating this review, while keeping the explicit no-availability scope. Do not let E-001's historical InStock value reappear as current stock.",
+  "post_review_archive_changes": [
+    {
+      "at": "2026-11-30T11:19:12Z",
+      "artifact": "manifest.json",
+      "change": "Regenerated with 38 artifacts, including the raw availability captures; all data-artifact hashes match disk."
+    }
+  ]
+}

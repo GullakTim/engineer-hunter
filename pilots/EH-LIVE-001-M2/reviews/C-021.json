@@ -1,0 +1,100 @@
+{
+  "claim_id": "C-021",
+  "claim_statement": "Q7 TF+ has a 1,713 UAH lower upfront cost than H40; the pages separately declare 65 dB for Q7 TF+ and 70 dB for H40, but those values come from different sources and conditions and are not a like-for-like comparison.",
+  "claim_scope": "Live comparison, manufacturer and retailer declarations",
+  "evidence_ids": [
+    "E-001",
+    "E-002",
+    "E-003"
+  ],
+  "decision": "confirm",
+  "reviewer_id": "reviewer:qwen-3.8-flash:fresh-2026-11-30T09:23:58Z",
+  "reviewer_session_id": "01a22bc4-aac5-752b-a94d-579aed37dc09",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "reviewer_model": "deepai/qwen-3.8-flash",
+  "reviewer_environment": "DeepAI Code app-owned subagent; Windows 10; fresh context (session started 2026-11-30T09:23:58Z, no prior conversation copied); web_fetch = curl over HTTPS (citrus.ua, enko.ua, mi.com) plus the DeepAI Code collaborative browser tab for www.roborock.sg, which returned HTTP 429/403 to curl; local archive reads and sha256 recomputation with Python 3.12.8.",
+  "reviewed_at": "2026-11-30T09:33:00Z",
+  "checked_at": "2026-11-30T09:33:00Z",
+  "checks": {
+    "claim_statement": {
+      "result": "pass",
+      "detail": "Two parts, both verified: the price gap arithmetic, and the non-comparability of the two decibel figures."
+    },
+    "identity_sku": {
+      "result": "pass",
+      "detail": "The compared listings are the same model pair used in C-010..C-013 (Citrus Q7 TF+ White vs Enko Xiaomi H40)."
+    },
+    "price_currency": {
+      "result": "pass",
+      "detail": "Both prices are UAH and were re-verified live: 8,499 and 10,212."
+    },
+    "availability": {
+      "result": "pass_with_caveat",
+      "detail": "Not asserted here; note that the 1,713 UAH gap is a listing-level gap, since the Q7 listing is OutOfStock as of 09:26:26Z. The gap is real but not currently payable."
+    },
+    "geography": {
+      "result": "pass_with_caveat",
+      "detail": "Prices are Ukrainian-retailer prices; the 65 dB figure comes from Roborock's Singapore storefront and the 70 dB figure from a Ukrainian retailer table - a further reason the noise pair is not one measurement system."
+    },
+    "specs_and_conditions": {
+      "result": "pass",
+      "detail": "Verified verbatim: '65dB' appears once in Roborock's 'Q7 TF & Q7 TF+' specification block, with no mode, no unit weighting (dB(A)?), no standard; '70 дБ' appears in Enko's additionalProperty/spec chips with no conditions; the Xiaomi manufacturer page publishes no decibel value at all."
+    },
+    "noise_comparability": {
+      "result": "pass",
+      "detail": "Explicitly decided in this review: NOT comparable. Different source classes (manufacturer marketing page vs retailer spec table), different geographies, no shared measurement method, no stated operating mode (Roborock's 150 min and Xiaomi's footnoted 180 min are also quoted for different modes), and one value (65 dB) is not even model-exclusive. Conclusion: no proven Q7 TF+ noise advantage over H40; the 5 dB difference is a difference between declarations, not between measurements. U-001 stays open and requires a real measurement in the owner's flat."
+    },
+    "tco_arithmetic": {
+      "result": "pass",
+      "detail": "10,212 - 8,499 = 1,713 UAH; recomputed and matches options.json and decision.json."
+    },
+    "unknown_costs": {
+      "result": "pass",
+      "detail": "The claim limits itself to upfront cost and refuses to price consumables; unknowns U-001/U-002 remain open and are not zeroed."
+    },
+    "recommendation_scope": {
+      "result": "pass",
+      "detail": "The claim asserts a price lead only and explicitly declines a noise ranking - consistent with the PRELIMINARY decision and with D1/D2 bounds (model selection delegated, purchase not)."
+    }
+  },
+  "independent_source_ids": [],
+  "independent_evidence_ids": [],
+  "source_checks": [
+    {
+      "url": "raw/sources/S-002.html + https://www.roborock.sg/products/q7-tf-plus",
+      "checked_at": "2026-11-30T09:27:30Z",
+      "result": "ok",
+      "detail": "Live browser render confirms '◉Volume: 65dB' and '◉Runtime: 150min' inside the combined 'Q7 TF & Q7 TF+' block; no measurement conditions on page."
+    },
+    {
+      "url": "raw/sources/S-003.html + https://enko.ua/p/robot-pilosos-xiaomi-robot-vacuum-h40",
+      "checked_at": "2026-11-30T09:26:28Z",
+      "result": "ok",
+      "detail": "Live page: 'Рівень шуму 70 дБ' in additionalProperty and visible spec chip."
+    },
+    {
+      "url": "raw/sources/S-004.html + https://www.mi.com/global/product/xiaomi-robot-vacuum-h40/specs/",
+      "checked_at": "2026-11-30T09:26:29Z",
+      "result": "counter_check_no_noise_value",
+      "detail": "0 occurrences of 'dB' in archived and live captures - manufacturer does not publish H40 noise, so 70 dB has a single retail source."
+    },
+    {
+      "url": "raw/sources/S-001.html + https://citrus.ua/roboty-uborshhiki/robot-pilosos-roborock-q7-tfplus-white-794399.html",
+      "checked_at": "2026-11-30T09:26:26Z",
+      "result": "price_confirmed",
+      "detail": "8499 UAH listed (OutOfStock)."
+    }
+  ],
+  "archive_artifact_verification": {
+    "raw_files_checked": [
+      "raw/sources/S-001.html",
+      "raw/sources/S-002.html",
+      "raw/sources/S-003.html"
+    ],
+    "sha256_match": true,
+    "detail": "sha256 of each archived raw capture recomputed and compared with sources.jsonl/manifest.json."
+  },
+  "notes": "Confirmed, and this is the claim that carries the noise conclusion forward: the price gap is a fact of the two listings; the noise gap is not. Do not restate 65 vs 70 dB as 'quieter' anywhere in the report, and do not let the 1,713 UAH gap be read as an actionable saving while the Citrus offer is out of stock."
+}

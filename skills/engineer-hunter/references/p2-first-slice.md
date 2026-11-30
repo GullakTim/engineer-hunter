@@ -53,7 +53,7 @@ Anything outside this scope must fail closed with a plain explanation. Do not si
 
 ```json
 {
-  "schema_version": "2.0",
+  "schema_version": "2.1",
   "brief_version": 1,
   "research_id": "EH-PILOT-001",
   "story_raw": {"input_id": "IN-001"},
@@ -83,11 +83,12 @@ Anything outside this scope must fail closed with a plain explanation. Do not si
 
 Only `delegation.level=D1` with `scope=choose_model` can justify `chosen_option_id`. Without that delegation use `leading_option_id` and a PRELIMINARY decision. D1 never authorizes purchase.
 
-For schema 2.0, a `decision_relevant` claim in regime E2 may be `VERIFIED` only after a genuinely fresh-context or subagent review (`reviews/<claim-id>.json`). An ordinary adversarial second pass is not enough for this stricter gate; if that review is unavailable, keep the claim `PARTIALLY_VERIFIED` and keep the decision `PRELIMINARY`.
+For schema 2.1 (and legacy 2.0 archives), a `decision_relevant` claim in regime E2 may be `VERIFIED` only after a genuinely fresh-context or subagent review (`reviews/<claim-id>.json`). An ordinary adversarial second pass is not enough for this stricter gate; if that review is unavailable, keep the claim `PARTIALLY_VERIFIED` and keep the decision `PRELIMINARY`.
 
 ## Decision and action gate
 
 - `chosen_option_id` means the owner explicitly delegated that choice (D1 scope covers it). It is set only for `FINAL`/`CONDITIONAL`; `leading_option_id` is the recommendation for `PENDING`/`PRELIMINARY` and is never a choice. The two fields are never both set.
+- Schema 2.1 separates `price_leader_option_id` (cheapest active buy option, even if unavailable) from `leading_option_id` (purchase-ready recommendation). `leading_option_id`, `chosen_option_id`, and a `buy` action target must have `purchase_readiness.purchase_ready=true`; an OutOfStock option can remain price leader but cannot be the buy target. If no option is ready, use `INSUFFICIENT` with `no_action`.
 - `PRELIMINARY` needs `chosen_option_id=null`, `outcome=undecided`, and `no_action_reason=preliminary`. `PENDING`, `INSUFFICIENT`, and `BLOCKED` follow the same no-choice rule with their own reason; `FINAL`/`CONDITIONAL` must have a decided outcome matching the chosen option class.
 - The canonical action object is `{"type": ACTION, "option_id": "O-...", "currency": "UAH", "upfront_action_cost": N, "description": "..."}`. `target` and `upfront_cost` are rejected aliases. `action.option_id` must match the chosen or leading option and its cost model.
 - A purchase `action` must be `D2`, `action_authority.authority = "owner"`, and `action_gate = "requires_owner_decision"`. No purchase is ever `allowed` in this pilot.

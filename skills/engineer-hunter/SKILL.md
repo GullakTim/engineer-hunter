@@ -32,7 +32,7 @@ metadata:
 ### Первый вход
 
 1. Прими свободный текст без обязательной анкеты. Сохрани исходное сообщение **дословно** в `raw/inputs/<input-id>.txt`, вычисли SHA-256 и зафиксируй байты. Не редактируй raw-файл.
-2. Создай/обнови `brief.json` схемы `2.0` с `owner_inputs[]`. Вход владельца содержит `input_id`, `kind`, `received_at`, `raw_path`, `raw_sha256`, `bytes`, `verbatim`, `language`, `affected_ids`, `impact_id`, `delegation`.
+2. Создай/обнови `brief.json` схемы `2.1` с `owner_inputs[]`. Вход владельца содержит `input_id`, `kind`, `received_at`, `raw_path`, `raw_sha256`, `bytes`, `verbatim`, `language`, `affected_ids`, `impact_id`, `delegation`.
 3. Покажи нормализованное понимание отдельно от слов владельца. Различай: (а) дословные слова и ограничения владельца; (б) твои выводы; (в) допущения; (г) открытые неизвестные. Не приписывай владельцу то, чего он не говорил.
 4. Сразу начинай полезное исследование. Не жди отдельной команды и не задавай анкету. Вопрос допустим только в реальной развилке, которая материально меняет результат; максимум один `waiting`-вопрос.
 5. Не останавливай полезную работу из-за вопроса. Если можно продолжать, продолжай; в `manifest.progress.waiting_for_user` укажи `question_id`, а текст вопроса храни один раз в `coverage.owner_questions[]`.
@@ -62,7 +62,7 @@ metadata:
 ### Проверка и архив
 
 1. Перед валидацией обнови `manifest.artifacts` через `python <skill-root>/scripts/validate_research.py <archive> --refresh-manifest`; хеши вручную не вписывай.
-2. Запусти `python <skill-root>/scripts/validate_research.py <archive>`. Для схемы `2.0` валидатор вызывает `protocol_v2.py`; для `1.0` — прежнюю проверку. Код выхода: `0` PASS, `1` PARTIAL/BLOCKED, `2` ошибка валидатора/входа.
+2. Запусти `python <skill-root>/scripts/validate_research.py <archive>`. Для схемы `2.1` (и legacy `2.0`) валидатор вызывает `protocol_v2.py`; для `1.0` — прежнюю проверку. Код выхода: `0` PASS, `1` PARTIAL/BLOCKED, `2` ошибка валидатора/входа.
 3. Не редактируй `validation-report.json` вручную. Если архив не PASS, перечисли точные ошибки и либо устрани их, либо честно оставь PARTIAL/BLOCKED.
 4. Legacy-архивы `1.0` читай только; не добавляй им автоматически новые поля, provenance или `FINAL`.
 

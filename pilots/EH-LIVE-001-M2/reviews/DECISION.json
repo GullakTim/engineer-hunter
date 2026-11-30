@@ -1,0 +1,140 @@
+{
+  "decision_id": "DEC-001-M2",
+  "decision": "confirm",
+  "reviewer_id": "reviewer:deepseek-v4.1-flash:m2-fresh-2026-11-30T11:12:35Z",
+  "reviewer_session_id": "cf1ab972-f776-4bc7-9d63-e79350abfd97",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "reviewer_model": "deepai/deepseek-v4.1-flash",
+  "reviewer_environment": "DeepAI Code fresh-context reviewer session (no researcher conversation copied); Windows 10 Pro; PowerShell 5.1 and Node.js; read-only inspection of pilots/EH-LIVE-001-M2; SHA-256 recomputed with Get-FileHash; raw HTML parsed locally with JavaScript; no live web fetch, no checkout, no reservation and no purchase.",
+  "reviewed_at": "2026-11-30T11:21:16Z",
+  "checked_at": "2026-11-30T11:24:06Z",
+  "checks": {
+    "leading_option": {
+      "result": "pass",
+      "detail": "leading_option_id = O-002 (Xiaomi H40). O-002 is the only class=buy option whose saved current capture is InStock and whose purchase_readiness.purchase_ready is true. No OutOfStock option is used as the leading buy option."
+    },
+    "price_leader": {
+      "result": "pass",
+      "detail": "price_leader_option_id = O-001 (Roborock Q7 TF+), 8,499 UAH, which is lower than O-002's 10,212 UAH and is the cheapest class=buy option in options.json. Price leadership is correctly separated from availability."
+    },
+    "action_target": {
+      "result": "pass",
+      "detail": "action.type = buy, action.option_id = O-002, action.upfront_action_cost = 10,212. The action does not target O-001. K-003 explicitly forbids silently substituting the OutOfStock Q7 because it is cheaper."
+    },
+    "purchase_readiness": {
+      "result": "pass_with_caveat",
+      "detail": "O-002 purchase_readiness.availability = in_stock from C-033; mandatory_requirements = pass from C-012/C-013; purchase_ready = true. O-001 is out_of_stock/purchase_ready=false despite its lower price. The readiness definition is narrow: availability plus declared mandatory requirements, not noise, consumables, service or checkout, all of which the decision itself flags."
+    },
+    "h40_not_automatic": {
+      "result": "pass",
+      "detail": "decision.summary says H40 'is not an automatic winner'; leading_option_basis says it is 'not chosen'; residual_risks and K-002 name noise, consumables, repair, service (U-005) and the non-reservation snapshot. No 'overall winner' or 'best product' assertion appears."
+    },
+    "mandatory_requirements": {
+      "result": "pass_with_caveat",
+      "detail": "Budget: 10,212 <= 12,000 UAH. Anti-tangle: declared by Xiaomi (C-013) and repeated by Enko (C-012). Mopping: mop pad and mop-cleaning dock declared (C-013). All three mandatory brief constraints pass as declarations; long-hair performance is not measured in the owner's flat, and the decision says so."
+    },
+    "unknowns": {
+      "result": "pass",
+      "detail": "U-001 (noise), U-002 (consumables/repair) and U-005 (H40 Ukrainian warranty/service) are open and listed in decision.blocking_unknown_ids; unknowns.jsonl now matches with blocking.scope='decision' for exactly these three. U-003 (do-nothing baseline) and U-004 (Q7 checkout/warranty) remain non-blocking and open. TCO is lower_bound; no unknown is zeroed."
+    },
+    "owner_authority": {
+      "result": "pass",
+      "detail": "chosen_option_id = null; status = PRELIMINARY; outcome = undecided; action_gate = requires_owner_decision; action_authority.level = D2, authority = owner; decision_right = D1 choose_model. K-001 owner approval is open. Purchase is not delegated."
+    },
+    "tco_lower_bound": {
+      "result": "pass",
+      "detail": "O-001 and O-002 have tco_completeness='lower_bound', 1y=3y=list price, and explicit unknown_cost_ids [U-002]; do_nothing has tco_1y/tco_3y=null and completeness='unknown', not zero. decision.residual_risks says the 1y/3y figures are lower bounds. No TCO completeness is hidden."
+    },
+    "noise_no_advantage": {
+      "result": "pass",
+      "detail": "decision and C-021 state that 65 dB (Q7, manufacturer/storefront) and 70 dB (H40, retailer) are not like-for-like and that no noise advantage is established. residual_risks repeats that there is no home measurement. H40 is not claimed to be quieter."
+    },
+    "availability_snapshot": {
+      "result": "pass",
+      "detail": "The decision treats InStock as a saved-page snapshot, not a reservation; K-002 requires a dated checkout/stock confirmation immediately before purchase. Correct."
+    },
+    "archive_integrity": {
+      "result": "pass_with_caveat",
+      "detail": "manifest.json was regenerated at 2026-11-30T11:19:12Z (and refreshed again during integration) with 38 artifacts, including MIGRATION.md, analysis/availability.md and both raw availability captures. All data artifacts match their manifest hashes and sizes, and the claim reviews C-030/C-032/C-033 now match too. The only current mismatches are reviews/DECISION.json and reviews/M2-REVIEW.md, finalized after the last regeneration. The validator reports structural_status=PASS, errors=[], final_gate=PARTIAL only for legitimate reasons (S-005 stale, C-010/C-031 partial, PRELIMINARY). Regenerate the manifest once more after these final review files land."
+    }
+  },
+  "source_checks": [
+    {
+      "url": "decision.json (DEC-001-M2)",
+      "checked_at": "2026-11-30T11:21:16Z",
+      "result": "ok",
+      "detail": "SHA-256 recomputed = 36d8eaecdc8aa93159fbf2a7e9d8781cb8831f7f6fca616d873521c2a8c8cd8d (size 4,725). Parsed fields: status PRELIMINARY, outcome undecided, chosen_option_id null, leading_option_id O-002, price_leader_option_id O-001, action_gate requires_owner_decision, action_authority D2/owner, action buy O-002 10,212, blocking_unknown_ids [U-001,U-002,U-005]."
+    },
+    {
+      "url": "options.json",
+      "checked_at": "2026-11-30T11:21:16Z",
+      "result": "ok",
+      "detail": "SHA-256 recomputed = efc09ebb5b10fa691357c89a1ce71fc2f8199400911cfe49cd48bfe124bada6c (size 8,135). O-001: 8,499 UAH, out_of_stock, purchase_ready=false. O-002: 10,212 UAH, in_stock, purchase_ready=true, mandatory_requirements=pass, unknown_ids include U-005. O-003: do_nothing, TCO unknown/null."
+    },
+    {
+      "url": "raw/availability/2026-11-30T105333Z-citrus-q7-white.html",
+      "checked_at": "2026-11-30T11:21:16Z",
+      "result": "ok",
+      "detail": "SHA-256 = 5a27f112f1a09a15d81e80f51e292432906666e6544893732269e29e49a11bde, matches S-006 and manifest. JSON-LD: Q7 TF+ White 1141767, 8499 UAH, schema.org/OutOfStock. Exactly 100,000 code units."
+    },
+    {
+      "url": "raw/availability/2026-11-30T105333Z-enko-h40.html",
+      "checked_at": "2026-11-30T11:21:16Z",
+      "result": "ok",
+      "detail": "SHA-256 = 620a0c4e044ebdc4356de46be76dba76ffc3dc28ccf3351ad55a149ee23b98ed, matches S-007 and manifest. JSON-LD: Xiaomi H40, 10212.00 UAH, schema.org/InStock. Exactly 100,000 code units."
+    },
+    {
+      "url": "claims.jsonl / sources.jsonl / evidence.jsonl / unknowns.jsonl",
+      "checked_at": "2026-11-30T11:21:16Z",
+      "result": "pass",
+      "detail": "C-030/C-032/C-033 are VERIFIED and point to this review set; C-031 is PARTIALLY_VERIFIED with a historical-only limitation. S-006/S-007 have exact times and raw hashes; S-005 is artifact-only. U-005 now registers H40 warranty/service, and blocking.scope matches the decision. No old approximate S-001 time or hash is reused as a new observation."
+    },
+    {
+      "url": "manifest.json / validation-report.json",
+      "checked_at": "2026-11-30T11:21:16Z",
+      "result": "pass_with_caveat",
+      "detail": "Data-artifact hashes match; only post-manifest review files differ (list in archive_artifact_verification). validation-report.json: structural_status=PASS, errors=[], final_gate=PARTIAL with the expected S-005/C-010/C-031/PRELIMINARY reasons."
+    }
+  ],
+  "archive_artifact_verification": {
+    "raw_files_checked": [
+      "raw/availability/2026-11-30T105333Z-citrus-q7-white.html",
+      "raw/availability/2026-11-30T105333Z-enko-h40.html"
+    ],
+    "raw_sha256_match_sources": true,
+    "raw_files_in_manifest": true,
+    "decision_sha256": "36d8eaecdc8aa93159fbf2a7e9d8781cb8831f7f6fca616d873521c2a8c8cd8d",
+    "manifest_decision_sha256": "36d8eaecdc8aa93159fbf2a7e9d8781cb8831f7f6fca616d873521c2a8c8cd8d",
+    "manifest_decision_sha256_match": true,
+    "manifest_artifact_mismatches": [
+      {
+        "path": "reviews/DECISION.json",
+        "reason": "finalized after 2026-11-30T11:19:12Z manifest regeneration"
+      },
+      {
+        "path": "reviews/M2-REVIEW.md",
+        "reason": "finalized after 2026-11-30T11:19:12Z manifest regeneration"
+      }
+    ],
+    "manifest_artifact_mismatch_count": 2,
+    "manifest_missing_paths": [],
+    "detail": "All 38 manifest entries were checked. Every data artifact (decision, options, claims, sources, evidence, unknowns, raw HTML) matches its recorded SHA-256 and size, and the claim reviews C-030/C-032/C-033 match as well. Only reviews/DECISION.json and reviews/M2-REVIEW.md were finalized after the last manifest regeneration and therefore differ from the ledger. This is a self-referential bookkeeping lag, not a missing or altered source artifact. Regenerate manifest.json after these final review files are integrated.",
+    "manifest_artifact_mismatch_scope": "Review artifacts only; all data artifacts match their manifest entries."
+  },
+  "operator_corrections": [
+    "Regenerate manifest.json one final time after reviews/DECISION.json and reviews/M2-REVIEW.md are finalized; the claim reviews and all data artifacts already match.",
+    "Optionally record in the manifest timestamp_policy that the operator applied the review-driven fixes (U-005, blocking scope, S-005 HTTP-status provenance, E-006 page-state wording, claim statuses) during the review window."
+  ],
+  "operator_corrections_applied_during_review": [
+    "S-005: added http_status_provenance and clarified capture_policy at 2026-11-30T11:14:39Z; http_status remains null because no header/body artifact exists.",
+    "E-006: corrected page-state wording at 2026-11-30T11:14:49Z; only the JSON-LD OutOfStock value is claimed, and HTTP 200 is labelled archive metadata.",
+    "unknowns.jsonl: added U-005 for H40 Ukrainian warranty/service and reconciled blocking.scope='decision' for U-001/U-002/U-005 with decision.blocking_unknown_ids.",
+    "decision.json/options.json: added U-005 to O-002 and to the blocking list; status still PRELIMINARY, chosen null, D2 gate.",
+    "claims.jsonl: set C-030/C-032/C-033 to VERIFIED and kept C-031 PARTIALLY_VERIFIED.",
+    "manifest.json: regenerated at 2026-11-30T11:19:12Z with 38 artifacts, including the raw availability captures.",
+    "validation-report.json: rerun; structural_status=PASS, errors=[], final_gate=PARTIAL for legitimate reasons."
+  ],
+  "notes": "DEC-001-M2 is confirmed on content and decision logic: O-001 is the price leader but not purchasable, O-002 is the preliminary purchase-ready leader, chosen is null, status is PRELIMINARY, action_gate is requires_owner_decision and purchase remains D2 with the owner. H40 is a preliminary purchase-ready leader, not a final winner: noise (U-001), consumables/repair (U-002) and Ukrainian service (U-005) remain open, and InStock is a page snapshot, not a reservation. The operator applied the review-driven fixes during the review; the archive now passes structural validation, with final_gate=PARTIAL for legitimate evidence gaps. Only the review-artifact manifest hashes need one final regeneration. This is an internal fresh-context review, not external expertise and not a buyer."
+}

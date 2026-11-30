@@ -1,6 +1,6 @@
-# Archive schema 2.0 (P2 pilot)
+# Archive schema 2.1 (P2 pilot)
 
-Schema 2.0 is opt-in: `manifest.json.schema_version = "2.0"`. The validator routes it to `scripts/protocol_v2.py`. Legacy schema 1.0 remains read-only under `references/archive-schema.md`.
+Schema 2.1 is opt-in: `manifest.json.schema_version = "2.1"`. The validator also accepts the legacy 2.0 shape for already-built archives; new archives use 2.1. Both route to `scripts/protocol_v2.py`. Legacy schema 1.0 remains read-only under `references/archive-schema.md`.
 
 ## Required root files
 
@@ -23,6 +23,23 @@ Required top-level fields: `schema_version`, `brief_version`, `research_id`, `cr
 
 `options.json` requires `schema_version`, `research_id`, `currency`, `observed_at`, `options[]`. Each option requires `option_id` (`O-...`), `class`, `label`, `summary`, `status`, `key_claim_ids`, `unknown_ids`, and `cost_model` for active options. Optional `attributes[]` uses `{name, value, unit, status: known|unknown|not_applicable, explanation}`; a `do_nothing` option cannot claim a known numeric performance value.
 
+Schema 2.1 adds `purchase_readiness` to every active `buy` option. It separates technical fit, price, availability and permission to buy:
+
+```json
+"purchase_readiness": {
+  "availability": "in_stock | out_of_stock | unknown",
+  "availability_checked_at": "2026-11-30T10:53:33Z",
+  "availability_freshness": "current | stale | unknown",
+  "availability_claim_ids": ["C-033"],
+  "mandatory_requirements": "pass | fail | unknown",
+  "mandatory_requirement_claim_ids": ["C-012"],
+  "purchase_ready": true,
+  "rationale": "why this state follows from the cited evidence"
+}
+```
+
+A known availability state needs at least one availability claim and a checked-at time. `purchase_ready=true` requires `availability=in_stock`, `availability_freshness=current`, `mandatory_requirements=pass`, verified/accepted cited claims, and a checked-at time no more than 168 hours before `decision.updated_at` (and not after it). `out_of_stock`, `unknown`, `stale`, or `fail` cannot be purchase-ready. An older observation must be marked `stale`; it must not be presented as current.
+
 Active classes: `buy`, `do_nothing`, `repair`, `build`, `adapt`, `process_change`. At least three active options are required, including a genuine `do_nothing` and at least one non-`do_nothing` shortlisted option.
 
 `cost_model`: `currency`, `price_uah`, `upfront_action_cost`, `tco_1y`, `tco_3y`, `tco_completeness`, `tco_components[]`, `tco_assumptions[]`, `tco_basis`, `unknown_cost_ids[]`.
@@ -37,16 +54,20 @@ Active classes: `buy`, `do_nothing`, `repair`, `build`, `adapt`, `process_change
 
 ## Decision
 
-`decision.json` requires `schema_version`, `decision_id` (`DEC-...`), `created_at`, `updated_at`, `status`, `mode`, `outcome`, `summary`, `chosen_option_id` or `leading_option_id`, `decision_right`, `action_authority`, `action`, `action_gate`, `conditions[]`, `blocking_unknown_ids[]`, `claim_ids[]`, `residual_risks[]`, `no_action_reason`.
+`decision.json` requires `schema_version`, `decision_id` (`DEC-...`), `created_at`, `updated_at`, `status`, `mode`, `outcome`, `summary`, `chosen_option_id` or `leading_option_id`, `decision_right`, `action_authority`, `action`, `action_gate`, `conditions[]`, `blocking_unknown_ids[]`, `claim_ids[]`, `residual_risks[]`, `no_action_reason`. Schema 2.1 also requires `price_leader_option_id` when active buy options exist.
 
 Canonical names only. `selected_option_id` and `unresolved_unknown_ids` are rejected aliases. `FINAL`/`CONDITIONAL` set only `chosen_option_id` (leading must be null) and a decided outcome. `PENDING`/`PRELIMINARY` set only `leading_option_id` (chosen null), `outcome=undecided`, and the matching `no_action_reason`; `INSUFFICIENT`/`BLOCKED` set both to null.
 
 The action object is `{"type": ..., "option_id": "O-...", "currency": "UAH", "upfront_action_cost": N, "description": ...}`. `target` and `upfront_cost` are rejected aliases; `option_id` must match the chosen or leading option and its cost model. A `no_action` action must reference the option that is both an **active** option and class `do_nothing`; an inactive or nonexistent option is rejected.
 
+Availability-aware decision rule (schema 2.1): `price_leader_option_id` must reference the cheapest active buy option. `leading_option_id`, `chosen_option_id`, and the target of a `buy` action may reference only an option with `purchase_readiness.purchase_ready=true`. An `out_of_stock`, `unknown`, `stale`, or mandatory-failure option may retain its price/comparison role and may still be the price leader, but it cannot be a purchase target or the automatic recommendation. If no option is purchase-ready, use `INSUFFICIENT` (or `BLOCKED` where appropriate) with `no_action`, not a preliminary buy action.
+
+A decision may include `review` with `review_artifact_path`; the artifact must confirm the same `decision_id`, use a reviewer different from the researcher, and identify an internal reviewer with fresh-context/subagent execution. Omit it when no such review exists; do not fabricate one.
+
 - `chosen_option_id` needs an explicit D1 owner delegation with `scope=choose_model`. Without it use `leading_option_id`.
 - `FINAL` in `mode=action` and `CONDITIONAL` need a chosen option; `FINAL` in `mode=analysis` uses `chosen_option_id=null`, `outcome=inform`, and `action_gate=blocked`. Both need verified/accepted decision claims, no open blocking unknowns, and conditions where applicable.
 - A purchase is always `D2`, `action_authority.authority=owner`, `action_gate=requires_owner_decision` in this pilot.
-- `PRELIMINARY` can carry a recommendation but must not claim the owner's final action or a chosen option.
+- `PRELIMINARY` can carry a recommendation but must not claim the owner's final action or a chosen option. It is still allowed to recommend a purchase-ready leader; the purchase itself remains D2 and `requires_owner_decision`.
 
 ## Coverage and questions
 

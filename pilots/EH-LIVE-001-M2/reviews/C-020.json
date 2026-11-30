@@ -1,0 +1,92 @@
+{
+  "claim_id": "C-020",
+  "claim_statement": "The known 1-year and 3-year lower-bound cash outlay is 8,499 UAH for Q7 TF+ and 10,212 UAH for H40; consumables and repair are unknown, so these are not complete TCO figures.",
+  "claim_scope": "Live comparison, Ukraine, 2026-11-30",
+  "evidence_ids": [
+    "E-001",
+    "E-003"
+  ],
+  "decision": "confirm",
+  "reviewer_id": "reviewer:qwen-3.8-flash:fresh-2026-11-30T09:23:58Z",
+  "reviewer_session_id": "01a22bc4-aac5-752b-a94d-579aed37dc09",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "reviewer_model": "deepai/qwen-3.8-flash",
+  "reviewer_environment": "DeepAI Code app-owned subagent; Windows 10; fresh context (session started 2026-11-30T09:23:58Z, no prior conversation copied); web_fetch = curl over HTTPS (citrus.ua, enko.ua, mi.com) plus the DeepAI Code collaborative browser tab for www.roborock.sg, which returned HTTP 429/403 to curl; local archive reads and sha256 recomputation with Python 3.12.8.",
+  "reviewed_at": "2026-11-30T09:33:00Z",
+  "checked_at": "2026-11-30T09:33:00Z",
+  "checks": {
+    "claim_statement": {
+      "result": "pass",
+      "detail": "Both numbers are the observed purchase prices and the claim explicitly frames them as lower bounds, not complete TCO. Recomputed independently from options.json components."
+    },
+    "identity_sku": {
+      "result": "pass",
+      "detail": "Prices are attached to the correct listings: Citrus Q7 TF+ White 1141767 (8,499 UAH) and Enko Xiaomi H40 (10,212 UAH)."
+    },
+    "price_currency": {
+      "result": "pass",
+      "detail": "Both figures re-verified live the same day: 8499 UAH (Citrus, 09:26:26Z) and 10212.00 UAH (Enko, 09:26:28Z); currency UAH in both JSON-LD blocks."
+    },
+    "availability": {
+      "result": "pass_with_caveat",
+      "detail": "Not asserted by this claim, but material to its use: the 8,499 UAH figure belongs to a listing that is OutOfStock at 09:26:26Z (Black variant too), while the 10,212 UAH H40 is InStock. So the Q7 lower bound is a listed price, not a currently payable one."
+    },
+    "geography": {
+      "result": "pass",
+      "detail": "Both retailers are Ukrainian (UAH, UA delivery). Region 'UA' correct."
+    },
+    "specs_and_conditions": {
+      "result": "not_applicable",
+      "detail": "No specification content in this claim."
+    },
+    "noise_comparability": {
+      "result": "not_applicable",
+      "detail": "No noise content in this claim."
+    },
+    "tco_arithmetic": {
+      "result": "pass",
+      "detail": "Recomputation: O-001 components = purchase 8499 (once) + 'consumables and repair' with unknown_id U-002 (per_year, no amount) -> 1y 8499, 3y 8499 = stated values. O-002 = purchase 10212 + unknown U-002 -> 1y 10212, 3y 10212 = stated. O-003 = purchase 0 + unknown U-003 -> tco_1y/tco_3y null, completeness 'unknown' = stated. 10212-8499=1713. All inside the 12,000 UAH budget ceiling. tco_completeness 'lower_bound' is the correct label because recurring costs are excluded."
+    },
+    "unknown_costs": {
+      "result": "pass",
+      "detail": "Unknown costs are explicit and non-zeroed: U-002 (filters, brushes, bags, mop pads, out-of-warranty repair, 3y, UA) and U-003 (manual cleaning time/consumables for do-nothing) both exist in unknowns.jsonl and are cross-referenced bidirectionally by unknown_cost_ids. Do-nothing TCO is unknown, not 0. Energy and inflation are excluded by stated assumption. Caveat: because recurring costs are excluded, tco_3y == tco_1y is an artifact of the lower-bound method and must not be read as 'no additional cost over three years' - report.md and analysis/tco.md label it correctly."
+    },
+    "recommendation_scope": {
+      "result": "pass_with_caveat",
+      "detail": "Supports only 'cheapest known cash outlay among the two reviewed listings'. It is not a purchase authorisation, and given the Citrus stock failure the only currently actionable in-budget lower bound is 10,212 UAH (H40)."
+    }
+  },
+  "independent_source_ids": [],
+  "independent_evidence_ids": [],
+  "source_checks": [
+    {
+      "url": "raw/sources/S-001.html + https://citrus.ua/roboty-uborshhiki/robot-pilosos-roborock-q7-tfplus-white-794399.html",
+      "checked_at": "2026-11-30T09:26:26Z",
+      "result": "price_confirmed",
+      "detail": "8499 UAH in archived JSON-LD and in the live page (old price 14999, -43%)."
+    },
+    {
+      "url": "raw/sources/S-003.html + https://enko.ua/p/robot-pilosos-xiaomi-robot-vacuum-h40",
+      "checked_at": "2026-11-30T09:26:28Z",
+      "result": "price_confirmed",
+      "detail": "10212.00 UAH archived and live, InStock."
+    },
+    {
+      "url": "options.json (derived arithmetic)",
+      "checked_at": "2026-11-30T09:28:00Z",
+      "result": "recomputed_match",
+      "detail": "sum of once-period components plus 3 x per_year components reproduced 8499 / 10212 / null exactly as recorded."
+    }
+  ],
+  "archive_artifact_verification": {
+    "raw_files_checked": [
+      "raw/sources/S-001.html",
+      "raw/sources/S-003.html"
+    ],
+    "sha256_match": true,
+    "detail": "sha256 of each archived raw capture recomputed and compared with sources.jsonl/manifest.json."
+  },
+  "notes": "Confirmed as a lower-bound statement. Two operator-facing caveats: (1) the Q7 figure is a listed price on an out-of-stock offer, so the 1y/3y floors are conditional; (2) keep 'lower bound' wording - no consumable, energy, repair, depreciation or inflation cost was priced in this run, and none of them was set to zero."
+}

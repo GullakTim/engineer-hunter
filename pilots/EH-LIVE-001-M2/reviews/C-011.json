@@ -1,0 +1,85 @@
+{
+  "claim_id": "C-011",
+  "claim_statement": "Roborock specifies Q7 TF+ at 10,000 Pa, 65 dB, 280 ml water tank, 150 min runtime and Dual Anti-Tangle technology.",
+  "claim_scope": "Manufacturer page, global",
+  "evidence_ids": [
+    "E-002"
+  ],
+  "decision": "confirm",
+  "reviewer_id": "reviewer:qwen-3.8-flash:fresh-2026-11-30T09:23:58Z",
+  "reviewer_session_id": "01a22bc4-aac5-752b-a94d-579aed37dc09",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "reviewer_model": "deepai/qwen-3.8-flash",
+  "reviewer_environment": "DeepAI Code app-owned subagent; Windows 10; fresh context (session started 2026-11-30T09:23:58Z, no prior conversation copied); web_fetch = curl over HTTPS (citrus.ua, enko.ua, mi.com) plus the DeepAI Code collaborative browser tab for www.roborock.sg, which returned HTTP 429/403 to curl; local archive reads and sha256 recomputation with Python 3.12.8.",
+  "reviewed_at": "2026-11-30T09:33:00Z",
+  "checked_at": "2026-11-30T09:33:00Z",
+  "checks": {
+    "claim_statement": {
+      "result": "pass",
+      "detail": "All five attributed items are literally present on the manufacturer product page in the archived capture and in the live page re-opened in a browser at 09:27:30Z: 'Suction Power: 10000 Pa', 'Volume: 65dB', 'Robot Water Tank Capacity: 270ml (Q7 TF), 280ml (Q7 TF+)', 'Runtime: 150min', 'Dual Anti-Tangle System / advanced Dual Anti-Tangle Technology'. The claim is phrased as an attribution of a manufacturer declaration, which is what the source is."
+    },
+    "identity_sku": {
+      "result": "pass_with_caveat",
+      "detail": "Page title 'Roborock Q7 TF+ – Roborock Singapore'; the SPECIFICATIONS and FEATURES blocks are headed 'Q7 TF & Q7 TF+' and cover BOTH models jointly. Only dustbin (200 ml for TF+), water tank (280 ml for TF+) and dock dimensions are model-split; 10000 Pa, 65 dB, 150 min and 3200 mAh are series-level values not individually attributed to Q7 TF+. Attribution is acceptable, model-specificity is not."
+    },
+    "price_currency": {
+      "result": "not_applicable",
+      "detail": "No price claim. Note for TCO hygiene: the same page lists SGD prices (og:price:currency SGD, storefront prices such as $999.90/$699.90); those figures must never be mixed into the UAH budget comparison."
+    },
+    "availability": {
+      "result": "not_applicable",
+      "detail": "Page advertises 'Ready Stock / Seller based Locally, Delivers within Singapore Regions' - a Singapore availability statement with no bearing on the Ukrainian offer."
+    },
+    "geography": {
+      "result": "pass_with_caveat",
+      "detail": "The source is a country storefront (roborock.sg, Shopify store country SG, SGD), not a region-neutral global page; the claim's applicability.region 'Global' overstates it. Same page is internally inconsistent on warranty (meta description '2 Years Official Warranty' vs body '1 Year Official Warranty') and lists plug 'Q7 TF EU 2Pin, Q7 TF+ 3Pin'. It therefore proves manufacturer spec declarations only, and does NOT establish that the Ukrainian Citrus unit is the same regional variant, nor UA warranty/service (U-004 correctly left open)."
+    },
+    "specs_and_conditions": {
+      "result": "pass_with_caveat",
+      "detail": "Declared values reproduced verbatim from primary source; the page states no test mode, no unit weighting (e.g. dB(A)), no measurement standard (e.g. IEC 60312-1) and no per-mode runtime for the 65 dB / 150 min figures. Treat as marketing-grade manufacturer declarations."
+    },
+    "noise_comparability": {
+      "result": "pass",
+      "detail": "The claim itself makes no comparison. The 65 dB value is a condition-free manufacturer figure and must not be ranked against the retailer-declared 70 dB for H40 - see C-021."
+    },
+    "tco_arithmetic": {
+      "result": "not_applicable",
+      "detail": "No monetary content."
+    },
+    "unknown_costs": {
+      "result": "pass",
+      "detail": "No cost asserted or zeroed."
+    },
+    "recommendation_scope": {
+      "result": "pass_with_caveat",
+      "detail": "Supports 'Q7 TF+ declares anti-tangle and mopping within budget analysis' only. Long-hair performance in a 48 m2 laminate/tile flat remains manufacturer claim, not measurement (U-001 / report residual risk)."
+    }
+  },
+  "independent_source_ids": [],
+  "independent_evidence_ids": [],
+  "source_checks": [
+    {
+      "url": "raw/sources/S-002.html (archived capture of https://www.roborock.sg/products/q7-tf-plus)",
+      "checked_at": "2026-11-30T09:24:30Z",
+      "result": "ok",
+      "detail": "sha256 recomputed, matches manifest (3d3d657c...f7f0). 100,000-character truncation, but the SPECIFICATIONS block with 65 dB / 150 min / 280 ml / 10000 Pa is inside the captured portion."
+    },
+    {
+      "url": "https://www.roborock.sg/products/q7-tf-plus",
+      "checked_at": "2026-11-30T09:26:57Z",
+      "result": "blocked_then_ok_via_browser",
+      "detail": "curl HTTP 429 then HTTP 403 ('Verifying your connection...' challenge, 13,077 bytes). Re-opened in the DeepAI Code collaborative browser at ~09:27:30Z: HTTP-level load succeeded, document.title 'Roborock Q7 TF+ – Roborock Singapore', rendered text confirms all five values verbatim plus SG delivery/warranty/plug lines."
+    }
+  ],
+  "archive_artifact_verification": {
+    "raw_files_checked": [
+      "raw/sources/S-002.html"
+    ],
+    "sha256_match": true,
+    "detail": "sha256 of each archived raw capture recomputed and compared with sources.jsonl/manifest.json."
+  },
+  "notes": "Confirmed as a manufacturer-declaration claim, with two scope corrections the operator should carry into claims.jsonl: (1) region is 'Singapore storefront / global brand declaration', not 'Global' warranty applicability; (2) 10,000 Pa, 65 dB and 150 min are declared for 'Q7 TF & Q7 TF+' jointly, so they are not Q7 TF+-exclusive measurements. No independent measurement exists; noise and long-hair performance remain declared values.",
+  "single_source_rationale": "Manufacturer's own product page is authoritative for what the manufacturer declares; no second manufacturer source is needed for a declaration-attribution claim. Independent corroboration of the values themselves does not exist and was not claimed."
+}

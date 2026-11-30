@@ -1,0 +1,106 @@
+{
+  "claim_id": "C-032",
+  "claim_statement": "The saved Citrus HTML fetched at 2026-11-30T10:53:33Z says Q7 TF+ White 1141767 is schema.org/OutOfStock and lists 8,499 UAH; HTTP 200, body truncated at 100,000 characters.",
+  "claim_scope": "Citrus Q7 TF+ White, saved raw HTML, 2026-11-30T10:53:33Z",
+  "evidence_ids": [
+    "E-006"
+  ],
+  "decision": "confirm",
+  "reviewer_id": "reviewer:deepseek-v4.1-flash:m2-fresh-2026-11-30T11:12:35Z",
+  "reviewer_session_id": "cf1ab972-f776-4bc7-9d63-e79350abfd97",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "reviewer_model": "deepai/deepseek-v4.1-flash",
+  "reviewer_environment": "DeepAI Code fresh-context reviewer session (no researcher conversation copied); Windows 10 Pro; PowerShell 5.1 and Node.js; read-only inspection of pilots/EH-LIVE-001-M2; SHA-256 recomputed with Get-FileHash; raw HTML parsed locally with JavaScript; no live web fetch, no checkout, no reservation and no purchase.",
+  "reviewed_at": "2026-11-30T11:18:30Z",
+  "checked_at": "2026-11-30T11:20:36Z",
+  "checks": {
+    "identity": {
+      "result": "pass",
+      "detail": "The saved body's JSON-LD Product name is 'Робот-пилосос Roborock Q7 TF+ 1141767 White'; title and og:title also carry 1141767 White. JSON-LD sku/mpn is 794399, so 1141767 is a retailer-listing string, not a manufacturer SKU. The claim's identity wording matches the saved page."
+    },
+    "price_currency": {
+      "result": "pass",
+      "detail": "offers.price = 8499, priceCurrency = UAH, seller = 'Цитрус'. The price is exactly the claimed 8,499 UAH. offers.priceValidUntil = 2026-11-30; this is a listed price, not a checkout or payable price."
+    },
+    "availability": {
+      "result": "pass",
+      "detail": "offers.availability = 'http://schema.org/OutOfStock'. No InStock value is present in the saved body. This directly supports the OutOfStock part of C-032."
+    },
+    "page_state_literal": {
+      "result": "pass",
+      "detail": "The truncated body contains schema.org/OutOfStock but not the literal UI strings 'OUT_OF_STOCK' or 'Немає в наявності' (0 matches). During this review the operator updated E-006 (11:14:49Z) to state exactly that: JSON-LD OutOfStock is present, the literal UI strings are not. C-032 relies only on the JSON-LD value, so no defect remains."
+    },
+    "http_status": {
+      "result": "pass_with_caveat",
+      "detail": "sources.jsonl S-006 and E-006 record HTTP 200; no separate HTTP header artifact exists and the body cannot prove its own status code. The claim's HTTP 200 is supported by archive metadata, not independently reproducible from the saved HTML."
+    },
+    "truncation": {
+      "result": "pass",
+      "detail": "The file is exactly 100,000 UTF-16 code units (JavaScript string length) and 117,395 UTF-8 bytes; it ends mid-attribute in an anchor href, confirming truncation. The complete JSON-LD Product/offers block lies inside the captured 100,000-character prefix."
+    },
+    "captured_at": {
+      "result": "pass_with_caveat",
+      "detail": "sources.jsonl S-006 gives request_started_at 2026-11-30T10:53:32Z and captured_at 2026-11-30T10:53:33Z, with captured_at_precision=exact. The body carries no server timestamp, so the time is archive metadata, not an independently provable event time."
+    },
+    "decision_relevance": {
+      "result": "pass",
+      "detail": "Supports O-001.purchase_readiness.availability=out_of_stock and purchase_ready=false. It does not support using the 8,499 UAH price as a currently payable price or as a buy authorization."
+    }
+  },
+  "independent_source_ids": [],
+  "independent_evidence_ids": [],
+  "source_checks": [
+    {
+      "url": "raw/availability/2026-11-30T105333Z-citrus-q7-white.html",
+      "checked_at": "2026-11-30T11:18:30Z",
+      "result": "ok",
+      "detail": "SHA-256 recomputed = 5a27f112f1a09a15d81e80f51e292432906666e6544893732269e29e49a11bde, matching sources.jsonl S-006.artifact_sha256. Length 100,000 code units / 117,395 bytes. JSON-LD confirms Q7 TF+ White 1141767, 8499 UAH, OutOfStock."
+    },
+    {
+      "url": "sources.jsonl S-006; evidence.jsonl E-006",
+      "checked_at": "2026-11-30T11:18:30Z",
+      "result": "pass_with_caveat",
+      "detail": "Locator, exact capture time, HTTP 200, truncation policy and price agree. E-006 now explicitly distinguishes the JSON-LD OutOfStock value from the absent literal UI-state strings, and notes that HTTP 200 is archive metadata with no header artifact. The earlier wording caveat has been corrected."
+    },
+    {
+      "url": "manifest.json artifacts[]",
+      "checked_at": "2026-11-30T11:20:36Z",
+      "result": "pass",
+      "detail": "manifest.json now lists raw/availability/2026-11-30T105333Z-citrus-q7-white.html with the same SHA-256 as sources.jsonl; the earlier omission was repaired during review."
+    }
+  ],
+  "archive_artifact_verification": {
+    "raw_files_checked": [
+      "raw/availability/2026-11-30T105333Z-citrus-q7-white.html"
+    ],
+    "sha256_match": true,
+    "sha256_details": [
+      {
+        "path": "raw/availability/2026-11-30T105333Z-citrus-q7-white.html",
+        "recomputed": "5a27f112f1a09a15d81e80f51e292432906666e6544893732269e29e49a11bde",
+        "sources_jsonl": "5a27f112f1a09a15d81e80f51e292432906666e6544893732269e29e49a11bde",
+        "manifest": "5a27f112f1a09a15d81e80f51e292432906666e6544893732269e29e49a11bde"
+      }
+    ],
+    "manifest_listed": true,
+    "manifest_match": true,
+    "detail": "The raw file hash matches sources.jsonl and manifest.json (manifest regenerated 2026-11-30T11:19:12Z). The archive now lists the raw availability capture and its hash.",
+    "manifest_reverified_at": "2026-11-30T11:20:36Z"
+  },
+  "status_recommendation": "VERIFIED as scoped; keep HTTP 200 labelled metadata-only.",
+  "notes": "Confirmed as scoped. The operator corrected E-006 during this review (11:14:49Z) so that it no longer implies a literal page-state string in the truncated body. Set C-032 to VERIFIED and keep HTTP 200 labelled as metadata-only. Do not reuse the old S-001 capture time or page hash for this observation.",
+  "post_review_archive_changes": [
+    {
+      "at": "2026-11-30T11:14:49Z",
+      "artifact": "evidence.jsonl E-006",
+      "change": "Reworded to state that only the JSON-LD OutOfStock value is in the truncated body, not the literal UI strings; HTTP 200 labelled archive metadata."
+    },
+    {
+      "at": "2026-11-30T11:19:12Z",
+      "artifact": "manifest.json",
+      "change": "Regenerated with 38 artifacts, including the raw availability captures; all data-artifact hashes match disk."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "validator": "Engineer Hunter P2 Pilot Validator",
+  "validator_version": "2.2.0",
+  "schema_version": "2.1",
+  "support_scope": "P2_READY_DEVICE_PILOT",
+  "profile": "P2",
+  "final_gate": "PARTIAL",
+  "structural_status": "PASS",
+  "decision_status": "PRELIMINARY",
+  "action_gate": "requires_owner_decision",
+  "counts": {
+    "sources": 7,
+    "evidence": 7,
+    "claims": 12,
+    "unknowns": 5,
+    "options": 3
+  },
+  "errors": [],
+  "warnings": [],
+  "partial_reasons": [
+    "sources.S-005 is stale; decision cannot claim freshness",
+    "claims.C-010: decision claim is PARTIALLY_VERIFIED",
+    "claims.C-031: decision claim is PARTIALLY_VERIFIED",
+    "decision claim C-031 is PARTIALLY_VERIFIED",
+    "decision is PRELIMINARY; owner action remains open"
+  ]
+}

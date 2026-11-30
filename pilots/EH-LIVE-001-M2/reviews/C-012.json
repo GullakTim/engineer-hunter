@@ -1,0 +1,84 @@
+{
+  "claim_id": "C-012",
+  "claim_statement": "Enko lists Xiaomi Robot Vacuum H40 at 10,212 UAH, in stock, with declared 70 dB, 0.4 L dust capacity and 180 min runtime.",
+  "claim_scope": "Enko offer, 2026-11-30",
+  "evidence_ids": [
+    "E-003"
+  ],
+  "decision": "confirm",
+  "reviewer_id": "reviewer:qwen-3.8-flash:fresh-2026-11-30T09:23:58Z",
+  "reviewer_session_id": "01a22bc4-aac5-752b-a94d-579aed37dc09",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "reviewer_model": "deepai/qwen-3.8-flash",
+  "reviewer_environment": "DeepAI Code app-owned subagent; Windows 10; fresh context (session started 2026-11-30T09:23:58Z, no prior conversation copied); web_fetch = curl over HTTPS (citrus.ua, enko.ua, mi.com) plus the DeepAI Code collaborative browser tab for www.roborock.sg, which returned HTTP 429/403 to curl; local archive reads and sha256 recomputation with Python 3.12.8.",
+  "reviewed_at": "2026-11-30T09:33:00Z",
+  "checked_at": "2026-11-30T09:33:00Z",
+  "checks": {
+    "claim_statement": {
+      "result": "pass",
+      "detail": "Every element (price, stock, three retailer-declared specs) is present in the archived capture and reproduced live on the same date."
+    },
+    "identity_sku": {
+      "result": "pass",
+      "detail": "Live JSON-LD: name 'Робот пилосос Xiaomi Robot Vacuum H40', sku 702965 ('Код товару 702 965'), mpn 'Robot Vacuum H40', brand Xiaomi. Cross-checked against the Xiaomi global spec page: robot 340x340x97 mm, dock 340x160x326 mm, 5200 mAh, 70 W rated power, 3.64 kg, 210 ml water tank, anti-tangle side brush + charging & mop-cleaning dock - all consistent, so the listing is the same model. Caveat: gtin12 '001012503107' looks like a placeholder rather than a real Xiaomi barcode; do not use it as identity proof."
+    },
+    "price_currency": {
+      "result": "pass",
+      "detail": "Archived price '10212.00' UAH; live re-fetch 09:26:28Z still priceCurrency UAH / price 10212.00, title and meta 'купити за 10 212 ₴'."
+    },
+    "availability": {
+      "result": "pass",
+      "detail": "Archived availability https://schema.org/InStock; live page unchanged (InStock, meta 'В наявності'). Time-sensitive assertion reproduced within the same day, which is exactly what C-010 failed."
+    },
+    "geography": {
+      "result": "pass",
+      "detail": "enko.ua, 'Доставка по Україні, самовивіз у Кривому Розі'; MerchantReturnPolicy applicableCountry UA with a 14-day free-return window and a 12-month WarrantyPromise in JSON-LD. Region 'UA' correct. Warranty duration is retailer-declared only - not manufacturer-confirmed for the buyer's case, so U-004 stays open."
+    },
+    "specs_and_conditions": {
+      "result": "pass_with_caveat",
+      "detail": "additionalProperty in the archived and live JSON-LD: 'Рівень шуму 70 дБ', 'Ємність пилозбірника 0,4 л', 'Час роботи на одному заряді 180 хв'. No measurement conditions/mode given. Two retailer data-quality defects noted for the record: suction listed as 'Потужність всмоктування 10 000 Вт' (watts instead of Pa, unit error) and the implausible gtin12; neither is used by any claim."
+    },
+    "noise_comparability": {
+      "result": "pass",
+      "detail": "The claim reports 70 dB as a retailer declaration. Independent counter-check: the Xiaomi H40 manufacturer specification page contains no decibel figure at all (0 matches for dB in both archived and live captures), so 70 dB is single-sourced to the retailer."
+    },
+    "tco_arithmetic": {
+      "result": "pass",
+      "detail": "10,212 UAH is the figure carried into O-002 cost_model; recomputed lower bound equals 10,212 UAH; inside the 12,000 UAH budget."
+    },
+    "unknown_costs": {
+      "result": "pass",
+      "detail": "Claim carries no consumables/repair component; options.json keeps those as unknown U-002 rather than zero."
+    },
+    "recommendation_scope": {
+      "result": "pass",
+      "detail": "Supports 'H40 is currently a purchasable in-budget option'. It does not support any superiority claim over Q7 TF+."
+    }
+  },
+  "independent_source_ids": [],
+  "independent_evidence_ids": [],
+  "source_checks": [
+    {
+      "url": "raw/sources/S-003.html (archived capture of https://enko.ua/p/robot-pilosos-xiaomi-robot-vacuum-h40)",
+      "checked_at": "2026-11-30T09:24:30Z",
+      "result": "ok",
+      "detail": "sha256 recomputed, matches manifest (67158949...befc). NOTE: sources.jsonl locator for S-003 is malformed - 'https://https://enko.ua/p/robot-pilosos-xiaomi-robot-vacuum-h40' - the working URL is the one recorded here. Capture truncated at 100,000 characters."
+    },
+    {
+      "url": "https://enko.ua/p/robot-pilosos-xiaomi-robot-vacuum-h40",
+      "checked_at": "2026-11-30T09:26:28Z",
+      "result": "ok",
+      "detail": "curl HTTP 200, 814,883 bytes. Price 10212.00 UAH, InStock, 70 дБ, 0,4 л, 180 хв, 210 мл, 12-month warranty, UA return policy - all reproduced."
+    }
+  ],
+  "archive_artifact_verification": {
+    "raw_files_checked": [
+      "raw/sources/S-003.html"
+    ],
+    "sha256_match": true,
+    "detail": "sha256 of each archived raw capture recomputed and compared with sources.jsonl/manifest.json."
+  },
+  "notes": "Confirmed. The claim is scoped as a retailer declaration and the retailer page reproduces under live re-fetch the same day. Residual limits: prices/stock are point-in-time and not reserved; the three technical values are Enko's own table, not manufacturer or measured data (Xiaomi publishes no dB value); gtin and the suction unit on the retailer page are unreliable, so identity rests on model name plus matching physical dimensions/battery/tank."
+}

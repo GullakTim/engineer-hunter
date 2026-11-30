@@ -1,0 +1,90 @@
+{
+  "claim_id": "C-010",
+  "claim_statement": "Citrus lists Roborock Q7 TF+ White (1141767) at 8,499 UAH with schema.org InStock on the capture date.",
+  "claim_scope": "Citrus offer, 2026-11-30",
+  "evidence_ids": [
+    "E-001"
+  ],
+  "decision": "reject",
+  "reviewer_id": "reviewer:qwen-3.8-flash:fresh-2026-11-30T09:23:58Z",
+  "reviewer_session_id": "01a22bc4-aac5-752b-a94d-579aed37dc09",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "reviewer_model": "deepai/qwen-3.8-flash",
+  "reviewer_environment": "DeepAI Code app-owned subagent; Windows 10; fresh context (session started 2026-11-30T09:23:58Z, no prior conversation copied); web_fetch = curl over HTTPS (citrus.ua, enko.ua, mi.com) plus the DeepAI Code collaborative browser tab for www.roborock.sg, which returned HTTP 429/403 to curl; local archive reads and sha256 recomputation with Python 3.12.8.",
+  "reviewed_at": "2026-11-30T09:33:00Z",
+  "checked_at": "2026-11-30T09:33:00Z",
+  "checks": {
+    "claim_statement": {
+      "result": "fail",
+      "detail": "Composite claim (identity + price + availability + 'on the capture date'). Price and identity components hold; the availability component does not survive same-day re-verification, and the temporal anchor is unreliable because sources.jsonl itself declares captured_at to be approximate archive-construction time."
+    },
+    "identity_sku": {
+      "result": "pass_with_caveat",
+      "detail": "Live page (09:26:26Z) and archived capture both title the product 'Robot-пилосос Roborock Q7 TF+ 1141767 White' (h1 identical). But JSON-LD sku=mpn=794399 (the Citrus item id used in the URL) and brand is spelled 'RoboRock'; the string 1141767 occurs only inside the retailer name string (35 occurrences in title/h1/meta/tags/analytics) and in no separate manufacturer-SKU field. Model identity is therefore confirmed at retailer-listing level, not against a manufacturer SKU/EAN cross-check."
+    },
+    "price_currency": {
+      "result": "pass",
+      "detail": "Archived S-001.html JSON-LD: price 8499, priceCurrency UAH, seller 'Цитрус'. Live re-fetch at 09:26:26Z: price 8499 UAH still listed (embedded state shows {\"price\":8499,\"old\":14999,\"sale\":43,\"saleValue\":6500}). E-001 price/currency reproduced independently."
+    },
+    "availability": {
+      "result": "fail",
+      "detail": "Archived capture asserts http://schema.org/InStock. Live re-fetch of the SAME URL on the same calendar date (2026-11-30T09:26:26Z) returns availability http://schema.org/OutOfStock, page status {\"id\":4,\"type\":\"OUT_OF_STOCK\",\"description\":\"Немає в наявності\"}, and the meta description changed from 'Всього за 8499 грн!' to 'Повідомити про наявність' (notify me). The sibling colour variant Q7 TF+ Black 1141768 (sku 794400, 8499 UAH) is also OutOfStock at 09:30:40Z. The InStock state is thus neither reproducible nor timestamp-anchored and cannot be treated as a verified availability fact."
+    },
+    "geography": {
+      "result": "pass",
+      "detail": "Citrus is a Ukrainian retailer: og:locale uk-UA, title 'в Києві та Україні', delivery/self-pickup in Ukraine. Region 'UA' is correct."
+    },
+    "specs_and_conditions": {
+      "result": "not_applicable",
+      "detail": "C-010 asserts no technical specification. Related risk noted: the offer's own priceValidUntil = 2026-11-30 equals the capture date, so the quoted price carried no guaranteed validity past that day."
+    },
+    "noise_comparability": {
+      "result": "not_applicable",
+      "detail": "No noise value in this claim."
+    },
+    "tco_arithmetic": {
+      "result": "pass",
+      "detail": "The 8,499 UAH figure that C-020/C-021 use is corroborated by this source (listed price), so rejecting the availability assertion does not invalidate the arithmetic; it only makes the figure non-purchasable today."
+    },
+    "unknown_costs": {
+      "result": "pass",
+      "detail": "Claim introduces no cost component and zeroes nothing."
+    },
+    "recommendation_scope": {
+      "result": "fail",
+      "detail": "C-010 is decision_relevant and is the sole basis of O-001 'buy Q7 TF+ now at Citrus'. Because availability failed on re-check, decision.json condition K-002 ('Citrus confirms ... in stock') is NOT satisfied as of 2026-11-30T09:30Z; O-001 stays a preliminary lead."
+    }
+  },
+  "independent_source_ids": [],
+  "independent_evidence_ids": [],
+  "source_checks": [
+    {
+      "url": "raw/sources/S-001.html (archived capture of https://citrus.ua/roboty-uborshhiki/robot-pilosos-roborock-q7-tfplus-white-794399.html)",
+      "checked_at": "2026-11-30T09:24:30Z",
+      "result": "ok",
+      "detail": "Artifact sha256 recomputed and matches manifest/sources.jsonl (91da2a88...5e01). JSON-LD: price 8499 UAH, availability http://schema.org/InStock, priceValidUntil 2026-11-30, sku/mpn 794399. File truncated at 100,000 characters (coverage=partial)."
+    },
+    {
+      "url": "https://citrus.ua/roboty-uborshhiki/robot-pilosos-roborock-q7-tfplus-white-794399.html",
+      "checked_at": "2026-11-30T09:26:26Z",
+      "result": "price_ok_availability_contradicted",
+      "detail": "curl HTTP 200, 480,513 bytes. price 8499 UAH unchanged; availability now http://schema.org/OutOfStock; UI status OUT_OF_STOCK 'Немає в наявності'; meta text switched to 'Повідомити про наявність'."
+    },
+    {
+      "url": "https://citrus.ua/roboty-uborshhiki/robot-pilosos-roborock-q7-tfplus-black-794400.html",
+      "checked_at": "2026-11-30T09:30:40Z",
+      "result": "out_of_stock",
+      "detail": "curl HTTP 200. Q7 TF+ Black 1141768 (sku 794400) also 8499 UAH and OutOfStock, priceValidUntil 2026-11-30."
+    }
+  ],
+  "archive_artifact_verification": {
+    "raw_files_checked": [
+      "raw/sources/S-001.html"
+    ],
+    "sha256_match": true,
+    "detail": "sha256 of each archived raw capture recomputed and compared with sources.jsonl/manifest.json."
+  },
+  "notes": "Rejected as written, not dismissed: the Citrus listing does exist and does show 8,499 UAH (independently re-verified), but the claim bundles a stock assertion that a same-day re-fetch contradicts. The archive cannot show WHEN it fetched (captured_at = archive construction time, 'approximate'), so 'InStock on the capture date' is unverifiable as a dated fact. Recommended fix for the operator: split C-010 into a price/identity claim and a separate availability claim carrying an exact HTTP fetch timestamp and response hash, and re-anchor O-001 to K-002. Do not promote C-010 to VERIFIED; the decision stays PRELIMINARY and no purchase is authorised."
+}

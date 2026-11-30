@@ -1,0 +1,322 @@
+{
+  "schema_version": "2.1",
+  "validator_version": "2.2.0",
+  "skill_version": "1.5.0",
+  "research_id": "EH-LIVE-001-M2",
+  "researcher_id": "agent:deepseek-v4.1-flash",
+  "target": {
+    "name": "Robot vacuum for 48 m2 hard floors with long hair"
+  },
+  "created_at": "2026-11-30T07:58:34Z",
+  "updated_at": "2026-11-30T11:25:11Z",
+  "research_status": "PARTIAL",
+  "profile": "P2",
+  "support_scope": "P2_READY_DEVICE_PILOT",
+  "progress": {
+    "stage": "S6",
+    "completed_steps": [
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6"
+    ],
+    "remaining_steps": [],
+    "next_action": {
+      "type": "owner_decision",
+      "description": "Owner checks H40 stock and checkout price; if still InStock at 10,212 UAH, approve or decline purchase (D2). Do not substitute OutOfStock Q7; if H40 fails, return to owner or do_nothing."
+    },
+    "waiting_for_user": null,
+    "last_impact_id": null,
+    "stale_evidence_ids": [],
+    "updated_at": "2026-11-30T11:04:07Z"
+  },
+  "timestamp_policy": "Original S-001..S-004 capture times remain approximate and are not rewritten. M2 adds exact availability observations (S-005..S-007); S-006/S-007 retain saved raw HTML and SHA-256, while S-005 is a reviewer artifact without a raw body. Original brief-receipt and pipeline stage times remain unknown; M2 construction times are exact.",
+  "pipeline": [
+    {
+      "stage": "scope",
+      "status": "completed",
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Operator-provided live P2 brief; R2/E2; D1 choose_model; purchase remains D2. Exact time was not preserved; order only."
+    },
+    {
+      "stage": "plan",
+      "status": "completed",
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Planned current offers, anti-tangle/mop declarations, lower-bound TCO and a no-purchase baseline. Exact time was not preserved; order only."
+    },
+    {
+      "stage": "tool_preflight",
+      "status": "completed",
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Initial preflight checked web_fetch, Python and PowerShell. A separate fresh-context reviewer later re-opened the primary URLs and used a browser tab for roborock.sg; exact original stage times were not preserved."
+    },
+    {
+      "stage": "reconnaissance",
+      "status": "completed",
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Captured Citrus Q7, Roborock Q7, Enko H40 and Xiaomi H40 specs; 4 sources. Exact time was not preserved; order only."
+    },
+    {
+      "stage": "normalization",
+      "status": "completed",
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Normalized UAH prices, stock and declared specifications; recorded raw hashes. Exact time was not preserved; order only."
+    },
+    {
+      "stage": "analysis",
+      "status": "completed",
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "M2 distinguishes technical suitability, price leadership, actual availability, purchase readiness and final recommendation; TCO remains lower-bound; unknowns are not zero."
+    },
+    {
+      "stage": "claim_verification",
+      "status": "completed",
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "M2 split C-010 into C-030 (identity/price) and C-031..C-033 (historical/current availability); fresh-context review artifacts cover the new claims and the M2 decision. Original C-010 and its review remain unchanged as historical provenance."
+    },
+    {
+      "stage": "archive",
+      "status": "completed",
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Archived M2 as a separate directory; original EH-LIVE-001 archive and ZIP are preserved byte-for-byte. M2 manifest records original ZIP SHA-256 and migrated decision."
+    },
+    {
+      "stage": "report",
+      "status": "completed",
+      "started_at": null,
+      "finished_at": null,
+      "time_precision": "unknown",
+      "notes": "Owner-facing report updated with reviewer outcomes and the current Q7 OutOfStock limitation. Exact stage time was not preserved."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "analysis/availability.md",
+      "sha256": "c37de4a35112f6cb13f2908ce3b770a3e5bca3708bb2ca1bff40246fec824816",
+      "size_bytes": 3118
+    },
+    {
+      "path": "analysis/comparison.md",
+      "sha256": "2cb37adb4daab60b425104183b823dc6d35754df7935746f756ef2333aeb3f71",
+      "size_bytes": 957
+    },
+    {
+      "path": "analysis/tco.md",
+      "sha256": "37d59e5b9519da921f940c15e1b918403b108c42eef5a4819138e6ef541a573f",
+      "size_bytes": 736
+    },
+    {
+      "path": "brief.json",
+      "sha256": "34beb525eb860337f69b7879ff33f3c436aa0bcc1b9a4bdba1c46d75726c278e",
+      "size_bytes": 2590
+    },
+    {
+      "path": "claims.jsonl",
+      "sha256": "cc820e0a3ae40dda478bd8f8ea572b9dee473bca79b369e9cf1db74f4d72acee",
+      "size_bytes": 8924
+    },
+    {
+      "path": "coverage.json",
+      "sha256": "a39163f03f24964e4682e6772297ed2b9070f1289d315f79065c04aac43f5fd6",
+      "size_bytes": 3956
+    },
+    {
+      "path": "decision.json",
+      "sha256": "36d8eaecdc8aa93159fbf2a7e9d8781cb8831f7f6fca616d873521c2a8c8cd8d",
+      "size_bytes": 4725
+    },
+    {
+      "path": "evidence.jsonl",
+      "sha256": "e08e0b8f9f9f42aa23130acd8469ae44f51408264fb504456647d6a4b34c9da7",
+      "size_bytes": 3891
+    },
+    {
+      "path": "logs/run-metadata.md",
+      "sha256": "ca9e821089e61d75488a0a00c07b6d092ec0649cfd927f9055d5cc5e07adf2d4",
+      "size_bytes": 1103
+    },
+    {
+      "path": "MIGRATION.md",
+      "sha256": "d514f9a0607eb3018990d0f72f5e58db14ae0110c63cbc857b3225a0cc6b86e2",
+      "size_bytes": 3166
+    },
+    {
+      "path": "options.json",
+      "sha256": "efc09ebb5b10fa691357c89a1ce71fc2f8199400911cfe49cd48bfe124bada6c",
+      "size_bytes": 8135
+    },
+    {
+      "path": "plan.md",
+      "sha256": "40f6e028724fa8b58fe95962f5a1713f2e1023c898a428ab549854decad3dc08",
+      "size_bytes": 343
+    },
+    {
+      "path": "raw/availability/2026-11-30T105333Z-citrus-q7-white.html",
+      "sha256": "5a27f112f1a09a15d81e80f51e292432906666e6544893732269e29e49a11bde",
+      "size_bytes": 117395
+    },
+    {
+      "path": "raw/availability/2026-11-30T105333Z-enko-h40.html",
+      "sha256": "620a0c4e044ebdc4356de46be76dba76ffc3dc28ccf3351ad55a149ee23b98ed",
+      "size_bytes": 101913
+    },
+    {
+      "path": "raw/inputs/IN-001.txt",
+      "sha256": "a95af7782f33f1d12729deaea5c8722bd5a1b6b6fb861254856a034aaf480433",
+      "size_bytes": 342
+    },
+    {
+      "path": "raw/sources/S-001.html",
+      "sha256": "91da2a887849b0323cf7bbf164a52415f33946711361fc92cab4025f032a5e01",
+      "size_bytes": 117363
+    },
+    {
+      "path": "raw/sources/S-002.html",
+      "sha256": "3d3d657c6fe9b40054e22b88e3739050a64c3aeb755863456433ab0d557bf7f0",
+      "size_bytes": 100074
+    },
+    {
+      "path": "raw/sources/S-003.html",
+      "sha256": "67158949731b74bb187403356708b802aada3c74631afff379480a7443c7befc",
+      "size_bytes": 101913
+    },
+    {
+      "path": "raw/sources/S-004.html",
+      "sha256": "efef07ab3c782d99592fbfa8a95b186f764daa850aa6eff1f97703c4bac9c964",
+      "size_bytes": 91157
+    },
+    {
+      "path": "README.md",
+      "sha256": "cf31d5fb5a06adba0126fdd7fde5e8515f30e1918d824df2f43a23eb28745bb8",
+      "size_bytes": 1774
+    },
+    {
+      "path": "report.md",
+      "sha256": "488d677531bbc6a49b2ec08d76a6a6763a40b0ee3a5650214da97ed25b9ad6a0",
+      "size_bytes": 9648
+    },
+    {
+      "path": "reviews/C-010.json",
+      "sha256": "8783315095c710e703e961ffa028ff8d9080a6d1c42cd80bf90b0f1b8bea7293",
+      "size_bytes": 6820
+    },
+    {
+      "path": "reviews/C-011.json",
+      "sha256": "cf54c4936690d97bb559e8f6ce2978fce8f5ef13773313442ebcf3f42e890cb2",
+      "size_bytes": 6374
+    },
+    {
+      "path": "reviews/C-012.json",
+      "sha256": "353017bd494202e9af49b17430f727718d677cce1d89eba01f9b2cf0c8fde8de",
+      "size_bytes": 5914
+    },
+    {
+      "path": "reviews/C-013.json",
+      "sha256": "f155bb995b6645affd96a85fab768da749ac0188084b4daa89b60bf27db1e831",
+      "size_bytes": 5734
+    },
+    {
+      "path": "reviews/C-020.json",
+      "sha256": "df2dc9faaf5e3cc38ee3269c297e2ae126ca9d8383d7502a2549ccb2f799d48b",
+      "size_bytes": 5647
+    },
+    {
+      "path": "reviews/C-021.json",
+      "sha256": "c838e89956d9e8969be3a216e9d00dac708c78038d00afb3191145dbd6e03707",
+      "size_bytes": 5942
+    },
+    {
+      "path": "reviews/C-030.json",
+      "sha256": "79c695e365add5c06ec5356f45765bf75d747813f1e79a3e80de1e3024f70dd2",
+      "size_bytes": 6342
+    },
+    {
+      "path": "reviews/C-031.json",
+      "sha256": "54b651c0bf4e779de8d4c57fc4c18a9be5ab35b0a0d147d3e7272a4842299bea",
+      "size_bytes": 6501
+    },
+    {
+      "path": "reviews/C-032.json",
+      "sha256": "22b92c80f0ae7814c4eee5bba783c2a51fca12c823d8ba4b4c28da1151308192",
+      "size_bytes": 6691
+    },
+    {
+      "path": "reviews/C-033.json",
+      "sha256": "ab89d8819cbf8d639cd9a78df63a603edec63f4167ce79e24499d2f3bce636fd",
+      "size_bytes": 6314
+    },
+    {
+      "path": "reviews/DECISION.json",
+      "sha256": "902192397ab966bb5ad649f862b3fd781e4b44237d92cafe9c592da61519544a",
+      "size_bytes": 11651
+    },
+    {
+      "path": "reviews/INTEGRATION.md",
+      "sha256": "bae849e56f385bd6798e3c4c9c45b57b5857d6834a8a422f5c8f14bca6a7d653",
+      "size_bytes": 1910
+    },
+    {
+      "path": "reviews/M2-REVIEW.md",
+      "sha256": "357252ccf628092b87b44e40fc733890a4e5c4557e1fe8cbaea7c475f0606028",
+      "size_bytes": 11056
+    },
+    {
+      "path": "reviews/README.md",
+      "sha256": "e1433e8661a0bb0be8fbf2f12ae8defba9b54625c1f1969108545a2b89f1e315",
+      "size_bytes": 14492
+    },
+    {
+      "path": "sources.jsonl",
+      "sha256": "9767c50ca321e4209a96724a9d1eb44ca5d76c0dcb4887557aa51b1b408bc36b",
+      "size_bytes": 6275
+    },
+    {
+      "path": "tool-preflight.json",
+      "sha256": "955b7daf9f6924ea98b4b4718aaf2df27d5e5d28965f5c4928c81014616b52cf",
+      "size_bytes": 2442
+    },
+    {
+      "path": "unknowns.jsonl",
+      "sha256": "6a26654fff05c0693b72b745da597a61457e7b45b5e68456beb84cc2061d815f",
+      "size_bytes": 1294
+    }
+  ],
+  "migration": {
+    "migration_version": "2.2.0",
+    "migrated_archive": "EH-LIVE-001-M2",
+    "source_archive": "EH-LIVE-001",
+    "source_archive_path": "pilots/EH-LIVE-001",
+    "source_zip_path": "pilots/EH-LIVE-001.zip",
+    "source_zip_sha256": "a9dde040ccb70ffbe3df02042a907b872cfbcda8751c627c06c2436998451744",
+    "source_decision_sha256": "888866ccfca5b753de093fe09146e31deaaace7dc64c6163281d8ffc93fc6aac",
+    "source_review_c010_sha256": "8783315095c710e703e961ffa028ff8d9080a6d1c42cd80bf90b0f1b8bea7293",
+    "source_preserved": true,
+    "reason": "C-010 conflated price/identity with availability; the structured decision treated O-001 as both price leader and buy target despite OutOfStock.",
+    "changes": [
+      "split price/identity and availability into C-030..C-033",
+      "added exact-time availability evidence with raw artifacts only where saved",
+      "added purchase_readiness and price_leader_option_id",
+      "made leading/action/chosen availability-aware",
+      "recorded original ZIP provenance"
+    ]
+  }
+}

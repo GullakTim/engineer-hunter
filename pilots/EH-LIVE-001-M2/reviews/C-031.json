@@ -1,0 +1,98 @@
+{
+  "claim_id": "C-031",
+  "claim_statement": "A fresh-context reviewer observed the same Citrus URL return schema.org/OutOfStock for Q7 TF+ White 1141767 at 2026-11-30T09:26:26Z; raw HTML and HTTP status were not preserved.",
+  "claim_scope": "Historical availability observation, Citrus Q7 TF+ White, 2026-11-30T09:26:26Z",
+  "evidence_ids": [
+    "E-005"
+  ],
+  "decision": "confirm",
+  "reviewer_id": "reviewer:deepseek-v4.1-flash:m2-fresh-2026-11-30T11:12:35Z",
+  "reviewer_session_id": "cf1ab972-f776-4bc7-9d63-e79350abfd97",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "reviewer_model": "deepai/deepseek-v4.1-flash",
+  "reviewer_environment": "DeepAI Code fresh-context reviewer session (no researcher conversation copied); Windows 10 Pro; PowerShell 5.1 and Node.js; read-only inspection of pilots/EH-LIVE-001-M2; SHA-256 recomputed with Get-FileHash; raw HTML parsed locally with JavaScript; no live web fetch, no checkout, no reservation and no purchase.",
+  "reviewed_at": "2026-11-30T11:18:30Z",
+  "checked_at": "2026-11-30T11:18:30Z",
+  "checks": {
+    "claim_statement": {
+      "result": "pass",
+      "detail": "reviews/C-010.json source_checks records a live re-fetch of the same Citrus URL at 2026-11-30T09:26:26Z and states: availability detail 'http://schema.org/OutOfStock', page status {id:4, type:OUT_OF_STOCK, description:Немає в наявності}, price 8499 UAH still listed. The observation is exactly what the artifact records."
+    },
+    "provenance_depth": {
+      "result": "pass_with_caveat",
+      "detail": "S-005 is the review artifact reviews/C-010.json, not a page capture. There is no raw HTML body, no body hash and no archived HTTP header block. The claim proves the reviewer's recorded observation, not a reproducible response."
+    },
+    "http_status_provenance": {
+      "result": "pass_with_caveat",
+      "detail": "S-005 initially set http_status=null while C-010's prose recorded 'curl HTTP 200, 480,513 bytes'. During this review the operator updated S-005 (11:14:39Z) to add http_status_provenance='C-010 review prose only; no archived HTTP header or body' and to keep http_status=null because no status/header artifact exists. That reconciles the record: the status value is a prose observation, not a preserved HTTP artifact. C-031's 'HTTP status were not preserved' is accurate at artifact level and must not be read as a reproducible capture."
+    },
+    "timestamp": {
+      "result": "pass",
+      "detail": "2026-11-30T09:26:26Z appears verbatim in C-010 source_checks, S-005 and E-005. It is a historical observation time, not a re-used approximate archive-construction time and not a new observation."
+    },
+    "no_reproducibility_upgrade": {
+      "result": "pass",
+      "detail": "C-031 explicitly says raw HTML and status were not preserved, limits applicability.status to historical, and points current availability to C-032. It does not claim a saved body, hash, header dump or current stock."
+    },
+    "independence": {
+      "result": "pass_with_caveat",
+      "detail": "The observation comes from the same URL and same prior reviewer session as C-010; it is a repeat observation, not an independent source. independent_source_ids/evidence_ids are correctly empty."
+    },
+    "decision_relevance": {
+      "result": "pass",
+      "detail": "Supports the OutOfStock history used to keep O-001 out of the buy target. It is not used as current availability; O-001's purchase_readiness is grounded in C-032."
+    }
+  },
+  "independent_source_ids": [],
+  "independent_evidence_ids": [],
+  "source_checks": [
+    {
+      "url": "reviews/C-010.json (M2 copy, historical review artifact for S-005)",
+      "checked_at": "2026-11-30T11:18:30Z",
+      "result": "ok",
+      "detail": "SHA-256 recomputed = 8783315095c710e703e961ffa028ff8d9080a6d1c42cd80bf90b0f1b8bea7293, matching sources.jsonl S-005.artifact_sha256 and MIGRATION.md. Artifact records the 09:26:26Z OutOfStock observation and 'curl HTTP 200, 480,513 bytes'."
+    },
+    {
+      "url": "pilots/EH-LIVE-001/reviews/C-010.json (original archive, read-only provenance)",
+      "checked_at": "2026-11-30T11:18:30Z",
+      "result": "ok",
+      "detail": "SHA-256 recomputed = 8783315095c710e703e961ffa028ff8d9080a6d1c42cd80bf90b0f1b8bea7293, byte-identical to the M2 copy. The original has not been rewritten."
+    },
+    {
+      "url": "sources.jsonl S-005; evidence.jsonl E-005",
+      "checked_at": "2026-11-30T11:18:30Z",
+      "result": "pass_with_caveat",
+      "detail": "S-005 locator, exact captured_at and freshness_status=stale agree with the historical scope. S-005 now explicitly records that HTTP 200 exists only in C-010 prose and that no raw body or header artifact was preserved; http_status remains null by design. The earlier metadata inconsistency has been corrected during review."
+    }
+  ],
+  "archive_artifact_verification": {
+    "raw_files_checked": [
+      "reviews/C-010.json"
+    ],
+    "raw_body_present": false,
+    "http_status_artifact_present": false,
+    "sha256_match": true,
+    "sha256_details": [
+      {
+        "path": "reviews/C-010.json",
+        "recomputed": "8783315095c710e703e961ffa028ff8d9080a6d1c42cd80bf90b0f1b8bea7293",
+        "sources_jsonl": "8783315095c710e703e961ffa028ff8d9080a6d1c42cd80bf90b0f1b8bea7293",
+        "manifest": "8783315095c710e703e961ffa028ff8d9080a6d1c42cd80bf90b0f1b8bea7293"
+      }
+    ],
+    "manifest_listed": true,
+    "manifest_match": true,
+    "detail": "The review artifact hash matches sources.jsonl and manifest.json. There is no raw Citrus body for the 09:26:26Z observation and no archived HTTP status line; only the C-010 prose record exists."
+  },
+  "status_recommendation": "PARTIALLY_VERIFIED — no upgrade. Do not use for current availability or purchase authorization.",
+  "notes": "Confirmed only as a historical, non-reproducible observation. The S-005 http_status provenance was clarified by the operator during this review (11:14:39Z); no further wording fix is required, but C-031 must remain PARTIALLY_VERIFIED and must never be used as current availability or as a saved page capture.",
+  "post_review_archive_changes": [
+    {
+      "at": "2026-11-30T11:14:39Z",
+      "artifact": "sources.jsonl S-005",
+      "change": "Added http_status_provenance and clarified capture_policy; http_status stays null. This directly resolves the metadata caveat in the earlier review draft."
+    }
+  ]
+}

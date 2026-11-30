@@ -1,0 +1,92 @@
+{
+  "schema_version": "2.1",
+  "decision_id": "DEC-001-M2",
+  "created_at": "2026-11-30T07:58:34Z",
+  "updated_at": "2026-11-30T11:17:07Z",
+  "status": "PRELIMINARY",
+  "mode": "action",
+  "outcome": "undecided",
+  "summary": "Preliminary recommendation: O-002 Xiaomi H40 at 10,212 UAH is the only purchase-ready active option in the saved 2026-11-30T10:53:33Z captures. O-001 Roborock Q7 TF+ remains the price leader at 8,499 UAH, but Citrus returned OutOfStock in both the 09:26:26Z review observation and the 10:53:33Z saved capture; price leadership is not availability or purchase readiness. H40 is not an automatic winner: its noise, consumables and Ukrainian service remain material Unknowns, and its availability is a snapshot, not a reservation. The owner decides; purchase is D2 and is not delegated.",
+  "chosen_option_id": null,
+  "leading_option_id": "O-002",
+  "confidence": "medium",
+  "decided_at": null,
+  "decision_right": {
+    "level": "D1",
+    "authority": "agent",
+    "basis": "owner_input",
+    "owner_input_id": "IN-001",
+    "scope": "choose_model",
+    "rationale": "The brief asks for a model recommendation within 12,000 UAH; it does not delegate purchase."
+  },
+  "action_authority": {
+    "level": "D2",
+    "authority": "owner",
+    "rationale": "Payment and order placement remain owner decisions."
+  },
+  "action_gate": "requires_owner_decision",
+  "action": {
+    "type": "buy",
+    "option_id": "O-002",
+    "currency": "UAH",
+    "upfront_action_cost": 10212,
+    "description": "Only after the owner approves and a fresh checkout-price/stock check: buy Xiaomi H40 at 10,212 UAH from Enko. Do not substitute the OutOfStock Q7 merely because it is cheaper; if H40 is no longer InStock or the price changes, return to the owner or do nothing."
+  },
+  "conditions": [
+    {
+      "condition_id": "K-001",
+      "text": "Owner explicitly approves the purchase and D2 order for O-002 Xiaomi H40 at the then-current checked price (10,212 UAH at the 2026-11-30T10:53:33Z capture).",
+      "status": "open",
+      "verification": "explicit owner confirmation; no order without it",
+      "owner_required": true
+    },
+    {
+      "condition_id": "K-002",
+      "text": "Enko confirms H40 is in stock and the checkout price is 10,212 UAH immediately before purchase. The 2026-11-30T10:53:33Z saved page returned InStock, but stock is not reserved and checkout was not performed.",
+      "status": "open",
+      "verification": "dated checkout or stock confirmation",
+      "owner_required": false,
+      "last_checked_at": "2026-11-30T10:53:33Z",
+      "observed_result": "schema.org/InStock in saved HTML; price 10,212 UAH; HTTP 200."
+    },
+    {
+      "condition_id": "K-003",
+      "text": "If H40 is no longer available or its price changes, do not silently substitute the OutOfStock Q7. Reassess Q7 only if a fresh capture shows it InStock; otherwise return to the owner or do nothing.",
+      "status": "open",
+      "verification": "fresh availability capture and owner confirmation",
+      "owner_required": true
+    }
+  ],
+  "blocking_unknown_ids": [
+    "U-001",
+    "U-002",
+    "U-005"
+  ],
+  "claim_ids": [
+    "C-030",
+    "C-031",
+    "C-032",
+    "C-033",
+    "C-011",
+    "C-012",
+    "C-013",
+    "C-020",
+    "C-021"
+  ],
+  "residual_risks": [
+    "O-001 is the price leader at 8,499 UAH but was OutOfStock at 09:26:26Z and 10:53:33Z; its price is not a currently payable price.",
+    "The archived C-010 capture said InStock while the same-day review and later saved capture said OutOfStock; the InStock value is historical and not used as current availability.",
+    "O-002 availability is a snapshot of a saved page, not a reservation; checkout and delivery were not tested.",
+    "O-002 is purchase-ready only against the declared mandatory requirements; noise, consumables and repair remain material Unknowns (U-001, U-002).",
+    "H40-specific Ukrainian warranty, return and service terms are unverified; this is a separate open Unknown (U-005), not covered by the Q7-scoped U-004.",
+    "Declared 65/70 dB are not comparable; no home noise measurement exists.",
+    "Long-hair performance is supported by manufacturer/retailer claims, not a home test.",
+    "The 1y/3y figures are lower bounds; consumables, energy and repair are not priced."
+  ],
+  "no_action_reason": "preliminary",
+  "leading_option_basis": "Only active buy option whose saved current capture is InStock and whose declared specifications pass the mandatory brief. O-001 remains price leader but is OutOfStock; H40 is not chosen and remains subject to owner D2 approval and open Unknowns.",
+  "price_leader_option_id": "O-001",
+  "review": {
+    "review_artifact_path": "reviews/DECISION.json"
+  }
+}

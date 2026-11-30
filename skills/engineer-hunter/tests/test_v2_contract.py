@@ -439,6 +439,15 @@ class V2ContractTests(unittest.TestCase):
         again = owner_input.record_owner_input(self.root, input_id='IN-002', kind='owner_answer', raw_text=answer)
         self.assertEqual(again['status'], 'unchanged')
 
+    def test_owner_input_accepts_legacy_schema_2_0(self):
+        for name in ('brief.json', 'manifest.json'):
+            path = self.root / name
+            value = load(path)
+            value['schema_version'] = '2.0'
+            dump(path, value)
+        result = owner_input.record_owner_input(self.root, input_id='IN-002', kind='owner_answer', raw_text='Legacy schema remains writable.')
+        self.assertEqual(result['status'], 'appended')
+
     def _owner_question(self):
         return {
             'question_id': 'Q-101', 'class': 'blocking', 'round': 'R0', 'status': 'waiting',
@@ -535,6 +544,155 @@ class V2ContractTests(unittest.TestCase):
                 Path('blocked/child.txt'): b'cannot write',
             })
         self.assertEqual(marker.read_text(encoding='utf-8'), 'before')
+
+    def _option(self, option_id):
+        options = load(self.root / 'options.json')
+        return options, next(row for row in options['options'] if row['option_id'] == option_id)
+
+    def _set_readiness(self, option_id, **changes):
+        options, option = self._option(option_id)
+        option['purchase_readiness'].update(changes)
+        dump(self.root / 'options.json', options)
+
+    def _sync_report(self):
+        decision = load(self.root / 'decision.json')
+        with (self.root / 'report.md').open('a', encoding='utf-8') as stream:
+            stream.write('\nDecision {0} status={1} action_gate={2} leading={3} chosen={4} action={5}.\n'.format(
+                decision['decision_id'], decision['status'], decision['action_gate'],
+                decision['leading_option_id'], decision['chosen_option_id'], decision['action']['type']))
+
+    def _preliminary_buy(self, option_id):
+        options, option = self._option(option_id)
+        decision = load(self.root / 'decision.json')
+        decision.update({
+            'status': 'PRELIMINARY',
+            'outcome': 'undecided',
+            'chosen_option_id': None,
+            'leading_option_id': option_id,
+            'no_action_reason': 'preliminary',
+            'action_gate': 'requires_owner_decision',
+        })
+        decision['action'] = {
+            'type': 'buy', 'option_id': option_id, 'currency': 'UAH',
+            'upfront_action_cost': option['cost_model']['upfront_action_cost'],
+            'description': 'Owner decides whether to buy after the current availability check.',
+        }
+        dump(self.root / 'decision.json', decision)
+        self._sync_report()
+
+    def _insufficient(self):
+        decision = load(self.root / 'decision.json')
+        decision.update({
+            'status': 'INSUFFICIENT', 'outcome': 'undecided',
+            'chosen_option_id': None, 'leading_option_id': None,
+            'no_action_reason': 'insufficient', 'action_gate': 'blocked',
+            'action': {'type': 'no_action', 'option_id': 'O-003', 'currency': 'UAH',
+                       'upfront_action_cost': 0, 'description': 'No purchase-ready option.'},
+        })
+        dump(self.root / 'decision.json', decision)
+        self._sync_report()
+
+    def test_out_of_stock_price_leader_cannot_be_the_buy_target(self):
+        self._set_readiness('O-001', availability='out_of_stock', purchase_ready=False,
+                            rationale='Current observation says OutOfStock; price remains comparable.')
+        self._preliminary_buy('O-001')
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        text = '\n'.join(result['errors'])
+        self.assertIn('purchase-ready', text)
+        self.assertIn('out_of_stock', text)
+
+        self._set_readiness('O-001', availability='out_of_stock', purchase_ready=False)
+        self._preliminary_buy('O-002')
+        result = self.validate()
+        self.assertEqual(result['errors'], [], result['errors'])
+        self.assertEqual(result['decision_status'], 'PRELIMINARY')
+
+    def test_unknown_availability_is_not_purchase_ready(self):
+        self._set_readiness('O-001', availability='out_of_stock', purchase_ready=False)
+        self._set_readiness('O-002', availability='unknown', availability_freshness='unknown',
+                            availability_checked_at=None, purchase_ready=False,
+                            rationale='No current check exists for this offer.')
+        self._preliminary_buy('O-002')
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertIn('purchase-ready', '\n'.join(result['errors']))
+
+        self._insufficient()
+        result = self.validate()
+        self.assertEqual(result['errors'], [], result['errors'])
+        decision = load(self.root / 'decision.json')
+        self.assertIsNone(decision['leading_option_id'])
+        self.assertEqual(decision['action']['type'], 'no_action')
+
+    def test_stale_availability_is_not_purchase_ready(self):
+        self._set_readiness('O-001', availability='out_of_stock', purchase_ready=False)
+        self._set_readiness('O-002', availability_checked_at='2026-11-20T12:00:00Z',
+                            availability_freshness='current', purchase_ready=True,
+                            rationale='Old observation treated as current by mistake.')
+        self._preliminary_buy('O-002')
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertIn('stale', '\n'.join(result['errors']).lower())
+
+        self._set_readiness('O-002', availability_freshness='stale', purchase_ready=False)
+        self._insufficient()
+        result = self.validate()
+        self.assertEqual(result['errors'], [], result['errors'])
+
+    def test_available_option_failing_mandatory_requirement_cannot_lead(self):
+        self._set_readiness('O-001', availability='out_of_stock', purchase_ready=False)
+        self._set_readiness('O-002', mandatory_requirements='fail', purchase_ready=True,
+                            rationale='The offer is in stock but fails a mandatory requirement.')
+        self._preliminary_buy('O-002')
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        text = '\n'.join(result['errors'])
+        self.assertIn('mandatory_requirements=pass', text)
+
+        self._set_readiness('O-002', mandatory_requirements='fail', purchase_ready=False)
+        self._insufficient()
+        result = self.validate()
+        self.assertEqual(result['errors'], [], result['errors'])
+
+    def test_available_option_passing_requirements_can_be_preliminary_leader(self):
+        self._set_readiness('O-001', availability='out_of_stock', purchase_ready=False)
+        self._set_readiness('O-002', availability='in_stock', availability_freshness='current',
+                            availability_checked_at='2026-11-29T12:00:00Z',
+                            mandatory_requirements='pass', purchase_ready=True)
+        self._preliminary_buy('O-002')
+        result = self.validate()
+        self.assertEqual(result['errors'], [], result['errors'])
+        self.assertEqual(result['structural_status'], 'PASS')
+        decision = load(self.root / 'decision.json')
+        self.assertEqual(decision['leading_option_id'], 'O-002')
+        self.assertEqual(decision['price_leader_option_id'], 'O-001')
+        self.assertEqual(decision['action']['option_id'], 'O-002')
+        self.assertEqual(decision['action_gate'], 'requires_owner_decision')
+
+    def test_no_purchase_ready_option_forbids_buy_action(self):
+        self._set_readiness('O-001', availability='out_of_stock', purchase_ready=False)
+        self._set_readiness('O-002', availability='out_of_stock', purchase_ready=False)
+        self._preliminary_buy('O-002')
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertIn('purchase-ready', '\n'.join(result['errors']))
+
+        self._insufficient()
+        result = self.validate()
+        self.assertEqual(result['errors'], [], result['errors'])
+        decision = load(self.root / 'decision.json')
+        self.assertIsNone(decision['leading_option_id'])
+        self.assertIsNone(decision['chosen_option_id'])
+        self.assertEqual(decision['action']['type'], 'no_action')
+
+    def test_price_leader_must_be_cheapest_active_buy_option(self):
+        decision = load(self.root / 'decision.json')
+        decision['price_leader_option_id'] = 'O-002'
+        dump(self.root / 'decision.json', decision)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertIn('price_leader_option_id', '\n'.join(result['errors']))
 
 
 if __name__ == '__main__':

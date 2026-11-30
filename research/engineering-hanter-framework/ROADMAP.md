@@ -45,11 +45,12 @@
 | Implementation Spec | BRIEF-AND-INTERVIEW-SPEC.md, редакция 5: подробный протокол Brief, owner inputs, вопросы, impact, достаточность, пауза/возобновление | PARTIAL относительно реализации |
 | Исследовательская база | RESEARCH-BASE.md — единый каталог источников и внутренних исследований; подробные исходные материалы сохранены в отдельных отчётах и пилотных архивах | DONE как начальный индекс; пополняется постоянно |
 | Engineer Hunter Skill | На рабочей ветке SKILL.md версии 1.5.0; канонический action/TCO-контракт синхронизирован с валидатором | FACT по файлу; качество поведения требует живых прогонов |
-| Валидатор P2 | protocol_v2.py, версия 2.1.0, область поддержки P2_READY_DEVICE_PILOT; усилены exactly-one purchase, bidirectional unknown-cost integrity, active `no_action`, timestamp ordering и запрет invented chronology | Узкий реализованный срез, не универсальная схема |
+| Валидатор P2 | protocol_v2.py, версия 2.2.0, схема 2.1 с legacy 2.0, область поддержки P2_READY_DEVICE_PILOT; усилены exactly-one purchase, bidirectional unknown-cost integrity, active `no_action`, timestamp ordering, purchase readiness/price leader и запрет invented chronology | Узкий реализованный срез, не универсальная схема |
 | Поддерживаемый профиль | Готовое физическое потребительское изделие, P2, R2/E2; без обязательных R3-компетенций, safety/legal и без P0/P1 | Ограничение текущей реализации |
-| Тестовый набор | 82 теста: 29 legacy + 40 v2-контрактных + 6 проверок реальных архивов + 7 live-archive; фактический прогон 2026-11-30, exit 0 | DONE для синтетического среза; live fresh-context review выполнен, но качество P2 полностью не подтверждено |
+| Тестовый набор | 90 тестов: 29 legacy + 48 v2-контрактных + 6 проверок реальных архивов + 7 live-archive; фактический прогон 2026-11-30, exit 0 | DONE для синтетического среза; live fresh-context review выполнен, но качество P2 полностью не подтверждено |
 | Первый пилот | pilots/EH-PILOT-001: исторический архив сохранён; pilots/EH-PILOT-001-M2 — миграционная копия с canonical decision/action/TCO; structural PASS, итог PARTIAL, Decision PRELIMINARY | PARTIAL (research) |
 | Второй clean-session архив | pilots/EH-CLEAN-E2E: исторический архив сохранён; pilots/EH-CLEAN-E2E-M2 — миграционная копия: 19 Sources, 19 Evidence, 21 Claims, 7 Unknowns, 3 Options; structural PASS, итог PARTIAL, Decision PRELIMINARY, action_gate requires_owner_decision | PARTIAL (research) |
+| Availability-aware миграция | pilots/EH-LIVE-001-M2: schema 2.1, 7 Sources, 7 Evidence, 12 Claims, 5 Unknowns, 3 Options; Q7 price leader/OutOfStock, H40 purchase-ready leader/InStock; structural PASS, итог PARTIAL, Decision PRELIMINARY; fresh-context internal review новых Claims/Decision | PARTIAL (research); M2 ZIP `487c43ec…`; original legacy ZIP `a9dde040…` неизменён |
 | Независимая свежая проверка второго архива | В архиве зафиксировано, что fresh-context reviewer был недоступен; полный непрерывный транскрипт диалога не сохранён, есть terminal summary и отдельный entry transcript первого пилота | NOT DONE |
 
 ### 2.2. Что именно доказывает второй пилот
@@ -78,11 +79,11 @@ Validation report показывает структурную целостнос
 
 | Дефект | Что изменено | Проверка |
 |---|---|---|
-| chosen/leading | Валидатор 2.1.0: `FINAL`/`CONDITIONAL` — только chosen; `PENDING`/`PRELIMINARY` — только leading, `outcome=undecided`, соответствующий `no_action_reason`; оба поля одновременно запрещены; добавлены отрицательные тесты. | `test_chosen_and_leading_cannot_be_the_same_option`, `test_preliminary_decision_cannot_claim_a_chosen_option`, `test_final_decision_records_only_the_chosen_option`, `test_final_requires_a_chosen_option` — OK |
+| chosen/leading | Валидатор 2.2.0: `FINAL`/`CONDITIONAL` — только chosen; `PENDING`/`PRELIMINARY` — только leading, `outcome=undecided`, соответствующий `no_action_reason`; оба поля одновременно запрещены; добавлены отрицательные тесты. | `test_chosen_and_leading_cannot_be_the_same_option`, `test_preliminary_decision_cannot_claim_a_chosen_option`, `test_final_decision_records_only_the_chosen_option`, `test_final_requires_a_chosen_option` — OK |
 | 0 dB / отсутствие данных | `do_nothing` не может иметь known performance attribute, числовой 0 dB, «guaranteed silence» или числовой TCO без измерения. В миграционных копиях — `attributes.status=unknown`, `tco_1y/3y=null`, `tco_completeness=unknown`, отдельный Unknown. | `test_do_nothing_cannot_claim_known_zero_noise`, `test_do_nothing_numeric_zero_total_is_rejected`; оригинал clean отклоняется по `guaranteed silence` — OK |
 | TCO | Компоненты `{name, kind, period, basis, amount|unknown_id}`; `tco_completeness`; детерминированный пересчёт 1y/3y, `price_uah`, `upfront_action_cost`; запрет ручной подмены и `Unknown=0`. | `test_tco_total_must_match_components`, `test_tco_component_change_requires_recalculated_total`, `test_unknown_cost_component_must_be_declared` — OK |
 | Action | Один контракт: `{type, option_id, currency, upfront_action_cost, description}`; `target`/`upfront_cost` — отклоняемые алиасы; действие сверяется с выбранным/ведущим вариантом и его cost model. Обновлены Skill, шаблоны, schema reference, architecture. | `test_action_uses_canonical_option_and_cost_fields`, `test_action_option_must_match_the_leading_option`, `test_noncanonical_decision_alias_is_rejected` — OK |
-| Историческая миграция | Оригиналы не изменялись. Созданы `EH-PILOT-001-M2` и `EH-CLEAN-E2E-M2` с новыми ID, `MIGRATION.md`, `manifest.migration`, source/migrated SHA-256; рекомендации и первичные captures сохранены. | `test_pilot_migration`: оба оригинала ожидаемо не проходят новый контракт, обе копии — structural PASS/PARTIAL; source and migrated ZIP hashes pinned — OK |
+| Историческая миграция | Оригиналы не изменялись. Созданы `EH-PILOT-001-M2` и `EH-CLEAN-E2E-M2` с новыми ID, `MIGRATION.md`, `manifest.migration`, source/migrated SHA-256; рекомендации и первичные captures сохранены. | `test_pilot_migration`: `EH-PILOT-001`/`EH-CLEAN-E2E` оригиналы ожидаемо не проходят новый контракт, обе 2.0-копии — structural PASS/PARTIAL; `EH-LIVE-001` остаётся legacy 2.0, его M2-ревизия проверена отдельно; source/migrated ZIP hashes pinned — OK |
 | Exactly-one purchase | Каждый активный вариант обязан иметь ровно один `kind=purchase` с `period=once`; отсутствие, дубль или другой период блокируются. | `test_purchase_component_is_required`, `test_exactly_one_purchase_component_is_required`, `test_purchase_component_period_must_be_once` — OK |
 | Unknown-cost integrity | `unknown_cost_ids` и `tco_components[].unknown_id` двусторонни; каждый ID существует в `unknowns.jsonl`; unknown-компонент не имеет суммы и не попадает в known-итог; `do_nothing` требует реальный unknown-компонент. | `test_declared_unknown_must_have_a_component`, `test_component_unknown_must_exist_in_unknown_registry`, `test_unknown_component_is_not_folded_into_known_totals`, `test_do_nothing_requires_an_explicit_unknown_component` — OK |
 | Active no_action | `no_action.option_id` должен ссылаться на существующий активный вариант класса `do_nothing`; неактивный отклоняется. | `test_no_action_option_must_be_active` — OK |
@@ -92,7 +93,7 @@ Validation report показывает структурную целостнос
 
 ```powershell
 python -m unittest discover -s skills/engineer-hunter/tests -v
-# exit 0; Ran 82 tests; OK
+# exit 0; Ran 90 tests; OK
 
 python skills/engineer-hunter/scripts/validate_research.py --output skills/engineer-hunter/tests/.work/EH-PILOT-001-M2-final-validation.json pilots/EH-PILOT-001-M2
 # exit 1; final_gate=PARTIAL; structural_status=PASS; decision_status=PRELIMINARY; errors=[]
@@ -109,6 +110,9 @@ python skills/engineer-hunter/scripts/validate_research.py --output skills/engin
 python skills/engineer-hunter/scripts/validate_research.py --output skills/engineer-hunter/tests/.work/EH-CLEAN-E2E-final-validation.json pilots/EH-CLEAN-E2E
 # exit 1; BLOCKED/FAIL; expected: target/upfront_cost aliases and guaranteed silence
 
+python skills/engineer-hunter/scripts/validate_research.py --refresh-manifest --output pilots/EH-LIVE-001-M2/validation-report.json pilots/EH-LIVE-001-M2
+# exit 1; PARTIAL; structural PASS; errors []; C-010/C-031 partial; PRELIMINARY
+
 python scripts/check_markdown_links.py
 # exit 0; checked 47 Markdown files
 
@@ -121,11 +125,11 @@ python scripts/build_offline_bundle.py
 `EH-CLEAN-E2E.zip` = `ff4555800de61ac389147ac7266327e0a426a926b1780335593186615eed3592`.
 Migrated zips: `EH-PILOT-001-M2.zip` = `c3125f9b207329950b4f88f6923a443de0eece94d2fa17f7dd70c2ba9deaee1c`;
 `EH-CLEAN-E2E-M2.zip` = `02e850d03fa33934a9df1b9ab777338b3eae721b92cf05b6c4c853da2b2714ca`.
-Index: `pilots/MIGRATIONS.md`. Live zip: `EH-LIVE-001.zip` = `a9dde040ccb70ffbe3df02042a907b872cfbcda8751c627c06c2436998451744`. Offline bundle: `dist/engineer-hunter-offline-v1.5.0.zip` = `b3ba249d4872321ab83edd9e0d3a93258737f4a43ae76315051236a1b46ec204` (33 payload files).
+Index: `pilots/MIGRATIONS.md`. Live zip: `EH-LIVE-001.zip` = `a9dde040ccb70ffbe3df02042a907b872cfbcda8751c627c06c2436998451744`; migrated revision: `EH-LIVE-001-M2.zip` = `487c43ec00b88fd94fc0be20f6fddbd1f9cc0863d415a48581da1ce678f316a9`. Offline bundle: `dist/engineer-hunter-offline-v1.5.0.zip` = `1f48abf2172b8a3e036848fc016e9517f05c0080ccd60d79c6a3ea5cc52bf91f` (33 payload files).
 
 **История подтверждённой ветки после P2-реализации:** `594facbbd756321757330ae84c04beb7ef1992c5` — реализация P2 hardening; `deec4ff4e8521b234bd0165c66ec64f904ca7763` и `37f6f4d3a12a2994ca2d3699944b64858ddc0a90` — синхронизация handoff/проверенного HEAD в ROADMAP; `6c6b829b94a5ef76f6700c80c07909f63bebeb90` — обновление RUN-003 после fresh-context review и защита от перезаписи `EH-LIVE-001` историческим генератором; `a4e498fccb3077491dc0cc38b42e254d43cbf323` и `4ae15b5e07156ac92bf6c27d38c6fb3c5c49ccc0` — последующие docs-only синхронизации HEAD и offline bundle hash. Следующие commits `d53f070b33201fedf32ebbb886c694f960e669e9`, `3b32286e578c59248cd063893267c36892ced7ae` и текущий ROADMAP sync — docs-only изменения архитектуры/исследовательской базы/точки передачи; code, tests and pilot archives не менялись.
 
-**Что не доказано этими проверками:** обе миграционные копии остаются research-`PARTIAL` (decision claims `PARTIALLY_VERIFIED`, владелец не подтвердил покупку); fresh-context review именно этих M2-копий не проводился (live-review относится к отдельному `EH-LIVE-001`); полного непрерывного транскрипта clean-прогона нет. Исходные архивы намеренно не проходят новый контракт — это исторические срезы, а не действующие PASS-архивы; миграция не выдаётся за оригинал.
+**Что не доказано этими проверками:** `EH-PILOT-001-M2` и `EH-CLEAN-E2E-M2` остаются research-`PARTIAL` (decision claims `PARTIALLY_VERIFIED`, владелец не подтвердил покупку); fresh-context review именно этих двух старых M2-копий не проводился (live-review относится к `EH-LIVE-001`/`EH-LIVE-001-M2`); полного непрерывного транскрипта clean-прогона нет. Исходные `EH-PILOT-001`/`EH-CLEAN-E2E` намеренно не проходят новый контракт; `EH-LIVE-001` сохранён как schema-2.0 legacy-срез и отдельно не переоценивается, его исправленная ревизия — `EH-LIVE-001-M2`. Миграция не выдаётся за оригинал.
 
 ### DONE — post-fix live P2 run and fresh-context review (`EH-LIVE-001`)
 
@@ -157,9 +161,25 @@ Index: `pilots/MIGRATIONS.md`. Live zip: `EH-LIVE-001.zip` = `a9dde040ccb70ffbe3
 
 **Ограничения.** Review внутренний, не внешний эксперт и не buyer; `independent_source_ids`/`independent_evidence_ids` пусты (повторное открытие того же URL — repeatability, не независимый источник). Нет checkout, оплаты, бронирования, домашнего замера шума и цен расходников; HTML обрезан на 100 000 символов; Roborock открывался через браузер после curl 429/403. Полный Skill-прогон reviewer не выполнял. Зелёная структурная валидация не равна подтверждённому качеству P2.
 
-### NEXT — availability-aware decision and recommendation (bounded P2 correction)
+### DONE — availability-aware decision and recommendation (EH-LIVE-001-M2)
 
-Этот следующий шаг вырос не из абстрактного желания расширить схему, а из конкретного противоречия, обнаруженного в EH-LIVE-001. Q7 остаётся дешевле по опубликованной цене, но Citrus вернул OutOfStock; H40 оказался единственным проверенным вариантом InStock в бюджете. При этом текущий `decision.json` сохраняет Q7 как `leading_option_id` и указывает его же в `action.option_id`. Значит, Framework уже умеет показать ограничение в тексте, но ещё не гарантирует, что само структурированное решение и действие ему соответствуют.
+**Выполнено 2026-11-30.** Исходный `EH-LIVE-001` и его ZIP/review-артефакты не перезаписаны; создана отдельная миграционная ревизия `EH-LIVE-001-M2` со schema 2.1 и новыми Claims/Evidence.
+
+| Поле | Значение |
+|---|---|
+| Архив | `pilots/EH-LIVE-001-M2/`; ZIP `pilots/EH-LIVE-001-M2.zip` (40 файлов, 231 434 байта) |
+| ZIP SHA-256 | `487c43ec00b88fd94fc0be20f6fddbd1f9cc0863d415a48581da1ce678f316a9` |
+| Валидация | exit 1; `PARTIAL`; structural `PASS`; errors `[]`; counts 7 sources / 7 evidence / 12 claims / 5 unknowns / 3 options; decision `PRELIMINARY`; gate `requires_owner_decision` |
+| Новые Claims | `C-030` identity/price Q7; `C-031` historical OutOfStock (PARTIALLY_VERIFIED); `C-032` current Q7 OutOfStock; `C-033` current H40 InStock |
+| Decision | `price_leader_option_id=O-001` (8 499 UAH, OutOfStock); `leading_option_id=O-002` (H40, 10 212 UAH, InStock); `action.option_id=O-002`; `chosen_option_id=null` |
+| Review | `reviewer:deepseek-v4.1-flash:m2-fresh-2026-11-30T11:12:35Z`, session `cf1ab972-f776-4bc7-9d63-e79350abfd97`, `fresh_context`, `internal_reviewer`; C-030/C-032/C-033 и DECISION confirmed, C-031 historical/partial |
+| Проверки | `python -m unittest discover -s skills/engineer-hunter/tests -v` → exit 0, 90 tests OK; `py_compile` → exit 0; `check_markdown_links.py` → exit 0, 47 files / 2 local links; offline bundle → exit 0, 33 payload files, SHA-256 `1f48abf2172b8a3e036848fc016e9517f05c0080ccd60d79c6a3ea5cc52bf91f` |
+
+**Исходный план ниже сохранён как запись выполнения.** Все семь пунктов закрыты в пределах P2: composite C-010 разделён, точные availability captures сохранены с новыми SHA, leadership/readiness разведены, action больше не указывает на OutOfStock Q7, шесть регрессионных случаев добавлены, M2 и review созданы, ROADMAP/RESEARCH-BASE обновлены. ARCHITECTURE не менялась: принцип «лидерство ≠ готовность к покупке» уже был зафиксирован; новых архитектурных фактов не появилось.
+
+**Ограничения результата.** Original `EH-LIVE-001` остаётся schema 2.0 legacy и при прямой проверке даёт structural PASS/PARTIAL, а не отказ: обратная совместимость сохраняет старые 2.0-архивы, поэтому исправленную семантику доказывает M2, а не падение оригинала. Review внутренний, не внешний; нет checkout, бронирования, живого buyer, домашнего замера шума, цен расходников/ремонта и проверки украинского сервиса H40 (`U-005`). C-031 остаётся historical и нерепродуцируемым; S-005 хранит review-артефакт без raw HTTP body/header. H40 — предварительный purchase-ready leader, не окончательный победитель.
+
+Этот следующий шаг вырос не из абстрактного желания расширить схему, а из конкретного противоречия, обнаруженного в EH-LIVE-001. Q7 остаётся дешевле по опубликованной цене, но Citrus вернул OutOfStock; H40 оказался единственным проверенным вариантом InStock в бюджете. При этом исходный `decision.json` сохранял Q7 как `leading_option_id` и указывал его же в `action.option_id`. Значит, Framework уже умел показать ограничение в тексте, но ещё не гарантировал, что само структурированное решение и действие ему соответствуют; это исправлено в M2.
 
 **Цель:** сделать так, чтобы Framework не путал технический/ценовой лидерский результат с реально доступной покупкой и общей рекомендацией. Закрыть это на текущем P2-срезе, не строя заранее универсальный движок ранжирования.
 
@@ -180,11 +200,11 @@ Index: `pilots/MIGRATIONS.md`. Live zip: `EH-LIVE-001.zip` = `a9dde040ccb70ffbe3
 - Синтетические проверки и fresh-context review указаны отдельно; PARTIAL не называется PASS.
 
 **Границы:** не расширять P2 до всех типов инженерных задач, не проектировать сложную универсальную ranking taxonomy, не вводить новый runtime и не переписывать весь контракт Option/Decision. Исправить ровно ту семантическую проблему, которую выявил реальный прогон.
-## 5. Следующие направления после NEXT
+## 5. Следующие направления после P2 correction
 
 | Порядок | Направление | Что должно появиться | Статус |
 |---:|---|---|---|
-| 1 | Второй живой прогон в другой предметной области | Реальная задача владельца не про покупку робота-пылесоса; проверить, помогает ли Framework в другом инженерном классе, а не только в товарном сравнении. Сохранить полную трассу, источники, артефакты и метаданные модели/среды | PENDING; после закрытия текущего P2 correction |
+| 1 | Второй живой прогон в другой предметной области | Реальная задача владельца не про покупку робота-пылесоса; проверить, помогает ли Framework в другом инженерном классе, а не только в товарном сравнении. Сохранить полную трассу, источники, артефакты и метаданные модели/среды | READY; P2 correction закрыт 2026-11-30, сам второй прогон ещё не выполнен |
 | 2 | Первое выделение универсального ядра | Сопоставить EH-LIVE-001 с новой предметной задачей и выделить только реально повторившиеся механизмы: raw input/brief, evidence/claims/unknowns, варианты, стоимость/риски, решение, action gate, provenance и impact. Не делать большой refactor до второго практического подтверждения | PENDING; зависит от второго прогона |
 | 3 | География и валюты | Реализация модели user location / target geography / jurisdiction / source applicability; global, country, multi-country, city/local и not-applicable; сумма + валюта + источник курса/дата | PENDING |
 | 4 | Модель-независимая оценка | Единая карточка прогона, сложность задачи, метаданные модели и раздельная оценка модели и Framework на сопоставимых сценариях | PENDING |
@@ -200,7 +220,7 @@ Index: `pilots/MIGRATIONS.md`. Live zip: `EH-LIVE-001.zip` = `a9dde040ccb70ffbe3
 1. Получить актуальные branch и HEAD; убедиться, что работа идёт в ожидаемой ветке и нет чужих незакоммиченных изменений.
 2. Прочитать этот ROADMAP.md, затем ARCHITECTURE.md и нужные записи RESEARCH-BASE.md. Не восстанавливать замысел по старой переписке.
 3. Проверить текущие файлы, код и ссылки в репозитории. Записи в этой карте — навигация, а не замена проверки актуального состояния.
-4. Взять NEXT или согласованную владельцем задачу. Не запускать параллельный архитектурный пересмотр, если на это нет нового доказательства.
+4. Взять следующее направление из §5 или согласованную владельцем задачу. Не запускать параллельный архитектурный пересмотр, если на это нет нового доказательства.
 5. По окончании обновить эту карту: commit/branch, изменённые пути, реальные тестовые команды и результат, живые проверки отдельно, оставшиеся дефекты, один следующий шаг.
 
 ### Минимальный handoff при исчерпании лимита или смене кодера
