@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import owner_input
 from _test_support import cleanup_test_root, make_test_root
-from _v2_fixture import build
+from _v2_fixture import build, build_analysis
 from validate_research import refresh_manifest, validate_archive
 
 
@@ -127,20 +127,13 @@ class V2ContractTests(unittest.TestCase):
         self.assertTrue(any('do_nothing' in x and 'attribute' in x for x in result['errors']), result['errors'])
 
     def test_analysis_final_does_not_require_a_chosen_option(self):
-        path = self.root / 'decision.json'
-        decision = load(path)
-        decision.update({
-            'status': 'FINAL', 'mode': 'analysis', 'outcome': 'inform',
-            'chosen_option_id': None, 'leading_option_id': None,
-            'no_action_reason': 'analysis', 'action_gate': 'blocked',
-            'action': {'type': 'no_action', 'option_id': None, 'currency': 'UAH', 'upfront_action_cost': 0},
-        })
-        dump(path, decision)
+        cleanup_test_root(self.root)
+        self.root = make_test_root('analysis-final')
+        build_analysis(self.root)
         result = self.validate()
-        errors = '\n'.join(result['errors'])
-        self.assertNotIn('FINAL requires chosen_option_id', errors)
-        self.assertNotIn('FINAL cannot have action_gate=blocked', errors)
-        self.assertNotIn('mode=analysis requires action_gate=blocked', errors)
+        self.assertEqual(result['final_gate'], 'PASS', result['errors'])
+        self.assertEqual(result['decision_status'], 'FINAL')
+        self.assertEqual(result['action_gate'], 'blocked')
 
     def test_final_requires_a_chosen_option(self):
         path = self.root / 'decision.json'
@@ -693,6 +686,92 @@ class V2ContractTests(unittest.TestCase):
         result = self.validate()
         self.assertEqual(result['final_gate'], 'BLOCKED')
         self.assertIn('price_leader_option_id', '\n'.join(result['errors']))
+
+
+class AnalysisModeTests(unittest.TestCase):
+    def setUp(self):
+        self.root = make_test_root('analysis-mode')
+        build_analysis(self.root)
+        refresh_manifest(self.root)
+
+    def tearDown(self):
+        cleanup_test_root(self.root)
+
+    def validate(self):
+        refresh_manifest(self.root)
+        return validate_archive(self.root)
+
+    def test_analysis_with_empty_options_passes(self):
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'PASS', result['errors'])
+        self.assertEqual(result['decision_status'], 'FINAL')
+        self.assertEqual(result['action_gate'], 'blocked')
+        self.assertEqual(result['counts']['options'], 0)
+
+    def test_analysis_preliminary_keeps_analysis_contract_without_a_leader(self):
+        decision = load(self.root / 'decision.json')
+        decision['status'] = 'PRELIMINARY'
+        dump(self.root / 'decision.json', decision)
+        report_path = self.root / 'report.md'
+        report_path.write_text(report_path.read_text(encoding='utf-8') + '\nstatus=PRELIMINARY\n', encoding='utf-8')
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'PARTIAL', result['errors'])
+        self.assertEqual(result['decision_status'], 'PRELIMINARY')
+        self.assertEqual(result['action_gate'], 'blocked')
+
+    def test_analysis_empty_options_requires_reason(self):
+        options = load(self.root / 'options.json')
+        options.pop('comparison_not_applicable_reason')
+        dump(self.root / 'options.json', options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertIn('comparison_not_applicable_reason', '\n'.join(result['errors']))
+
+    def test_analysis_cannot_buy_or_choose(self):
+        decision = load(self.root / 'decision.json')
+        decision['chosen_option_id'] = 'O-001'
+        decision['action'] = {
+            'type': 'buy', 'option_id': 'O-001', 'currency': 'UAH',
+            'upfront_action_cost': 100, 'description': 'Not allowed in analysis.',
+        }
+        dump(self.root / 'decision.json', decision)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        errors = '\n'.join(result['errors'])
+        self.assertIn('analysis requires chosen_option_id=null', errors)
+        self.assertIn('analysis requires action=no_action', errors)
+
+    def test_analysis_cannot_set_allowed_gate(self):
+        decision = load(self.root / 'decision.json')
+        decision['action_gate'] = 'allowed'
+        dump(self.root / 'decision.json', decision)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertIn('analysis requires action_gate=blocked', '\n'.join(result['errors']))
+
+    def test_analysis_can_record_technical_option_without_cost(self):
+        options = load(self.root / 'options.json')
+        options['options'] = [{
+            'option_id': 'O-001', 'class': 'build', 'status': 'shortlisted',
+            'label': 'Cellular GNSS architecture', 'summary': 'Technical alternative, not a purchase offer.',
+            'key_claim_ids': ['C-001'], 'unknown_ids': [], 'attributes': [],
+        }]
+        dump(self.root / 'options.json', options)
+        result = self.validate()
+        self.assertEqual(result['errors'], [], result['errors'])
+        self.assertEqual(result['counts']['options'], 1)
+
+    def test_action_mode_still_rejects_empty_options(self):
+        cleanup_test_root(self.root)
+        self.root = make_test_root('action-empty-options')
+        build(self.root)
+        options = load(self.root / 'options.json')
+        options['options'] = []
+        options.pop('currency', None)
+        dump(self.root / 'options.json', options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertIn('at least three active options', '\n'.join(result['errors']))
 
 
 if __name__ == '__main__':

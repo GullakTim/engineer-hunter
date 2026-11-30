@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Executable P2 pilot contract and deterministic archive validator.
 
-Scope: P2_READY_DEVICE_PILOT. This is deliberately narrower than all of P2:
-one ready-made product decision, R2, no safety/legal, no P0/P1, no runtime.
-The canonical state remains files in the archive. The agent is the runtime.
+Scope: P2_READY_DEVICE_PILOT for action decisions and P2_ENGINEERING_ANALYSIS
+for pure R2/E2 engineering analysis. Both are deliberately narrower than all of P2:
+no R3 safety/legal, no P0/P1, no runtime. The canonical state remains files in the
+archive. The agent is the runtime.
 """
 from __future__ import annotations
 
@@ -18,8 +19,12 @@ from pathlib import Path
 SCHEMA_VERSION = '2.1'
 LEGACY_SCHEMA_VERSION = '2.0'
 SUPPORTED_SCHEMA_VERSIONS = {LEGACY_SCHEMA_VERSION, SCHEMA_VERSION}
-VALIDATOR_VERSION = '2.2.0'
-SUPPORT_SCOPE = 'P2_READY_DEVICE_PILOT'
+VALIDATOR_VERSION = '2.3.0'
+READY_SUPPORT_SCOPE = 'P2_READY_DEVICE_PILOT'
+ANALYSIS_SUPPORT_SCOPE = 'P2_ENGINEERING_ANALYSIS'
+SUPPORT_SCOPES = {READY_SUPPORT_SCOPE, ANALYSIS_SUPPORT_SCOPE}
+# Backward-compatible alias for callers that only know the action profile.
+SUPPORT_SCOPE = READY_SUPPORT_SCOPE
 REQUIRED = (
     'README.md', 'brief.json', 'plan.md', 'tool-preflight.json', 'coverage.json',
     'sources.jsonl', 'evidence.jsonl', 'claims.jsonl', 'unknowns.jsonl',
@@ -202,7 +207,7 @@ def index_by(rows, key):
     return {row.get(key): row for row in rows if isinstance(row.get(key), str)}
 
 
-def validate_brief(root: Path, brief: dict, manifest: dict, report: Report):
+def validate_brief(root: Path, brief: dict, manifest: dict, report: Report, mode: str = 'action'):
     if brief.get('schema_version') not in SUPPORTED_SCHEMA_VERSIONS:
         report.error(f'brief.schema_version must be one of {sorted(SUPPORTED_SCHEMA_VERSIONS)!r}')
     if not isinstance(brief.get('brief_version'), int) or brief.get('brief_version', 0) < 1:
@@ -219,14 +224,26 @@ def validate_brief(root: Path, brief: dict, manifest: dict, report: Report):
     if not isinstance(fields, dict):
         report.error('brief.fields must be an object')
         fields = {}
-    if not is_number(fields.get('budget')) or fields.get('budget', 0) <= 0:
-        report.error('brief.fields.budget must be a positive number')
-    if not is_text(fields.get('currency')) or len(fields['currency']) != 3:
-        report.error('brief.fields.currency must be a three-letter code')
-    if not is_text(fields.get('region')):
-        report.error('brief.fields.region is required')
-    if not isinstance(fields.get('has_pets'), bool):
-        report.error('brief.fields.has_pets must be boolean')
+    if mode == 'analysis':
+        # Pure engineering analysis does not require a budget, currency or pet flag.
+        # If a commercial field is present anyway, validate its type rather than demand it.
+        if fields.get('budget') is not None and (not is_number(fields.get('budget')) or fields.get('budget', 0) <= 0):
+            report.error('brief.fields.budget must be a positive number when present')
+        if fields.get('currency') is not None and (not is_text(fields.get('currency')) or len(fields['currency']) != 3):
+            report.error('brief.fields.currency must be a three-letter code when present')
+        if fields.get('region') is not None and not is_text(fields.get('region')):
+            report.error('brief.fields.region must be text when present')
+        if fields.get('has_pets') is not None and not isinstance(fields.get('has_pets'), bool):
+            report.error('brief.fields.has_pets must be boolean when present')
+    else:
+        if not is_number(fields.get('budget')) or fields.get('budget', 0) <= 0:
+            report.error('brief.fields.budget must be a positive number')
+        if not is_text(fields.get('currency')) or len(fields['currency']) != 3:
+            report.error('brief.fields.currency must be a three-letter code')
+        if not is_text(fields.get('region')):
+            report.error('brief.fields.region is required')
+        if not isinstance(fields.get('has_pets'), bool):
+            report.error('brief.fields.has_pets must be boolean')
     if not isinstance(brief.get('constraints'), list) or not brief['constraints']:
         report.error('brief.constraints must be a non-empty array')
     if not isinstance(brief.get('success_criteria'), list) or not brief['success_criteria']:
@@ -248,7 +265,7 @@ def validate_brief(root: Path, brief: dict, manifest: dict, report: Report):
     if risk.get('class') not in RISK_CLASSES:
         report.error('brief.risk.class must be R1, R2 or R3')
     if risk.get('class') != 'R2':
-        report.error('P2_READY_DEVICE_PILOT supports only R2 in this release')
+        report.error(f'{manifest.get("support_scope", READY_SUPPORT_SCOPE)} supports only R2 in this release')
     if risk.get('evidence_regime') != 'E2':
         report.error('brief.risk.evidence_regime must be E2 in this pilot')
     if risk.get('safety_or_legal') is not False:
@@ -742,8 +759,8 @@ def validate_v2(root: Path):
         report.error(f'manifest.schema_version must be one of {sorted(SUPPORTED_SCHEMA_VERSIONS)!r}')
     if manifest.get('profile') != 'P2':
         report.error('manifest.profile must be P2 in this pilot')
-    if manifest.get('support_scope') != SUPPORT_SCOPE:
-        report.error(f'manifest.support_scope must be {SUPPORT_SCOPE!r}')
+    if manifest.get('support_scope') not in SUPPORT_SCOPES:
+        report.error(f'manifest.support_scope must be one of {sorted(SUPPORT_SCOPES)!r}')
     for key in ('research_id', 'researcher_id'):
         require_text(manifest, key, 'manifest', report)
     if not isinstance(manifest.get('target'), dict) or not is_text(manifest['target'].get('name')):
@@ -774,7 +791,11 @@ def validate_v2(root: Path):
         report.error('manifest.progress.next_action is required')
     require_time(progress, 'updated_at', 'manifest.progress', report)
     validate_manifest_timeline(manifest, sources, report)
-    validate_brief(root, brief, manifest, report)
+    mode = decision.get('mode')
+    expected_scope = ANALYSIS_SUPPORT_SCOPE if mode == 'analysis' else READY_SUPPORT_SCOPE
+    if manifest.get('support_scope') != expected_scope:
+        report.error(f'manifest.support_scope must be {expected_scope!r} for decision.mode={mode!r}')
+    validate_brief(root, brief, manifest, report, mode=mode)
     validate_coverage(coverage, brief, manifest, report)
     source_ids = validate_sources(root, sources, report)
     sources_by_id = index_by(sources, 'source_id')
@@ -785,7 +806,7 @@ def validate_v2(root: Path):
     claims_by_id = index_by(claims, 'claim_id')
     validate_coverage_links(coverage, sources_by_id, evidence_by_id, claims_by_id, report)
     unknowns_ids = validate_unknowns(unknowns, report)
-    validate_options(options, brief, claims, unknowns, report)
+    validate_options(options, brief, claims, unknowns, report, mode=mode)
     validate_decision(decision, brief, options, claims, unknowns, progress, report, root=root, researcher_id=manifest.get('researcher_id'))
     validate_tool_preflight(tool_preflight, root, report)
     validate_report(root, decision, report)
@@ -802,7 +823,7 @@ def _result(report: Report, gate: str, manifest=None, brief=None, decision=None,
         'validator': 'Engineer Hunter P2 Pilot Validator',
         'validator_version': VALIDATOR_VERSION,
         'schema_version': SCHEMA_VERSION,
-        'support_scope': SUPPORT_SCOPE,
+        'support_scope': (manifest or {}).get('support_scope', READY_SUPPORT_SCOPE),
         'profile': (manifest or {}).get('profile', 'P2'),
         'final_gate': gate,
         'structural_status': 'FAIL' if report.errors else 'PASS',
@@ -1072,18 +1093,24 @@ def validate_purchase_readiness(option, claims_by_id, report):
     if requirements == 'fail' and ready:
         report.error(f'{label}: an option failing a mandatory requirement cannot be purchase-ready')
 
-def validate_options(options, brief, claims, unknowns, report):
+def validate_options(options, brief, claims, unknowns, report, mode='action'):
     if options.get('schema_version') not in SUPPORTED_SCHEMA_VERSIONS:
         report.error(f'options.schema_version must be one of {sorted(SUPPORTED_SCHEMA_VERSIONS)!r}')
-    currency = options.get('currency')
-    if not is_text(currency) or len(currency) != 3:
-        report.error('options.currency must be a three-letter code')
-    elif isinstance(brief.get('fields'), dict) and options.get('currency') != brief['fields'].get('currency'):
-        report.error('options.currency must match brief.fields.currency')
     rows = options.get('options')
-    if not isinstance(rows, list) or len(rows) < 3:
-        report.error('options.options must contain at least three options (including do_nothing)')
+    if not isinstance(rows, list):
+        report.error('options.options must be an array')
         return
+    if mode != 'analysis':
+        currency = options.get('currency')
+        if not is_text(currency) or len(currency) != 3:
+            report.error('options.currency must be a three-letter code')
+        elif isinstance(brief.get('fields'), dict) and options.get('currency') != brief['fields'].get('currency'):
+            report.error('options.currency must match brief.fields.currency')
+    elif options.get('currency') is not None and (not is_text(options.get('currency')) or len(options['currency']) != 3):
+        report.error('options.currency must be a three-letter code when present')
+    reason = options.get('comparison_not_applicable_reason')
+    if reason is not None and not is_text(reason):
+        report.error('options.comparison_not_applicable_reason must be text when present')
     unique_ids(rows, 'option_id', 'options.options', report)
     claim_ids = {c.get('claim_id') for c in claims}
     claims_by_id = {c.get('claim_id'): c for c in claims if isinstance(c, dict)}
@@ -1108,13 +1135,15 @@ def validate_options(options, brief, claims, unknowns, report):
             if unknown_id not in unknown_ids:
                 report.error(f'{label}.unknown_ids references unknown {unknown_id}')
         validate_attributes(option, label, report)
-        if option.get('class') == 'buy' and option.get('status') in {'candidate', 'shortlisted'}:
-            if options.get('schema_version') == SCHEMA_VERSION or 'purchase_readiness' in option:
-                validate_purchase_readiness(option, claims_by_id, report)
         if option.get('status') in {'candidate', 'shortlisted'}:
             active.append(option)
         if option.get('status') == 'rejected' and not is_text(option.get('rejection_reason')):
             report.error(f'{label}: rejected option requires rejection_reason')
+        if mode == 'analysis':
+            continue
+        if option.get('class') == 'buy' and option.get('status') in {'candidate', 'shortlisted'}:
+            if options.get('schema_version') == SCHEMA_VERSION or 'purchase_readiness' in option:
+                validate_purchase_readiness(option, claims_by_id, report)
         cost = option.get('cost_model')
         if option.get('status') in {'candidate', 'shortlisted'} and not isinstance(cost, dict):
             report.error(f'{label}.cost_model is required for active options')
@@ -1122,9 +1151,12 @@ def validate_options(options, brief, claims, unknowns, report):
         if not isinstance(cost, dict):
             continue
         validate_cost_model(cost, option, currency, unknown_ids, report)
-    active_ids = {o.get('option_id') for o in active}
+    if mode == 'analysis':
+        if not rows and not is_text(reason):
+            report.error('options.comparison_not_applicable_reason is required when analysis has no options')
+        return
     if len(active) < 3:
-        report.error('at least three active options are required for compare_ready')
+        report.error('options.options must contain at least three active options (including do_nothing)')
     if not any(o.get('class') == 'do_nothing' for o in active):
         report.error('a genuine do_nothing option must be active in this pilot')
     if not any(o.get('class') != 'do_nothing' for o in active):
@@ -1173,7 +1205,7 @@ def validate_decision_review(decision, root, researcher_id, report):
 
 
 def validate_decision_availability(decision, option_by_id, active_ids, claims_by_id, root, researcher_id, report):
-    if decision.get('schema_version') != SCHEMA_VERSION:
+    if decision.get('schema_version') != SCHEMA_VERSION or decision.get('mode') == 'analysis':
         return
     active_buy = [oid for oid in active_ids if option_by_id.get(oid, {}).get('class') == 'buy']
     if not active_buy:
@@ -1281,6 +1313,15 @@ def validate_decision(decision, brief, options, claims, unknowns, progress, repo
             report.error(f'decision.status {status} requires leading_option_id=null')
         if outcome == 'undecided':
             report.error(f'decision.status {status} requires a decided outcome')
+    elif status == 'PRELIMINARY' and mode == 'analysis':
+        # Analysis has no option to lead; provisional understanding is expressed
+        # by the decision status, while the analysis contract stays unchanged.
+        if chosen is not None or leading is not None:
+            report.error('analysis PRELIMINARY requires chosen_option_id=null and leading_option_id=null')
+        if outcome != 'inform':
+            report.error('analysis PRELIMINARY requires outcome=inform')
+        if decision.get('no_action_reason') != 'analysis':
+            report.error('analysis PRELIMINARY requires no_action_reason=analysis')
     elif status in {'PENDING', 'PRELIMINARY'}:
         if chosen is not None:
             report.error(f'decision.status {status} requires chosen_option_id=null')
@@ -1328,8 +1369,9 @@ def validate_decision(decision, brief, options, claims, unknowns, progress, repo
     if chosen is not None and not any(item['delegation'].get('scope') == 'choose_model' for item in delegations):
         report.error('chosen_option_id requires D1 delegation with scope=choose_model')
     right = decision.get('decision_right')
-    if not isinstance(right, dict) or right.get('level') not in {'D1', 'D2', 'D3'}:
-        report.error('decision.decision_right.level must be D1, D2 or D3')
+    allowed_rights = {'D0', 'D1', 'D2', 'D3'} if mode == 'analysis' else {'D1', 'D2', 'D3'}
+    if not isinstance(right, dict) or right.get('level') not in allowed_rights:
+        report.error('decision.decision_right.level must be D0, D1, D2 or D3 in analysis mode; D1, D2 or D3 in action mode')
     else:
         if right.get('level') == 'D1' and not delegations:
             report.error('decision_right D1 requires an owner delegation input')
@@ -1358,7 +1400,16 @@ def validate_decision(decision, brief, options, claims, unknowns, progress, repo
     option_id = action.get('option_id')
     action_currency = action.get('currency')
     action_cost = action.get('upfront_action_cost')
-    if action_type == 'no_action':
+    if mode == 'analysis':
+        if action_type != 'no_action':
+            report.error('decision.mode=analysis requires action=no_action')
+        if option_id is not None:
+            report.error('decision.mode=analysis requires action.option_id=null')
+        if action_currency is not None:
+            report.error('decision.mode=analysis requires action.currency=null')
+        if not is_number(action_cost) or action_cost != 0:
+            report.error('decision.mode=analysis requires action.upfront_action_cost=0')
+    elif action_type == 'no_action':
         if option_id is not None:
             if option_id not in active_ids or option_by_id.get(option_id, {}).get('class') != 'do_nothing':
                 report.error('decision.action.option_id must reference the active do_nothing option for no_action')

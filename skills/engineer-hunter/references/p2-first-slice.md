@@ -1,15 +1,16 @@
 # P2 first vertical slice: operational reference
 
-This is the short executable companion to `BRIEF-AND-INTERVIEW-SPEC.md`. It covers only the supported pilot profile: a ready-made consumer device, risk class R2, evidence regime E2, no required R3 competence, no safety or legal decision.
+This is the short executable companion to `BRIEF-AND-INTERVIEW-SPEC.md`. It covers two narrow P2 profiles: (1) a ready-made consumer-device choice/action; (2) engineering analysis of electronics/radio with no purchase or action. Both are risk class R2, evidence regime E2, with no required R3 competence, safety or legal decision.
 
 ## Supported scope
 
 - `profile = "P2"`
-- `support_scope = "P2_READY_DEVICE_PILOT"`
+- `support_scope = "P2_READY_DEVICE_PILOT"` for action, or `support_scope = "P2_ENGINEERING_ANALYSIS"` for pure analysis
 - `risk.class = "R2"`, `risk.evidence_regime = "E2"`, `risk.safety_or_legal = false`
 - `thresholds.status = "unconfigured"` and all threshold values `null` unless the owner explicitly configured them
 - P0 and P1 are not active in this slice
-- purchase and payment remain owner-only (`D2`)
+- purchase and payment remain owner-only (`D2`); analysis never authorizes either
+- analysis is limited to electronics/radio explanation, not a claim of universal engineering-domain support
 
 Anything outside this scope must fail closed with a plain explanation. Do not silently weaken an R3, safety or legal requirement into R2.
 
@@ -95,7 +96,20 @@ For schema 2.1 (and legacy 2.0 archives), a `decision_relevant` claim in regime 
 - `FINAL`/`CONDITIONAL` in `mode=action` require a chosen option. `FINAL` in `mode=analysis` instead requires `chosen_option_id=null`, `leading_option_id=null`, `outcome=inform`, and `action_gate=blocked`. Both require verified/accepted decision claims, no open blocking unknowns, and complete conditions. `CONDITIONAL` always has `action_gate=allowed_with_conditions`.
 - `BLOCKED` means a genuine blocker. `INSUFFICIENT` means the evidence cannot support a decision. A request outside the supported scope must be refused explicitly rather than forced into a misleading decision status.
 
-## TCO rules
+## Analysis profile
+
+`P2_ENGINEERING_ANALYSIS` is for explaining an engineering object, architecture or technical idea when the task is understanding, not choosing or buying. It keeps the same archive, Claims, Evidence, Unknowns, hashes and review discipline.
+
+- `decision.mode = "analysis"`, `outcome = "inform"`, `chosen_option_id = null`, `leading_option_id = null`, `no_action_reason = "analysis"`, `action_gate = "blocked"`. Use `PRELIMINARY` when no physical measurement/prototype exists; `FINAL` closes the analysis, not the engineering validation.
+- `decision.action = {"type":"no_action","option_id":null,"currency":null,"upfront_action_cost":0}`.
+- `decision_right.level = "D0"` is allowed only here. A `FINAL` analysis means the explanation is complete; it is not permission to buy/build/deploy.
+- `options.json` may be empty with a non-empty `comparison_not_applicable_reason`. Do not invent options, currency, price, purchase components, TCO or `do_nothing`. Technical alternatives may be listed and are checked structurally without commercial fields.
+- `brief.fields.budget`, `currency`, `region` and `has_pets` are optional; if present, their types are checked. No purchase-readiness or TCO checks are applied.
+- Claims, Evidence, source freshness, Unknowns, hashes, provenance, `D0`/D1/D2 rules and decision-review rules are not relaxed.
+
+Anything requiring R3, certification, legal/medical/structural safety, or universal engineering coverage must fail closed and use a different profile.
+
+## TCO rules (action only)
 
 Use UAH and a stated observation date. Each `tco_components[]` item has `name`, `kind`, `period` (`once` or `per_year`), `basis`, and either a non-negative `amount` or an `unknown_id`. Each active option has exactly one `kind=purchase` component, with `period=once`. `unknown_cost_ids` and component `unknown_id` values are bidirectional; each must exist in `unknowns.jsonl`, and an unknown component carries no amount. The validator recomputes `tco_1y`, `tco_3y`, `price_uah`, and `upfront_action_cost`; hand-edited totals are rejected. `tco_completeness` is `complete`, `lower_bound`, or `unknown`; an explicit unknown forces `tco_1y`/`tco_3y` to null and the result is never ranked as a numeric zero. A `do_nothing` option has zero device cash outlay but must use an actual unknown component and `tco_completeness=unknown` unless its full cost and performance are measured; it must not claim 0 dB, guaranteed silence, or a zero total cost.
 

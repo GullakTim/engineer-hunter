@@ -1,0 +1,26 @@
+{
+  "claim_id": "C-011",
+  "reviewer_id": "reviewer.eh-live-002",
+  "reviewer_session_id": "eh-live-002-fresh-20261130",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "decision": "confirm",
+  "checked_at": "2026-11-30T13:07:00Z",
+  "checks": {
+    "source_reopened": true,
+    "locator_matches": true,
+    "quote_accurate": true,
+    "numbers_units_rechecked": true,
+    "scope_checked": true,
+    "counter_evidence_searched": true,
+    "claim_strength_preserved": true
+  },
+  "independent_source_ids": [
+    "S-008"
+  ],
+  "independent_evidence_ids": [
+    "E-013"
+  ],
+  "notes": "Reopened the captured artifact and checked the quoted claim against the locator; preserved vendor/project claim strength."
+}

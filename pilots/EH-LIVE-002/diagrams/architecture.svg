@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 860" width="1300" height="860" role="img" aria-labelledby="title desc">
+  <title id="title">EH-LIVE-002 cat tracker architecture and flows</title>
+  <desc id="desc">Signal, data and energy flows for GNSS, LoRa, cellular, BLE/UWB, power and server subsystems.</desc>
+  <defs>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2f7d5b"/></marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2d6fb3"/></marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c77a22"/></marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7552a3"/></marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b34545"/></marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1d2b3a" flood-opacity="0.12"/></filter>
+    <style>
+      .title { font: 700 24px Segoe UI, Arial, sans-serif; fill: #172435; }
+      .sub { font: 400 13px Segoe UI, Arial, sans-serif; fill: #536579; }
+      .panel { fill: #ffffff; stroke: #c8d4e2; stroke-width: 1.5; }
+      .collar { fill: #f4f8fc; stroke: #8ba6c0; stroke-width: 2; stroke-dasharray: 9 6; }
+      .node { fill: #ffffff; stroke: #9fb4ca; stroke-width: 1.4; }
+      .nodeBlue { fill: #eaf3fb; stroke: #5b8fbd; stroke-width: 1.4; }
+      .nodeGreen { fill: #eaf6ef; stroke: #4f8b6c; stroke-width: 1.4; }
+      .nodeOrange { fill: #fdf1e4; stroke: #c1843d; stroke-width: 1.4; }
+      .nodePurple { fill: #f1ecf9; stroke: #8066a8; stroke-width: 1.4; }
+      .nodeRed { fill: #fbecec; stroke: #b06a6a; stroke-width: 1.4; }
+      .nodeTitle { font: 700 14px Segoe UI, Arial, sans-serif; fill: #172435; }
+      .nodeText { font: 400 11.5px Segoe UI, Arial, sans-serif; fill: #3d5064; }
+      .mono { font: 600 11px Consolas, monospace; fill: #2d4055; }
+      .labelGreen { font: 600 11px Segoe UI, Arial, sans-serif; fill: #2f7d5b; }
+      .labelBlue { font: 600 11px Segoe UI, Arial, sans-serif; fill: #2d6fb3; }
+      .labelOrange { font: 600 11px Segoe UI, Arial, sans-serif; fill: #a86316; }
+      .labelPurple { font: 600 11px Segoe UI, Arial, sans-serif; fill: #6a4b94; }
+      .labelRed { font: 600 11px Segoe UI, Arial, sans-serif; fill: #9a3f3f; }
+      .flow { fill: none; stroke-width: 2; }
+      .flowGreen { stroke: #2f7d5b; }
+      .flowBlue { stroke: #2d6fb3; stroke-dasharray: 8 5; }
+      .flowOrange { stroke: #c77a22; stroke-dasharray: 7 5; }
+      .flowPurple { stroke: #7552a3; stroke-dasharray: 4 4; }
+      .flowRed { stroke: #b34545; stroke-dasharray: 3 4; }
+    </style>
+  </defs>
+  <rect width="1300" height="860" fill="#f7f9fc"/>
+  <text class="title" x="40" y="42">EH-LIVE-002 · cat tracker: architectures and flows</text>
+  <text class="sub" x="40" y="66">PRELIMINARY engineering analysis · not a selected design, not a purchase recommendation · no physical measurements</text>
+
+  <rect class="collar" x="40" y="100" width="760" height="650" rx="16"/>
+  <text class="nodeTitle" x="62" y="130">On the cat (conceptual collar node)</text>
+  <text class="sub" x="62" y="148">mass, antenna clearance, breakaway and body loss are open (U-002/U-003)</text>
+
+  <g filter="url(#shadow)">
+    <rect class="nodeBlue" x="80" y="170" width="260" height="96" rx="10"/>
+    <text class="nodeTitle" x="96" y="196">GNSS receiver + antenna</text>
+    <text class="nodeText" x="96" y="217">MAX-M10S reference: 4 constellations</text>
+    <text class="nodeText" x="96" y="235">1.5 m CEP · 28 s cold / 1 s hot</text>
+    <text class="nodeText" x="96" y="253">27 mA acquisition · 100 mA inrush</text>
+
+    <rect class="nodeGreen" x="410" y="165" width="250" height="108" rx="10"/>
+    <text class="nodeTitle" x="426" y="191">MCU + firmware</text>
+    <text class="nodeText" x="426" y="212">fix gating · packetize · sleep</text>
+    <text class="nodeText" x="426" y="230">buffer / retry / watchdog</text>
+    <text class="nodeText" x="426" y="248">part TBD — no selection yet</text>
+
+    <rect class="nodeBlue" x="80" y="330" width="260" height="104" rx="10"/>
+    <text class="nodeTitle" x="96" y="356">LoRa radio + matching</text>
+    <text class="nodeText" x="96" y="377">SX1276 reference · +20 dBm PA</text>
+    <text class="nodeText" x="96" y="395">-148 dBm best-case sensitivity</text>
+    <text class="nodeText" x="96" y="413">868 MHz · duty-cycle bound</text>
+
+    <rect class="nodeOrange" x="410" y="330" width="250" height="104" rx="10"/>
+    <text class="nodeTitle" x="426" y="356">Cellular modem (optional)</text>
+    <text class="nodeText" x="426" y="377">BG95 reference: LTE-M/NB2 + GNSS</text>
+    <text class="nodeText" x="426" y="395">SIM/eSIM · service plan · cloud</text>
+    <text class="nodeText" x="426" y="413">attach/TX energy not measured (U-004)</text>
+
+    <rect class="nodePurple" x="80" y="485" width="260" height="96" rx="10"/>
+    <text class="nodeTitle" x="96" y="511">BLE / UWB (optional)</text>
+    <text class="nodeText" x="96" y="532">local precise find / home tether</text>
+    <text class="nodeText" x="96" y="550">not independent wide-area location</text>
+    <text class="nodeText" x="96" y="568">FindMyCat is prior art, not selected</text>
+
+    <rect class="nodeRed" x="410" y="485" width="250" height="120" rx="10"/>
+    <text class="nodeTitle" x="426" y="511">Power: battery + protection</text>
+    <text class="nodeText" x="426" y="532">1S Li-ion/LiPo · capacity TBD</text>
+    <text class="nodeText" x="426" y="550">charger / 3.3 V rails / gauge</text>
+    <text class="nodeText" x="426" y="568">1000 mAh is a scenario, not a pack</text>
+    <text class="nodeText" x="426" y="586">peak load and thermal unmeasured</text>
+  </g>
+
+  <rect x="80" y="610" width="580" height="58" rx="8" fill="#fff8e8" stroke="#d7b36a" stroke-width="1.2"/>
+  <text class="nodeText" x="94" y="632">Enclosure / mount: antenna window, ground plane, breakaway, mass — all TBD.</text>
+  <text class="nodeText" x="94" y="652">No unsupervised field use until owner/vet accepts fit and release behaviour.</text>
+
+  <rect class="panel" x="850" y="100" width="410" height="650" rx="16"/>
+  <text class="nodeTitle" x="872" y="130">Off-cat infrastructure</text>
+  <text class="sub" x="872" y="148">choose one wide-area path, or combine</text>
+
+  <g filter="url(#shadow)">
+    <rect class="nodeBlue" x="880" y="170" width="350" height="84" rx="10"/>
+    <text class="nodeTitle" x="896" y="196">LoRa gateway / portable receiver</text>
+    <text class="nodeText" x="896" y="217">owner-controlled · maps packets · no SIM</text>
+    <text class="nodeText" x="896" y="235">gateway height and placement dominate range</text>
+
+    <rect class="nodeOrange" x="880" y="285" width="350" height="84" rx="10"/>
+    <text class="nodeTitle" x="896" y="311">Cellular network / operator</text>
+    <text class="nodeText" x="896" y="332">coverage and service plan · roaming</text>
+    <text class="nodeText" x="896" y="350">no wide-area guarantee from the device alone</text>
+
+    <rect class="nodeGreen" x="880" y="400" width="350" height="94" rx="10"/>
+    <text class="nodeTitle" x="896" y="426">Server / app</text>
+    <text class="nodeText" x="896" y="447">map · alerts · history · provisioning</text>
+    <text class="nodeText" x="896" y="465">retention / sharing / privacy: U-009</text>
+    <text class="nodeText" x="896" y="483">local-only possible for LoRa</text>
+
+    <rect class="nodePurple" x="880" y="525" width="350" height="74" rx="10"/>
+    <text class="nodeTitle" x="896" y="551">Phone / HomeStation</text>
+    <text class="nodeText" x="896" y="572">BLE/UWB or Find My crowd relay</text>
+    <text class="nodeText" x="896" y="590">works only when a finder is near</text>
+
+    <rect class="nodeRed" x="880" y="630" width="350" height="70" rx="10"/>
+    <text class="nodeTitle" x="896" y="656">Owner</text>
+    <text class="nodeText" x="896" y="677">receives a position or a local bearing — not both by default</text>
+  </g>
+
+  <path class="flow flowGreen" marker-end="url(#arrowGreen)" d="M340 218 L410 218"/>
+  <text class="labelGreen" x="344" y="210">fix data</text>
+  <path class="flow flowGreen" marker-end="url(#arrowGreen)" d="M535 273 L535 330"/>
+  <text class="labelGreen" x="542" y="304">packet</text>
+  <path class="flow flowBlue" marker-end="url(#arrowBlue)" d="M340 382 C520 382 650 212 880 212"/>
+  <text class="labelBlue" x="610" y="300">868 MHz LoRa (RF)</text>
+  <path class="flow flowOrange" marker-end="url(#arrowOrange)" d="M660 382 C740 382 800 327 880 327"/>
+  <text class="labelOrange" x="700" y="370">LTE-M / NB-IoT</text>
+  <path class="flow flowPurple" marker-end="url(#arrowPurple)" d="M340 533 C540 533 760 562 880 562"/>
+  <text class="labelPurple" x="560" y="550">BLE / UWB local</text>
+  <path class="flow flowGreen" marker-end="url(#arrowGreen)" d="M1055 254 L1055 400"/>
+  <text class="labelGreen" x="1062" y="330">backhaul</text>
+  <path class="flow flowGreen" marker-end="url(#arrowGreen)" d="M1055 369 L1055 400"/>
+  <path class="flow flowGreen" marker-end="url(#arrowGreen)" d="M1055 494 L1055 630"/>
+  <text class="labelGreen" x="1062" y="590">alerts / map</text>
+  <path class="flow flowPurple" marker-end="url(#arrowPurple)" d="M1055 599 L1055 630"/>
+
+  <path class="flow flowRed" marker-end="url(#arrowRed)" d="M410 545 L340 545 L340 266"/>
+  <text class="labelRed" x="344" y="432" transform="rotate(-90 344 432)">3.3 V rail · peak current</text>
+  <path class="flow flowRed" marker-end="url(#arrowRed)" d="M410 575 L340 575 L340 434"/>
+  <text class="labelRed" x="300" y="610">energy</text>
+
+  <g>
+    <rect x="40" y="775" width="1220" height="58" rx="10" fill="#ffffff" stroke="#c8d4e2"/>
+    <text class="nodeText" x="58" y="797"><tspan font-weight="700">Legend:</tspan> green = data/backhaul · blue = LoRa RF · orange = cellular · purple = local BLE/UWB · red dashed = energy.</text>
+    <text class="nodeText" x="58" y="817">Signal does not equal data: the RF link carries packets; the server carries positions. Power is a shared rail, not a data path.</text>
+  </g>
+</svg>

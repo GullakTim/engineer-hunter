@@ -1,0 +1,21 @@
+{
+  "decision_id": "DEC-EH-LIVE-002",
+  "decision": "confirm",
+  "reviewer_id": "reviewer.eh-live-002",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "checked_at": "2026-11-30T13:08:00Z",
+  "checks": {
+    "architecture_families_checked": true,
+    "flows_checked": true,
+    "calculations_recomputed": true,
+    "source_scope_checked": true,
+    "market_comparison_absent": true,
+    "missing_measurements_not_masked": true,
+    "action_gate_blocked": true,
+    "options_empty_reason_present": true
+  },
+  "notes": "Recomputed FSPL/margins and the 60/300/3600 s energy scenario; verified options are empty with a reason and the decision has no chosen/leading option. Confirms PRELIMINARY, not a purchase or field-ready design.",
+  "narrative_review_path": "reviews/ENGINEERING-REVIEW.md"
+}

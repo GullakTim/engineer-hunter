@@ -1,0 +1,28 @@
+{
+  "validator": "Engineer Hunter P2 Pilot Validator",
+  "validator_version": "2.3.0",
+  "schema_version": "2.1",
+  "support_scope": "P2_ENGINEERING_ANALYSIS",
+  "profile": "P2",
+  "final_gate": "PARTIAL",
+  "structural_status": "PASS",
+  "decision_status": "PRELIMINARY",
+  "action_gate": "blocked",
+  "counts": {
+    "sources": 12,
+    "evidence": 17,
+    "claims": 21,
+    "unknowns": 9,
+    "options": 0
+  },
+  "errors": [],
+  "warnings": [
+    "coverage.questions.Q-011: PASS without a linked claim is only evidence-level coverage"
+  ],
+  "partial_reasons": [
+    "claims.C-021: decision claim is PARTIALLY_VERIFIED",
+    "unknowns.U-001: open critical unknown",
+    "decision claim C-021 is PARTIALLY_VERIFIED",
+    "decision is PRELIMINARY; owner action remains open"
+  ]
+}

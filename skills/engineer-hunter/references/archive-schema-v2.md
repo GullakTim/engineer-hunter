@@ -21,7 +21,9 @@ Required top-level fields: `schema_version`, `brief_version`, `research_id`, `cr
 
 ## Options
 
-`options.json` requires `schema_version`, `research_id`, `currency`, `observed_at`, `options[]`. Each option requires `option_id` (`O-...`), `class`, `label`, `summary`, `status`, `key_claim_ids`, `unknown_ids`, and `cost_model` for active options. Optional `attributes[]` uses `{name, value, unit, status: known|unknown|not_applicable, explanation}`; a `do_nothing` option cannot claim a known numeric performance value.
+For `decision.mode=action` (`P2_READY_DEVICE_PILOT`), `options.json` requires `schema_version`, `research_id`, `currency`, `observed_at`, `options[]`. Each option requires `option_id` (`O-...`), `class`, `label`, `summary`, `status`, `key_claim_ids`, `unknown_ids`, and `cost_model` for active options. Optional `attributes[]` uses `{name, value, unit, status: known|unknown|not_applicable, explanation}`; a `do_nothing` option cannot claim a known numeric performance value.
+
+For `decision.mode=analysis` (`P2_ENGINEERING_ANALYSIS`), `options[]` may be empty. An empty array requires a non-empty `comparison_not_applicable_reason`; it is a declaration that comparison is not needed, not a hidden missing analysis. Do not invent options, currency, prices, purchase components, cost models, TCO, purchase-readiness or a synthetic `do_nothing`. If technical alternatives are listed, they are validated structurally (IDs, labels, summaries, class/status, claim/unknown links, attributes) but do not need commercial fields. Action-mode options retain every rule below unchanged.
 
 Schema 2.1 adds `purchase_readiness` to every active `buy` option. It separates technical fit, price, availability and permission to buy:
 
@@ -40,9 +42,9 @@ Schema 2.1 adds `purchase_readiness` to every active `buy` option. It separates 
 
 A known availability state needs at least one availability claim and a checked-at time. `purchase_ready=true` requires `availability=in_stock`, `availability_freshness=current`, `mandatory_requirements=pass`, verified/accepted cited claims, and a checked-at time no more than 168 hours before `decision.updated_at` (and not after it). `out_of_stock`, `unknown`, `stale`, or `fail` cannot be purchase-ready. An older observation must be marked `stale`; it must not be presented as current.
 
-Active classes: `buy`, `do_nothing`, `repair`, `build`, `adapt`, `process_change`. At least three active options are required, including a genuine `do_nothing` and at least one non-`do_nothing` shortlisted option.
+Action-mode active classes: `buy`, `do_nothing`, `repair`, `build`, `adapt`, `process_change`. In action mode at least three active options are required, including a genuine `do_nothing` and at least one non-`do_nothing` shortlisted option. These minima do not apply to analysis.
 
-`cost_model`: `currency`, `price_uah`, `upfront_action_cost`, `tco_1y`, `tco_3y`, `tco_completeness`, `tco_components[]`, `tco_assumptions[]`, `tco_basis`, `unknown_cost_ids[]`.
+Action-mode `cost_model`: `currency`, `price_uah`, `upfront_action_cost`, `tco_1y`, `tco_3y`, `tco_completeness`, `tco_components[]`, `tco_assumptions[]`, `tco_basis`, `unknown_cost_ids[]`. Analysis options do not require a cost model.
 
 - Every component has `name`, `kind`, `period` (`once` or `per_year`), `basis`, and exactly one of non-negative `amount` or `unknown_id`.
 - Each active option must contain **exactly one** component with `kind=purchase`, and that component must have `period=once`. Missing, duplicate, or recurring purchase components are rejected.
@@ -54,7 +56,9 @@ Active classes: `buy`, `do_nothing`, `repair`, `build`, `adapt`, `process_change
 
 ## Decision
 
-`decision.json` requires `schema_version`, `decision_id` (`DEC-...`), `created_at`, `updated_at`, `status`, `mode`, `outcome`, `summary`, `chosen_option_id` or `leading_option_id`, `decision_right`, `action_authority`, `action`, `action_gate`, `conditions[]`, `blocking_unknown_ids[]`, `claim_ids[]`, `residual_risks[]`, `no_action_reason`. Schema 2.1 also requires `price_leader_option_id` when active buy options exist.
+`decision.json` requires `schema_version`, `decision_id` (`DEC-...`), `created_at`, `updated_at`, `status`, `mode`, `outcome`, `summary`, `chosen_option_id`, `leading_option_id`, `decision_right`, `action_authority`, `action`, `action_gate`, `conditions[]`, `blocking_unknown_ids[]`, `claim_ids[]`, `residual_risks[]`, `no_action_reason`. Schema 2.1 also requires `price_leader_option_id` when active buy options exist; in analysis it may be `null` because no buy options exist. `decision_right.level=D0` is accepted only for analysis; action mode retains D1/D2/D3 and D3 is outside the pilot.
+
+Analysis contract: `mode="analysis"`, `outcome="inform"`, `chosen_option_id=null`, `leading_option_id=null`, `no_action_reason="analysis"`, `action_gate="blocked"`, and `action={"type":"no_action","option_id":null,"currency":null,"upfront_action_cost":0}`. `PRELIMINARY` is valid for analysis when the explanation is provisional and no physical measurement exists; it still has no leading option. `FINAL` means the analysis is closed, not that the design was validated. A `FINAL` analysis decision is complete understanding, not permission to buy, build or deploy. It cannot reference an option as chosen/leading, cannot set `action_gate=allowed`, and cannot carry a purchase action. The validator also requires `manifest.support_scope="P2_ENGINEERING_ANALYSIS"`; action mode requires `P2_READY_DEVICE_PILOT`.
 
 Canonical names only. `selected_option_id` and `unresolved_unknown_ids` are rejected aliases. `FINAL`/`CONDITIONAL` set only `chosen_option_id` (leading must be null) and a decided outcome. `PENDING`/`PRELIMINARY` set only `leading_option_id` (chosen null), `outcome=undecided`, and the matching `no_action_reason`; `INSUFFICIENT`/`BLOCKED` set both to null.
 

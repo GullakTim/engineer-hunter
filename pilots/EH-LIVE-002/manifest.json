@@ -1,0 +1,376 @@
+{
+  "schema_version": "2.1",
+  "validator_version": "2.3.0",
+  "skill_version": "1.6.0",
+  "research_id": "EH-LIVE-002",
+  "researcher_id": "researcher.eh-live-002",
+  "target": {
+    "name": "GPS/LoRa/GSM cat tracker — engineering analysis"
+  },
+  "created_at": "2026-11-30T12:34:00Z",
+  "updated_at": "2026-11-30T13:15:24Z",
+  "research_status": "PARTIAL",
+  "profile": "P2",
+  "support_scope": "P2_ENGINEERING_ANALYSIS",
+  "progress": {
+    "stage": "S6",
+    "completed_steps": [
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6"
+    ],
+    "remaining_steps": [],
+    "next_action": {
+      "type": "prototype_measurement",
+      "description": "Build a bench prototype and measure GNSS fix yield, LoRa range/body loss, mass and battery autonomy before any field use."
+    },
+    "waiting_for_user": null,
+    "last_impact_id": null,
+    "stale_evidence_ids": [],
+    "updated_at": "2026-11-30T13:10:00Z"
+  },
+  "pipeline": [
+    {
+      "stage": "scope",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-11-30T12:35:00Z",
+      "finished_at": "2026-11-30T12:37:00Z",
+      "result_artifact_path": "brief.json",
+      "notes": "Scope fixed to R2/E2 engineering analysis; action excluded."
+    },
+    {
+      "stage": "plan",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-11-30T12:37:00Z",
+      "finished_at": "2026-11-30T12:40:00Z",
+      "result_artifact_path": "plan.md",
+      "notes": "Question set, architecture families and validation gates planned."
+    },
+    {
+      "stage": "tool_preflight",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-11-30T12:40:00Z",
+      "finished_at": "2026-11-30T12:42:00Z",
+      "result_artifact_path": "tool-preflight.json",
+      "notes": "Web fetch, local read, Python tests and SHA-256 available."
+    },
+    {
+      "stage": "reconnaissance",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-11-30T12:42:00Z",
+      "finished_at": "2026-11-30T12:56:00Z",
+      "result_artifact_path": "sources.jsonl",
+      "notes": "12 sources captured; direct Tractive page blocked and replaced by text extraction; PDFs captured as extracted text, not bytes."
+    },
+    {
+      "stage": "normalization",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-11-30T12:56:00Z",
+      "finished_at": "2026-11-30T12:58:00Z",
+      "result_artifact_path": "evidence.jsonl",
+      "notes": "Evidence linked to captured artifacts; historical and current applicability separated."
+    },
+    {
+      "stage": "analysis",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-11-30T12:58:00Z",
+      "finished_at": "2026-11-30T13:06:00Z",
+      "result_artifact_path": "analysis/architectures.md",
+      "notes": "Architectures, subsystems, BOM, calculations, experiment plan and portfolio audit written."
+    },
+    {
+      "stage": "claim_verification",
+      "status": "partial",
+      "time_precision": "approximate",
+      "started_at": "2026-11-30T13:06:00Z",
+      "finished_at": "2026-11-30T13:08:00Z",
+      "result_artifact_path": "claims.jsonl",
+      "notes": "16 verified claims have fresh-context review files; 3 claims remain partial, 2 hypotheses unverified."
+    },
+    {
+      "stage": "archive",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-11-30T13:08:00Z",
+      "finished_at": "2026-11-30T13:09:00Z",
+      "result_artifact_path": "manifest.json",
+      "notes": "Manifest artifacts and hashes refreshed through the standard mechanism."
+    },
+    {
+      "stage": "report",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-11-30T13:09:00Z",
+      "finished_at": "2026-11-30T13:11:00Z",
+      "result_artifact_path": "report.md",
+      "notes": "Report generated with explicit preliminary status and next step."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "analysis/architectures.md",
+      "sha256": "9b05b4143e77d13407456ac342de73014017aa8b5dbbd72441db9abff5fb1172",
+      "size_bytes": 5791
+    },
+    {
+      "path": "analysis/bom.md",
+      "sha256": "fb6982f04d480ac359cdd29f1ab00ed4db2ed253888c6a8446aec6a8703c9cfa",
+      "size_bytes": 2981
+    },
+    {
+      "path": "analysis/calculations.md",
+      "sha256": "1e67a783aa0f3ab42a7dc22119223c6de998732123e3ad5615aa72061a9fe8e2",
+      "size_bytes": 5062
+    },
+    {
+      "path": "analysis/experiment-plan.md",
+      "sha256": "1f539436aba6d2c54b13610f5969dc4151abd30a65f557194312089e83a90477",
+      "size_bytes": 5180
+    },
+    {
+      "path": "analysis/portfolio-audit.md",
+      "sha256": "e06fee9ebc4ca38d0c5ffbd46e929f4e7034c0a5f82e6ebb9547fd1b11578d7d",
+      "size_bytes": 2653
+    },
+    {
+      "path": "analysis/provenance.md",
+      "sha256": "07e19109d3f7a4ed86a2374c3c46c20f772f7595df8d23929bf21e0fb73f328c",
+      "size_bytes": 4197
+    },
+    {
+      "path": "analysis/subsystems.md",
+      "sha256": "00f314542418fc7278c665638d393051f3b91c7a81fc12671512433096987f53",
+      "size_bytes": 5246
+    },
+    {
+      "path": "brief.json",
+      "sha256": "10afe28ff320396d70fe0cc980181edeece51b94e4da6d52da3590e3c5231212",
+      "size_bytes": 3311
+    },
+    {
+      "path": "claims.jsonl",
+      "sha256": "38fbc98424be0843f12313dc280e7a1da0dc02ddef657f3872d427a7ca227aac",
+      "size_bytes": 13890
+    },
+    {
+      "path": "coverage.json",
+      "sha256": "0e75dc779aa65659da10734db1fbff16fd2192a01fd401b5d66b9d50fc338126",
+      "size_bytes": 7459
+    },
+    {
+      "path": "decision.json",
+      "sha256": "6d21fe9abba094ee5f8e58fc856f3e6a6f0f8fb7deccf652fefcff05d85043f5",
+      "size_bytes": 1894
+    },
+    {
+      "path": "diagrams/architecture.svg",
+      "sha256": "0d158d27a43e383bb6c44df6ea83658124885c43d049128398a629193092097e",
+      "size_bytes": 10609
+    },
+    {
+      "path": "evidence.jsonl",
+      "sha256": "f9e7870b4fdc531d5e91b4b094307f7f9d548c7e78ccdd16ef4acfee3f55fb9d",
+      "size_bytes": 10269
+    },
+    {
+      "path": "options.json",
+      "sha256": "2245109dc388150a56a0adf9d2865542874696f5205bb43fe7903881675d493b",
+      "size_bytes": 384
+    },
+    {
+      "path": "plan.md",
+      "sha256": "5cde6fad6324f15ceb27b9c74d4f3e8b0d3975e944089b14aaad165062125b4f",
+      "size_bytes": 1902
+    },
+    {
+      "path": "raw/inputs/IN-001-task-summary.md",
+      "sha256": "92deb9de19042a2924bed2a33196136bc441339c1162d42050bbffd8c8203c1e",
+      "size_bytes": 3609
+    },
+    {
+      "path": "raw/sources/S-001-readme-section9.md",
+      "sha256": "9faf702ab1fbbb562b73002d642459ccbd2c0041ddcb2a2ba54a26062adbb975",
+      "size_bytes": 6593
+    },
+    {
+      "path": "raw/sources/S-002-lora-cat-tracker-readme.md",
+      "sha256": "5c511bf186b20b5ee3191935f9dc027cfa9b477e1cf3cc3c2a2c4cf49191f45e",
+      "size_bytes": 20135
+    },
+    {
+      "path": "raw/sources/S-003-findmycat-hackaday.html",
+      "sha256": "f0cab06b816d50c08531e1f7b29437948d86c9c9aaa892e22bc4a1a25a6836af",
+      "size_bytes": 100011
+    },
+    {
+      "path": "raw/sources/S-004-sx1276-datasheet.txt",
+      "sha256": "e36e59092741ffcd1a67073cd8120da1248a9ecac9affba0dc8767c5de28804c",
+      "size_bytes": 100380
+    },
+    {
+      "path": "raw/sources/S-005-max-m10s-datasheet.txt",
+      "sha256": "b7ef87a529c89c6ff4034efa145bf630ef87e40df0328dac3f8d03a9f2e13edb",
+      "size_bytes": 35862
+    },
+    {
+      "path": "raw/sources/S-006-ttn-duty-cycle.html",
+      "sha256": "c10c93b19f1eaef445bb171d89aa6506b23102ff5571ce45c1af1cdeca7aad88",
+      "size_bytes": 24403
+    },
+    {
+      "path": "raw/sources/S-007-ttn-antenna-types.html",
+      "sha256": "99e991053bcd2a5f4f41fd3d484df6bdd704268dc348707f8d4da78b30cb5d74",
+      "size_bytes": 22927
+    },
+    {
+      "path": "raw/sources/S-008-ttn-eu868.html",
+      "sha256": "67d187b01ad5f2fdb37907b6379dcca3ea944754a3d2a7aab5aa49bf5ce56fe0",
+      "size_bytes": 29217
+    },
+    {
+      "path": "raw/sources/S-009-bg95-spec.txt",
+      "sha256": "81c3a011abaf87ceb06eae95a3885f0cab9080740fc63a54c42029aacf254177",
+      "size_bytes": 17931
+    },
+    {
+      "path": "raw/sources/S-010-tractive-battery.txt",
+      "sha256": "ccf1c7deb552ae75deb79ef720c66c72df2c39bc571a109f21cdfb5066ceef80",
+      "size_bytes": 7784
+    },
+    {
+      "path": "raw/sources/S-011-apple-find-my.html",
+      "sha256": "a9c05742c43fc12e8ee7e03694d1fc2a412db71764bfd0bb520b3f4d64fd2b54",
+      "size_bytes": 100002
+    },
+    {
+      "path": "raw/sources/S-012-portfolio-inventory.txt",
+      "sha256": "73d2364827dcf90f0bf69b231e70cc226da0dd0caff467b238aca4353864b301",
+      "size_bytes": 1986
+    },
+    {
+      "path": "README.md",
+      "sha256": "64ce60f7a0b73d843f9611383d90b86b41a267970ce9785b29948cd7c2afe0b4",
+      "size_bytes": 3187
+    },
+    {
+      "path": "report.md",
+      "sha256": "2524981cea4b3848be5e875c443a6ba92db05d92935dc62a1099a83d6c368bf7",
+      "size_bytes": 29874
+    },
+    {
+      "path": "reviews/C-001.json",
+      "sha256": "839059c685ddba31e4ddaa3bfd66719f456135b908f2b949b6b906b77facef2f",
+      "size_bytes": 781
+    },
+    {
+      "path": "reviews/C-002.json",
+      "sha256": "59561865ac51f521e273b25200a1ed2117729dc3e46c3cfbd4b0a453df64872e",
+      "size_bytes": 780
+    },
+    {
+      "path": "reviews/C-004.json",
+      "sha256": "0c061d8765402c0d70d2f5c5ddd61910e55beea1df4822c6ee21c448bc62c57f",
+      "size_bytes": 794
+    },
+    {
+      "path": "reviews/C-005.json",
+      "sha256": "006e9cdb7595469c3b8fba4d3322f0fbb654094c0d07c1cde1478d32654107d9",
+      "size_bytes": 781
+    },
+    {
+      "path": "reviews/C-007.json",
+      "sha256": "6c56e34a70b4fb51b00c8f118a496066cf6568bc4e965d0027b2df7b8d094744",
+      "size_bytes": 780
+    },
+    {
+      "path": "reviews/C-008.json",
+      "sha256": "d97b86b380401aad54605fcba3b413037bc966f4b3b5ec414a964a26760d70e2",
+      "size_bytes": 748
+    },
+    {
+      "path": "reviews/C-009.json",
+      "sha256": "2d10d7f087e00a30c59bff18bb7cde0a83f36b6e1b4b08cd5525c19e7c98ee13",
+      "size_bytes": 781
+    },
+    {
+      "path": "reviews/C-010.json",
+      "sha256": "0cc45a04a11f1c72acadc19e16079f7f3914274d44d742b8a17fd8ab1b50d528",
+      "size_bytes": 780
+    },
+    {
+      "path": "reviews/C-011.json",
+      "sha256": "f9f9be623287df6b1d3241e0cf54382259ee71b4e80a23db780dcc5fc0482938",
+      "size_bytes": 780
+    },
+    {
+      "path": "reviews/C-012.json",
+      "sha256": "833a66d913a7075e726cc13eb922b7d09828484ad6a39ae1d340a2fd2d5f3d92",
+      "size_bytes": 781
+    },
+    {
+      "path": "reviews/C-013.json",
+      "sha256": "95f0a00ca0b4798b332dd5ae256f39e0bb68299b8b9b6ec942dfaabd9e15d166",
+      "size_bytes": 780
+    },
+    {
+      "path": "reviews/C-014.json",
+      "sha256": "9db581ea5e2edc6b7bf7a483bd2672d1f784e7cc3208760a2333799a138ae5f0",
+      "size_bytes": 781
+    },
+    {
+      "path": "reviews/C-015.json",
+      "sha256": "19cde462cc521780b6e73602b4147e9c44ac819cec3dcf5737d4b029ec5a3def",
+      "size_bytes": 802
+    },
+    {
+      "path": "reviews/C-016.json",
+      "sha256": "a76a2f4deb3c3cc674325e4deb5838cce8f7bd5bec1c8f8e880db3c8482c27be",
+      "size_bytes": 807
+    },
+    {
+      "path": "reviews/C-017.json",
+      "sha256": "6017aab8baf774c024ab0a04ec8ef1b6f1432f0cb2ab11b394e8b09f35872081",
+      "size_bytes": 885
+    },
+    {
+      "path": "reviews/C-018.json",
+      "sha256": "92c8d8a41a7fcea24a49ffe26af4981bab36adc10b3f9f51af956f0fa60449b9",
+      "size_bytes": 820
+    },
+    {
+      "path": "reviews/DECISION-REVIEW.json",
+      "sha256": "3f9c5ef04c4c449f5f4b9dadc7f142d9003764f54a9d9793a3e6561533dccf3e",
+      "size_bytes": 863
+    },
+    {
+      "path": "reviews/ENGINEERING-REVIEW.md",
+      "sha256": "42ff760df0cad2f5ac8bb85bd04a5ebd00aae76f7e75ab3e75bf17177b5bfee3",
+      "size_bytes": 5479
+    },
+    {
+      "path": "sources.jsonl",
+      "sha256": "59a251e17808ee9be30d16712825a1b46a6393e43131a1e3b56bb4afe60bb28f",
+      "size_bytes": 10650
+    },
+    {
+      "path": "tool-preflight.json",
+      "sha256": "caf9f01d603f4e5252c34fe17f9af7fc0df7c5d008a4ddd63de597e4b01c546b",
+      "size_bytes": 1243
+    },
+    {
+      "path": "unknowns.jsonl",
+      "sha256": "627efe4c1cff67c7fb410461f8c70b2f093f0925b0ae2c89d68d52144bfa6343",
+      "size_bytes": 2472
+    }
+  ]
+}

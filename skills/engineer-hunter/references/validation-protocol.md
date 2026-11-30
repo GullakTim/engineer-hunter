@@ -73,7 +73,7 @@ error/skipped не означают отсутствие информации. e
 - До выбора способа проверки прочитай применимые инструкции и проверь permissions: разрешено ли в этой платформе и проекте создавать subagents или делегировать задачи. Наличие технической функции само по себе не является разрешением.
 - Запускай отдельного reviewer-subagent только если такая делегация явно разрешена всеми применимыми инструкциями и действительно поддерживается текущей средой.
 - Если делегирование запрещено, неясно или конфликтует с правилами платформы/пользователя/проекта, не запускай subagent и не обходи запрет другим видом agent/delegation. Вместо этого переключись в отдельную роль adversarial reviewer и проведи второй проход самостоятельно после первичного анализа. Заново открой исходные locators; не принимай собственное предыдущее резюме как доказательство.
-- Указывай `execution_mode=subagent` только если разрешённый reviewer-subagent действительно был запущен. Во всех остальных случаях указывай `execution_mode=adversarial_second_pass`. Не утверждай, что запускал отдельного агента, если этого не было.
+- Если выполнен отдельный проход с чистым контекстом (только Claim, scope, Evidence и сырые locators, без готового вывода), указывай `execution_mode=fresh_context`. Если такого прохода не было, используй `adversarial_second_pass`. Указывай `execution_mode=subagent` только если разрешённый reviewer-subagent действительно был запущен. Не утверждай, что запускал отдельного агента, если этого не было.
 
 **Что получает reviewer:** точную формулировку Claim, scope, Evidence IDs, Source IDs и locators. Передавай исходные материалы и доказательства, а не только готовый вывод исследователя.
 
@@ -93,7 +93,7 @@ error/skipped не означают отсутствие информации. e
 
 - `verification.mode=internal_reviewer`;
 - `reviewer_relationship=internal`;
-- `execution_mode=subagent` или `adversarial_second_pass`;
+- `execution_mode=subagent`, `fresh_context` или `adversarial_second_pass`;
 - `reviewer_id` — идентификатор внутренней роли, а не имя вымышленного внешнего лица;
 - `review_session_id` внутри `claims.jsonl.verification` — реальный идентификатор subagent/pass или фактический идентификатор исходной сессии;
 - `review_artifact_path` — путь к сохранённому отчёту.
@@ -150,6 +150,15 @@ Review artifact должен содержать `claim_id`, точные `claim_
 - Нельзя включать существенный подтверждённый факт, которого нет в claims.jsonl.
 - Оценки, допущения и гипотезы явно отделяются от фактов.
 - Числа, на которых основан вывод/рекомендация, привязаны к проверяемому Claim или вычислению с исходными данными.
+
+## Analysis mode (P2_ENGINEERING_ANALYSIS)
+
+This narrow profile explains electronics/radio. It does not authorize purchase, build or deployment, and it does not claim universal engineering coverage or R3 competence.
+
+- `decision.mode=analysis`, `outcome=inform`, `chosen_option_id=null`, `leading_option_id=null`, `no_action_reason=analysis`, `action_gate=blocked`; `action` is `no_action` with null option/currency and zero upfront cost. `PRELIMINARY` is allowed when measurements/prototype are absent; it still has no leader and cannot authorize action.
+- `options.json` may be empty only with a non-empty `comparison_not_applicable_reason`; do not invent options, currency, cost model, TCO, purchase readiness, purchase component or `do_nothing`. Technical alternatives, if present, are structural only.
+- No TCO, availability, price-leader or purchase-readiness checks are applied. Claims, Evidence, source freshness, Unknowns, hashes, provenance, decision-review and R2/E2 rules remain in force.
+- `decision_right.level=D0` is allowed only here. `D3` remains outside the pilot. The report must state that physical measurements are absent => PARTIAL/PRELIMINARY, not a validated prototype.
 
 ## Наличие, цена и purchase readiness
 

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en-us">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="/consent.js" defer></script>
+  <script src="/site-session.js" defer></script>
+
+  <meta name="generator" content="Hugo 0.88.1" />
+
+  <title>EU863-870 MHz Band | The Things Network</title>
+  <meta name="description" content="The EU863-870 band can be applied to any region where the radio spectrum use is defined by the ETSI [EN300.220] standard. The EU863-870 band is used in all the …">
+  <link rel="canonical" href="https://www.thethingsnetwork.org/docs/lorawan/regional-parameters/eu868/" />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16">
+  <link rel="icon" href="/icon1.svg" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="/icon2.png" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="/apple-icon.png" type="image/png" sizes="180x180">
+  <meta name="application-name" content="The Things Network">
+  <meta name="theme-color" content="#001859">
+  <link rel="preload" href="/docs/fonts/ttn/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/docs/fonts/ttn/Poppins-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/docs/css/docs.min.80234aef9382f5632e7f2b3a8cf21092e94fa0472a3f26202a702aa3a4996cec.css" integrity="sha256-gCNK75OC9WMufys6jPIQkulPoEcqPyYgKnAqo6SZbOw=">
+
+  <meta property="og:title" content="EU863-870 MHz Band" />
+<meta property="og:description" content="We are building a global open free crowdsourced long range low power IoT data network" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://www.thethingsnetwork.org/docs/lorawan/regional-parameters/eu868/" /><meta property="og:image" content="https://www.thethingsnetwork.org/docs/img/og-image.png"/><meta property="og:site_name" content="The Things Network" />
+
+
+
+  <meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="https://www.thethingsnetwork.org/docs/img/og-image.png"/>
+
+<meta name="twitter:title" content="EU863-870 MHz Band"/>
+<meta name="twitter:description" content="We are building a global open free crowdsourced long range low power IoT data network"/>
+
+
+</head>
+
+
+<body>
+
+<a class="dx-skip" href="#main">Skip to content</a>
+
+<header class="dx-header" data-header>
+  <div class="dx-header__bar">
+    <a href="https://www.thethingsnetwork.org/" class="dx-header__logo" aria-label="The Things Network home">
+      <img src="/docs/img/ttn-horizontal.svg" alt="The Things Network" width="150" height="28">
+    </a>
+
+    <button type="button" class="dx-header__toggle" aria-expanded="false" aria-controls="dx-header-panel" data-header-toggle>
+      <span class="dx-header__toggle-open"><svg class="dx-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+      <span class="dx-header__toggle-close"><svg class="dx-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 18M6 6l12 12"/></svg></span>
+      <span class="dx-sr">Menu</span>
+    </button>
+
+    <div class="dx-header__panel" id="dx-header-panel">
+      <nav class="dx-header__nav" aria-label="Main">
+          <a class="dx-header__link" href="https://www.thethingsnetwork.org/docs/" aria-current="page">Learn</a>
+          <details class="dx-drop">
+            <summary class="dx-header__link">Hardware <svg class="dx-icon dx-drop__chev" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9l6 6l6-6"/></svg></summary>
+            <div class="dx-drop__menu">
+              <a class="dx-drop__item" href="https://www.thethingsnetwork.org/device-repository/">Device Repository</a>
+              <a class="dx-drop__item" href="https://www.thethingsshop.com/" rel="noopener">The Things Shop</a>
+            </div>
+          </details>
+          <a class="dx-header__link" href="https://www.thethingsnetwork.org/forum">Forum</a>
+          <a class="dx-header__link" href="https://www.thethingsnetwork.org/community">Community</a>
+          <a class="dx-header__link" href="https://www.thethingsconference.com/" rel="noopener">Conference</a>
+          <a class="dx-header__link dx-header__link--highlight" href="https://www.thethingsindustries.com/?utm_source=thethingsnetwork.org&amp;utm_medium=referral&amp;utm_campaign=ttn-website&amp;utm_content=header-enterprise" rel="noopener">Enterprise</a>
+      </nav>
+
+      <div class="dx-header__tools">
+        <a class="dx-header__cta" href="https://www.thethingsindustries.com/?utm_source=thethingsnetwork.org&amp;utm_medium=referral&amp;utm_campaign=ttn-website&amp;utm_content=header-support" rel="noopener">Need professional support?</a>
+        <div class="dx-search" data-search>
+          <label class="dx-search__field">
+            <svg class="dx-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></svg>
+            <span class="dx-sr">Search docs</span>
+            <input type="search" placeholder="Search docs" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="dx-search-results" aria-autocomplete="list" data-search-input>
+            <kbd>/</kbd>
+          </label>
+          <div class="dx-search__results" id="dx-search-results" role="listbox" hidden data-search-results></div>
+        </div>
+        <div class="dx-header__auth" data-auth data-ttn-auth="dx">
+          <a href="https://www.thethingsnetwork.org/get-started?login" class="dx-header__login">Log in</a>
+          <a href="https://www.thethingsnetwork.org/get-started" class="dx-btn dx-btn--sm">Sign up</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="dx-docs">
+  <aside class="dx-side" aria-label="LoRaWAN® navigation">
+  <details class="dx-side__toggle" open data-side>
+    <summary class="dx-side__summary"><svg class="dx-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 6h11M9 12h11M9 18h11M5 6v.01M5 12v.01M5 18v.01"/></svg> LoRaWAN® menu</summary>
+
+    <nav class="dx-side__nav">
+      <div class="dx-side__group">
+        <a href="/docs/lorawan/" class="dx-side__link dx-side__link--overview">
+          <svg class="dx-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm10 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zM4 15a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm10 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/></svg>Overview
+        </a>
+      </div>
+      <div class="dx-side__group">
+        <div class="dx-side__label">The Things Fundamentals</div>
+          <a href="/docs/lorawan/what-is-lorawan/" class="dx-side__link dx-side__link--num">
+            <span class="dx-side__num">01</span>What are LoRa and LoRaWAN?
+          </a>
+          <a href="/docs/lorawan/architecture/" class="dx-side__link dx-side__link--num">
+            <span class="dx-side__num">02</span>LoRaWAN Architecture
+          </a>
+          <a href="/docs/lorawan/regional-parameters/" class="dx-side__link dx-side__link--num">
+            <span class="dx-side__num">03</span>Regional Parameters
+          </a>
+<div class="dx-side__tree">
+  
+<a href="/docs/lorawan/regional-parameters/eu868/" class="dx-side__link" aria-current="page">EU863-870 MHz Band</a>
+  
+<a href="/docs/lorawan/regional-parameters/other/" class="dx-side__link">Other Frequency Plans</a>
+  
+<a href="/docs/lorawan/regional-parameters/us915/" class="dx-side__link">US902-928 MHz Band</a>
+</div>
+          <a href="/docs/lorawan/message-types/" class="dx-side__link dx-side__link--num">
+            <span class="dx-side__num">04</span>Message Types
+          </a>
+          <a href="/docs/lorawan/security/" class="dx-side__link dx-side__link--num">
+            <span class="dx-side__num">05</span>Security
+          </a>
+          <a href="/docs/lorawan/classes/" class="dx-side__link dx-side__link--num">
+            <span class="dx-side__num">06</span>Device Classes
+          </a>
+          <a href="/docs/lorawan/end-device-activation/" class="dx-side__link dx-side__link--num">
+            <span class="dx-side__num">07</span>End Device Activation
+          </a>
+          <a href="/docs/lorawan/spreading-factors/" class="dx-side__link dx-side__link--num">
+            <span class="dx-side__num">08</span>Spreading Factors
+          </a>
+          <a href="/docs/lorawan/adaptive-data-rate/" class="dx-side__link dx-side__link--num">
+            <span class="dx-side__num">09</span>Adaptive Data Rate
+          </a>
+          <a href="/docs/lorawan/limitations/" class="dx-side__link dx-side__link--num">
+            <span class="dx-side__num">10</span>Limitations
+          </a>
+          
+<a href="/docs/lorawan/lorawan-relay/" class="dx-side__link">LoRaWAN Relay</a>
+      </div>
+      <div class="dx-side__group">
+        <div class="dx-side__label">Additional Information</div>
+          
+<a href="/docs/lorawan/frequencies-by-country/" class="dx-side__link">Frequency Plans by Country</a>
+          
+<a href="/docs/lorawan/frequency-plans/" class="dx-side__link">Frequency Plans</a>
+          
+<a href="/docs/lorawan/duty-cycle/" class="dx-side__link">Duty Cycle</a>
+          
+<a href="/docs/lorawan/glossary/" class="dx-side__link">Glossary</a>
+          
+<a href="/docs/lorawan/modulation-data-rate/" class="dx-side__link">Modulation &amp; Data Rate</a>
+          
+<a href="/docs/lorawan/addressing/" class="dx-side__link">Addressing &amp; Activation</a>
+          
+<a href="/docs/lorawan/academic/" class="dx-side__link">Academic Research</a>
+          
+<a href="/docs/lorawan/antenna-connectors/" class="dx-side__link">Antenna Connectors</a>
+          
+<a href="/docs/lorawan/antenna-types/" class="dx-side__link">Antenna Types</a>
+          
+<a href="/docs/lorawan/db-dbm-dbi-dbd/" class="dx-side__link">dB, dBm, dBi and dBd</a>
+          
+<a href="/docs/lorawan/eirp-and-erp/" class="dx-side__link">EIRP and ERP</a>
+          
+<a href="/docs/lorawan/fec-and-code-rate/" class="dx-side__link">Forward Error Correction and Code Rate</a>
+          
+<a href="/docs/lorawan/lora-phy-format/" class="dx-side__link">LoRa Physical Layer Packet Format</a>
+          
+<a href="/docs/lorawan/concentrators/" class="dx-side__link">LoRaWAN® Concentrators</a>
+          
+<a href="/docs/lorawan/transceivers/" class="dx-side__link">LoRaWAN® Transceivers</a>
+          
+<a href="/docs/lorawan/prefix-assignments/" class="dx-side__link">NetID and DevAddr Prefix Assignments</a>
+          
+<a href="/docs/lorawan/preparing-certification/" class="dx-side__link">Preparing for The Things Certified Fundamentals</a>
+          
+<a href="/docs/lorawan/regional-limitations-of-rf-use/" class="dx-side__link">Regional Limitations of RF Use in LoRaWAN</a>
+          
+<a href="/docs/lorawan/rssi-and-snr/" class="dx-side__link">RSSI and SNR</a>
+          
+<a href="/docs/lorawan/the-things-certified-security/" class="dx-side__link">The Things Certified Security</a>
+      </div>
+    </nav>
+  </details>
+</aside>
+
+  <main id="main" class="dx-main">
+    <article class="dx-article">
+      <header class="tn-ph tn-ph--inset">
+  <div class="tn-ph__inner">
+    <nav class="tn-ph__crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/docs/">Learn</a></li>
+        <li><a href="/docs/lorawan/">LoRaWAN®</a></li>
+        <li><a href="/docs/lorawan/regional-parameters/">Regional Parameters</a></li>
+        <li aria-current="page">EU863-870 MHz Band</li>
+      </ol>
+    </nav>
+
+    <div class="tn-ph__body">
+      <div class="tn-ph__main">
+        <p class="tn-eyebrow tn-ph__eyebrow">The Things Fundamentals</p>
+        <h1 class="tn-ph__title">EU863-870 MHz Band</h1>
+      </div>
+    </div>
+  </div>
+</header>
+
+      
+
+      <div class="dx-prose">
+        <p>The EU863-870 band can be applied to any region where the radio spectrum use is defined by the <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.02.01_60/en_30022002v030201p.pdf">ETSI [EN300.220]</a> standard. The EU863-870 band is used in all the European countries, and some countries <em>outside Europe</em>, for example, Kenya (KE), located in the Africa. The EU863-870 band implies the frequency band ranges from 863 MHz – 870 MHz but some countries use slightly different frequency ranges, for example, Albania (AL) uses 863-873 MHz.</p>
+<h1 id="default-channels">Default Channels</h1>
+<p>The following three default channels <strong>must</strong> be implemented in every end device that supports the EU863-870 MHz band. These channels are used by the end devices to broadcast the <strong>Join-Request</strong> messages. The end device <strong>randomly</strong> selects one of the default channels to send the <strong>Join-Request</strong> message. The gateways should also listen to these channels.</p>
+<table>
+<thead>
+<tr>
+<th>Channel frequency (MHz)</th>
+<th>Bandwidth (kHz)</th>
+<th>LoRa data rate (DR)</th>
+<th>Bit rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>868.10</td>
+<td>125</td>
+<td>DR0 – DR5</td>
+<td>0.3 – 5 kbps</td>
+</tr>
+<tr>
+<td>868.30</td>
+<td>125</td>
+<td>DR0 – DR5</td>
+<td>0.3 – 5 kbps</td>
+</tr>
+<tr>
+<td>868.50</td>
+<td>125</td>
+<td>DR0 – DR5</td>
+<td>0.3 – 5 kbps</td>
+</tr>
+</tbody>
+</table>
+<p>For devices compliant with LoRaWAN version 1.0.x, these three default channels <strong>shall not</strong> be modified using the <strong>NewChannelReq</strong> command. However, for devices compliant with LoRaWAN version 1.1 and above, these channels <strong>may be</strong> modified using the NewChannelReq command.</p>
+<p>The EU863-870 MHz band supports a minimum of 24 channels and a maximum of 80 channels.</p>
+<h1 id="data-rates">Data Rates</h1>
+<p>Data rate is the number of bits that are transmitted per unit of time. With LoRa modulation, the data rate depends on a few factors like <strong>spreading factor</strong>, <strong>bandwidth</strong>, and the <strong>coding rate</strong>.</p>
+<p>The table below presents configurations and bit rates for each Data Rate (DR0 - DR15).</p>
+<table>
+<thead>
+<tr>
+<th>Data rate</th>
+<th>Configuration</th>
+<th>Bit rate (bit/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>LoRa: SF12 / 125 kHz</td>
+<td>250</td>
+</tr>
+<tr>
+<td>1</td>
+<td>LoRa: SF11 / 125 kHz</td>
+<td>440</td>
+</tr>
+<tr>
+<td>2</td>
+<td>LoRa: SF10 / 125 kHz</td>
+<td>980</td>
+</tr>
+<tr>
+<td>3</td>
+<td>LoRa: SF9 / 125 kHz</td>
+<td>1760</td>
+</tr>
+<tr>
+<td>4</td>
+<td>LoRa: SF8 / 125 kHz</td>
+<td>3125</td>
+</tr>
+<tr>
+<td>5</td>
+<td>LoRa: SF7 / 125 kHz</td>
+<td>5470</td>
+</tr>
+<tr>
+<td>6</td>
+<td>LoRa: SF7 / 250 kHz</td>
+<td>11000</td>
+</tr>
+<tr>
+<td>7</td>
+<td>FSK: 50 kbps</td>
+<td>50000</td>
+</tr>
+<tr>
+<td>8</td>
+<td>LR-FHSS CR1/3: 137 kHz BW</td>
+<td>162</td>
+</tr>
+<tr>
+<td>9</td>
+<td>LR-FHSS CR2/3: 137 kHz BW</td>
+<td>325</td>
+</tr>
+<tr>
+<td>10</td>
+<td>LR-FHSS CR1/3: 336 kHz BW</td>
+<td>162</td>
+</tr>
+<tr>
+<td>11</td>
+<td>LR-FHSS CR2/3: 336 kHz BW</td>
+<td>325</td>
+</tr>
+<tr>
+<td>12..14</td>
+<td>RFU</td>
+<td>-</td>
+</tr>
+<tr>
+<td>15</td>
+<td>*Defined in [TS001]</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<div class="dx-callout dx-callout--note" role="note">
+  <svg class="dx-icon dx-callout__icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zm4 2h6m-6 4h6m-6 4h4"/></svg>
+  <div class="dx-callout__body">
+    <span class="dx-sr">Note:</span>
+    *The DR15 is defined in the LinkADRReq MAC command of the LoRaWAN1.0.4 and subsequent specifications and were previously RFU.
+  </div>
+</div>
+
+<p>As you can see, higher spreading factors cause lower bit rates and lower spreading factors cause higher bit rates. However for the same spreading factor, if the <strong>bandwidth doubles</strong> the <strong>data rate</strong> also gets <strong>doubled</strong>. You will learn more about this in the <a href="/docs/lorawan/spreading-factors/">Spreading Factors chapter</a>.</p>
+<p>All EU868-870 end devices <strong>must</strong> support one of the following three data rate options.</p>
+<ul>
+<li>DR0 – DR5 – the minimal data rate set supported to obtain the LoRaWAN certification.</li>
+<li>DR0 – DR7</li>
+<li>DR0 – DR11 – all data rates are implemented in the end device</li>
+</ul>
+<h1 id="maximum-eirp--erp">Maximum EIRP / ERP</h1>
+<p>The Effective Isotropic Radiated Power (EIRP) is the total power radiated by an isotropic antenna in a single direction. The antenna gain is expressed in dBi for isotropic antennas.</p>
+<p>The table below displays the list of EIRP values that can be used for data transmission.</p>
+<table>
+<thead>
+<tr>
+<th>TXPower</th>
+<th>EIRP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>+16 dBm</td>
+</tr>
+<tr>
+<td>1</td>
+<td>+14 dBm</td>
+</tr>
+<tr>
+<td>2</td>
+<td>+12 dBm</td>
+</tr>
+<tr>
+<td>3</td>
+<td>+10 dBm</td>
+</tr>
+<tr>
+<td>4</td>
+<td>+8 dBm</td>
+</tr>
+<tr>
+<td>5</td>
+<td>+6 dBm</td>
+</tr>
+<tr>
+<td>6</td>
+<td>+4 dBm</td>
+</tr>
+<tr>
+<td>7</td>
+<td>+2 dBm</td>
+</tr>
+<tr>
+<td>8..14</td>
+<td>RFU</td>
+</tr>
+<tr>
+<td>15</td>
+<td>*Defined in [TS001]</td>
+</tr>
+</tbody>
+</table>
+<div class="dx-callout dx-callout--note" role="note">
+  <svg class="dx-icon dx-callout__icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zm4 2h6m-6 4h6m-6 4h4"/></svg>
+  <div class="dx-callout__body">
+    <span class="dx-sr">Note:</span>
+    *The TXPower 15 is defined in the LinkADRReq MAC command of the LoRaWAN1.0.4 and subsequent specifications and were previously RFU.
+  </div>
+</div>
+
+<p>The Max EIRP for EU863-870 is +16dBm.</p>
+<p>The above mentioned EIRP and ERP values can also be expressed in milliwatts (mW). For example,</p>
+<ul>
+<li>+16 dBm = 40 mW</li>
+<li>+14 dBm = 25 mW</li>
+<li>+27 dBm = 500 mW</li>
+</ul>
+<h1 id="maximum-payload-size">Maximum Payload Size</h1>
+<p>The maximum MACPayload size (M) and application payload size (N) vary by Data Rate. The maximum application payload size is calculated using <strong>M-8</strong> if the <strong>FOpts</strong> field is absent.</p>
+<p>The table below shows both the maximum MACPayload size and the application payload size for each Data Rate, and it is compatible with repeaters.</p>
+<table>
+<thead>
+<tr>
+<th>Data Rate</th>
+<th>Maximum MAC payload size M (bytes)</th>
+<th>Maximum application payload size N (bytes)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>59</td>
+<td>51</td>
+</tr>
+<tr>
+<td>1</td>
+<td>59</td>
+<td>51</td>
+</tr>
+<tr>
+<td>2</td>
+<td>59</td>
+<td>51</td>
+</tr>
+<tr>
+<td>3</td>
+<td>123</td>
+<td>115</td>
+</tr>
+<tr>
+<td>4</td>
+<td>230</td>
+<td>222</td>
+</tr>
+<tr>
+<td>5</td>
+<td>230</td>
+<td>222</td>
+</tr>
+<tr>
+<td>6</td>
+<td>230</td>
+<td>222</td>
+</tr>
+<tr>
+<td>7</td>
+<td>230</td>
+<td>222</td>
+</tr>
+<tr>
+<td>8</td>
+<td>58</td>
+<td>50</td>
+</tr>
+<tr>
+<td>9</td>
+<td>123</td>
+<td>115</td>
+</tr>
+<tr>
+<td>10</td>
+<td>58</td>
+<td>50</td>
+</tr>
+<tr>
+<td>11</td>
+<td>123</td>
+<td>115</td>
+</tr>
+<tr>
+<td>12..15</td>
+<td>Not defined</td>
+<td>Not defined</td>
+</tr>
+</tbody>
+</table>
+<h1 id="duty-cycle">Duty Cycle</h1>
+<p>The <a href="https://lora-alliance.org/">LoRa Alliance®</a> recommends a duty cycle limitation of 1% in the European band which means that a device can transmit for no more than 1% of the time while ensuring the maximum EIRP (Effective Isotropic Radiated Power) of +16 dBm. The purpose of the duty cycle limitation is to ensure that devices operating in the ISM band do not cause harmful interference to other devices operating in the same band.</p>
+<p>However, <a href="https://www.etsi.org/">ETSI</a> (European Telecommunications Standards Institute) has segmented the European ISM frequency band into 6 sub-bands (K, L, M, N, P, Q) and imposes additional restrictions on the duty cycle and maximum ERP for some sub-bands (see pages 21-22 of the <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.02.01_60/en_30022002v030201p.pdf">ETSI EN300.220 V3.2.1 (2018-06) document</a>).</p>
+<ul>
+<li>K (863 MHz - 865 MHz): 0.1%, 25 mW ERP</li>
+<li>L (865 MHz - 868 MHz): 1%, 25 mW ERP</li>
+<li>M (868 MHz - 868.6 MHz): 1%, 25 mW ERP</li>
+<li>N (868.7 MHz - 869.2 MHz): 0.1%, 25 mW ERP</li>
+<li>P (869.4 MHz - 869.65 MHz): 10%, 500 mW ERP</li>
+<li>Q (869.7 MHz - 870 MHz): 1%, 25 mW ERP</li>
+</ul>
+<p>Let’s have a look at how to calculate the Time on Air allowed per day (24 hours), per end device for some common duty cycles.</p>
+<table>
+<thead>
+<tr>
+<th>Max duty cycle</th>
+<th>*Time on Air</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1%</td>
+<td>86 seconds</td>
+</tr>
+<tr>
+<td>1%</td>
+<td>864 seconds</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>8640 seconds</td>
+</tr>
+</tbody>
+</table>
+<p>*Time on Air = Number of seconds per day X Duty cycle %</p>
+<div class="dx-callout dx-callout--note" role="note">
+  <svg class="dx-icon dx-callout__icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zm4 2h6m-6 4h6m-6 4h4"/></svg>
+  <div class="dx-callout__body">
+    <span class="dx-sr">Note:</span>
+    Some network operators (like The Things Network) reduce the duty cycle further than ESTI recommends. These types of restrictions are called ‘Fair Access Policy’. For example, The Things Network’s fair access policy limits the uplink airtime to 30 seconds per day per node and the downlink messages to 10 messages per day per node.
+  </div>
+</div>
+
+<h1 id="summary">Summary</h1>
+<p>The following table summarizes all the important parameters we have discussed in this section for EU863-870 MHz band.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default frequency band</td>
+<td>863-870 MHz</td>
+</tr>
+<tr>
+<td>Mandatory channel frequencies</td>
+<td>868.10 MHz<br>868.30 MHz<br>868.50 MHz</td>
+</tr>
+<tr>
+<td>Mandatory data rates</td>
+<td>0, 1, 2, 3, 4, 5</td>
+</tr>
+<tr>
+<td>Optional data rates</td>
+<td>[6, 7] or [6, 7, 8, 9, 10, 11]</td>
+</tr>
+<tr>
+<td>Number of channels</td>
+<td>Minimum: 24<br>Maximum: 80</td>
+</tr>
+<tr>
+<td>Default channels</td>
+<td>0, 1, 2</td>
+</tr>
+<tr>
+<td>Duty cycle</td>
+<td>&lt; 1%</td>
+</tr>
+<tr>
+<td>Dwell time limitation</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Max EIRP / ERP</td>
+<td>EIRP = +16 dBm (40 mW)<br>ERP = +14 dBm (25 mW)</td>
+</tr>
+<tr>
+<td>Max antenna gain</td>
+<td>2.15 dBi or 0 dBd</td>
+</tr>
+<tr>
+<td>Default RX2 data rate</td>
+<td>DR0 (SF12 / 125 kHz)</td>
+</tr>
+<tr>
+<td>Default RX2 frequency</td>
+<td>869.525 MHz</td>
+</tr>
+</tbody>
+</table>
+
+      </div>
+      
+
+      
+
+    </article>
+    <aside class="dx-rail" aria-label="On this page">
+  <a class="dx-rail__tool" href="https://github.com/TheThingsNetwork/docs/blob/master/doc/content/lorawan/regional-parameters/eu868/_index.md" rel="noopener"><svg class="dx-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M7 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-1"/><path d="M20.385 6.585a2.1 2.1 0 0 0-2.97-2.97L9 12v3h3zM16 5l3 3"/></g></svg>Edit this page</a>
+  <a class="dx-rail__tool" href="https://www.thethingsnetwork.org/forum"><svg class="dx-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 14l-3-3h-7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1zm-7 1v2a1 1 0 0 1-1 1H6l-3 3V11a1 1 0 0 1 1-1h2"/></svg>Ask on the forum</a>
+</aside>
+
+  </main>
+</div>
+
+
+
+<footer class="dx-footer">
+  <div class="tn-wrap dx-footer__inner">
+    <div class="dx-footer__grid">
+      <div class="dx-footer__brand">
+        <img src="/docs/img/ttn-horizontal-white.svg" alt="The Things Network" width="150" height="28">
+        <p>A global community of Internet of Things developers, initiated by The Things Industries.</p>
+      </div>
+      <div class="dx-footer__col">
+        <div class="dx-footer__title">Learn</div>
+        <a href="https://www.thethingsnetwork.org/docs/network/">Get started</a>
+        <a href="https://www.thethingsnetwork.org/docs/lorawan/">LoRaWAN® fundamentals</a>
+        <a href="https://www.thethingsnetwork.org/achievements">Certification</a>
+        <a href="https://www.thethingsnetwork.org/achievements/a/the-things-academy/">The Things Academy</a>
+      </div>
+      <div class="dx-footer__col">
+        <div class="dx-footer__title">Community</div>
+        <a href="https://www.thethingsnetwork.org/community">Communities</a>
+        <a href="https://www.thethingsnetwork.org/forum">Forum</a>
+        <a href="https://www.thethingsnetwork.org/start-a-community">Start a community</a>
+        <a href="https://www.thethingsconference.com/" rel="noopener">Conference</a>
+      </div>
+      <div class="dx-footer__col">
+        <div class="dx-footer__title">Resources</div>
+        <a href="https://www.thethingsnetwork.org/docs/">Documentation</a>
+        <a href="https://www.thethingsnetwork.org/device-repository/">Device Repository</a>
+        <a href="https://www.thethingsnetwork.org/help">Help &amp; user guide</a>
+        <a href="https://www.thethingsindustries.com/stack/?utm_source=thethingsnetwork.org&amp;utm_medium=referral&amp;utm_campaign=ttn-website&amp;utm_content=footer-the-things-stack" rel="noopener">The Things Stack</a>
+        <a href="https://github.com/TheThingsNetwork/lorawan-stack" rel="noopener">Open source</a>
+      </div>
+    </div>
+    <div class="dx-footer__base">
+      <div class="dx-footer__legal">
+        <span>LoRaWAN® is a mark used under license from the LoRa Alliance®.</span>
+        <button type="button" class="dx-footer__consent" data-ttn-consent-settings>Cookie settings</button>
+      </div>
+      <div class="dx-footer__social">
+        <a href="https://github.com/TheThingsNetwork" rel="noopener" aria-label="GitHub"><svg class="dx-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2c2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2a4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6c-.6.6-.6 1.2-.5 2V21"/></svg></a>
+        <a href="https://www.linkedin.com/company/the-things-network/" rel="noopener" aria-label="LinkedIn"><svg class="dx-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M8 11v5m0-8v.01M12 16v-5m4 5v-3a2 2 0 1 0-4 0"/><path d="M3 7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/></g></svg></a>
+        <a href="https://www.youtube.com/c/TheThingsNetworkCommunity" rel="noopener" aria-label="YouTube"><svg class="dx-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2 8a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/><path d="m10 9l5 3l-5 3z"/></g></svg></a>
+        <a href="https://twitter.com/thethingsntwrk" rel="noopener" aria-label="X"><svg class="dx-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 4l11.733 16H20L8.267 4zm0 16l6.768-6.768m2.46-2.46L20 4"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/docs/js/docs.min.aa6a1e0f75a807c1f3ec3be1d83182f2ffd4c3ef648cee8b690d29f8bdbf81e3.js" integrity="sha256-qmoeD3WoB8Hz7Dvh2DGC8v/Uw&#43;9kjO6LaQ0p&#43;L2/geM=" data-search-index="/docs/index.json" defer></script>
+
+</body>
+
+</html>

@@ -1,0 +1,61 @@
+{
+  "schema_version": "2.1",
+  "decision_id": "DEC-EH-LIVE-002",
+  "created_at": "2026-11-30T13:00:00Z",
+  "updated_at": "2026-11-30T13:10:00Z",
+  "status": "PRELIMINARY",
+  "mode": "analysis",
+  "outcome": "inform",
+  "chosen_option_id": null,
+  "leading_option_id": null,
+  "price_leader_option_id": null,
+  "no_action_reason": "analysis",
+  "action_gate": "blocked",
+  "blocking_unknown_ids": [],
+  "claim_ids": [
+    "C-001",
+    "C-004",
+    "C-005",
+    "C-007",
+    "C-008",
+    "C-009",
+    "C-010",
+    "C-011",
+    "C-012",
+    "C-013",
+    "C-014",
+    "C-015",
+    "C-016",
+    "C-017",
+    "C-018",
+    "C-021"
+  ],
+  "conditions": [],
+  "residual_risks": [
+    "No prototype, teardown, range test or battery measurement exists.",
+    "No current price, availability, cellular service or country-specific regulatory check exists.",
+    "Mass, volume, attachment comfort and breakaway behaviour are not measured.",
+    "The 1–3 km case is an imported project record, not an owner-verified field measurement."
+  ],
+  "action": {
+    "type": "no_action",
+    "option_id": null,
+    "currency": null,
+    "upfront_action_cost": 0,
+    "description": "Analysis only; no purchase, build, order or deployment is requested."
+  },
+  "decision_right": {
+    "level": "D0",
+    "authority": "agent",
+    "rationale": "Research and explanation only; no decision right over a purchase or physical action."
+  },
+  "action_authority": {
+    "level": "D0",
+    "authority": "agent",
+    "rationale": "No practical action is proposed or authorized."
+  },
+  "summary": "PRELIMINARY engineering explanation: GNSS+LoRa, GNSS+cellular, near-field/network finding and hybrid/store-and-forward architectures are technically distinct; no architecture is selected or purchased, and physical validation remains future work.",
+  "review": {
+    "review_artifact_path": "reviews/DECISION-REVIEW.json"
+  }
+}

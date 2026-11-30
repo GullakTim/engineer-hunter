@@ -1,0 +1,26 @@
+# Portfolio inventory (read-only) — cat-tracker related artifacts
+
+Checked at: 2026-11-30T12:55:47Z
+Access mode: read-only directory enumeration, file reads and SHA-256 hashing. No file in these locations was created, modified, moved or deleted.
+
+## Artifacts found
+
+1. C:\Users\PC\Desktop\Cat-location\cat-location-tracker\
+   - prior research archive (README, brief, plan, sources, evidence, claims, unknowns, report, 7 claim reviews, raw PDF datasheets)
+   - report.md SHA-256 FE6D43BB9F295ED1E7806E99FC30754E40DD05DFE6575A66DE1D617A5D90D819
+   - validation-report.json SHA-256 3A4DB39D7B7DBFB7BAED7E0B34993EE4B9E4E7A26B1353636FD15452C4D8F16E
+   - raw/documents/max-m10s-datasheet-ubx-20035208-r08.pdf SHA-256 E36D9C8585809C0DC486804D2634C66CD1888AD71AF0F28CE0B830FFA8DF6BEC
+   - raw/documents/esp32-series-datasheet-v5.3.pdf SHA-256 A7917E6B47528C9DCAB06837A49D452E582751335797DB879F1CF2D17CD29ADF
+2. C:\Users\PC\Desktop\Cat-location\cat-location-tracker-research.zip
+   - SHA-256 EF2900291BEB0D7E610B7F1DFF59A55A13BDE551AB74E90DE0AC0D3C88121EC5
+3. C:\Users\PC\Desktop\cat-beacon\
+   - report.md SHA-256 CDCB636B03C7B57A44DA0480A6C9267B53B94623869FC90F8D78AFB266FAEBB5
+   - cat-beacon-dossier.zip SHA-256 C6BCD71B1E07CFAF5DB7016F6CEA16F5D4B6988F695058222390BE1598191E57
+
+## Use decision
+
+These are prior portfolio artifacts, not current evidence. Their prices, model names and conclusions are historical and were NOT reused as facts in EH-LIVE-002. The raw datasheet PDFs were hashed and noted, but EH-LIVE-002 re-fetched the datasheet text and re-checked the cited values against the current source. No reuse link is claimed for any model, price or conclusion.
+
+## Not assessed
+
+The full text of unrelated .docx files in C:\Users\PC\Documents was not searched; no cat-tracker-specific filename was present in the top-level listing. Connected cloud storage was not enumerated because no connector was available in this session. These are recorded as not_assessed, not as absence.

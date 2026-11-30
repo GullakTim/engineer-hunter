@@ -91,3 +91,71 @@ def build(root: Path) -> Path:
     (root / 'report.md').write_text(report, encoding='utf-8')
     return root
 
+
+def build_analysis(root: Path) -> Path:
+    """Build a minimal pure-analysis archive with no commercial options."""
+    build(root)
+    options = {
+        'schema_version': '2.1',
+        'research_id': 'EH-PILOT-001',
+        'observed_at': NOW,
+        'comparison_not_applicable_reason': 'Pure engineering analysis; no commercial alternatives are being ranked.',
+        'options': [],
+    }
+    dump_json(root / 'options.json', options)
+
+    decision = json.loads((root / 'decision.json').read_text(encoding='utf-8'))
+    decision.update({
+        'status': 'FINAL',
+        'mode': 'analysis',
+        'outcome': 'inform',
+        'chosen_option_id': None,
+        'leading_option_id': None,
+        'price_leader_option_id': None,
+        'no_action_reason': 'analysis',
+        'action_gate': 'blocked',
+        'blocking_unknown_ids': [],
+        'conditions': [],
+        'claim_ids': ['C-001', 'C-002'],
+        'residual_risks': ['No physical teardown or measurement was performed.'],
+        'summary': 'The engineering object is explained without a purchase decision.',
+        'action': {
+            'type': 'no_action',
+            'option_id': None,
+            'currency': None,
+            'upfront_action_cost': 0,
+            'description': 'Analysis only; no action is requested.',
+        },
+        'decision_right': {'level': 'D0', 'authority': 'agent', 'rationale': 'Research and explanation only.'},
+        'action_authority': {'level': 'D0', 'authority': 'agent', 'rationale': 'No practical action is proposed.'},
+    })
+    dump_json(root / 'decision.json', decision)
+
+    brief = json.loads((root / 'brief.json').read_text(encoding='utf-8'))
+    brief['need_statement'] = 'Explain the engineering object and its viable architectures.'
+    brief['objective'] = 'Produce a traceable engineering analysis, not a purchase ranking.'
+    brief['fields'] = {'region': 'UA'}
+    brief['constraints'] = ['No purchase or action is requested.']
+    brief['success_criteria'] = ['Explain the object and its subsystems.']
+    dump_json(root / 'brief.json', brief)
+
+    manifest = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
+    manifest['support_scope'] = 'P2_ENGINEERING_ANALYSIS'
+    manifest['target'] = {'name': 'Engineering object'}
+    manifest['progress']['next_action'] = {'type': 'report', 'description': 'Deliver the engineering analysis.'}
+    dump_json(root / 'manifest.json', manifest)
+
+    (root / 'report.md').write_text(
+        '# Report\n\n## 0. Краткий ответ\n\nDEC-001 is FINAL, mode=analysis, action_gate=blocked.\n\n'
+        '## 1. Главный вывод\n\nEngineering explanation only.\n\n'
+        '## 2. Паспорт объекта и границы исследования\n\nConceptual analysis.\n\n'
+        '## 3. Методика и фактическое покрытие\n\nPublic specifications.\n\n'
+        '## 4. Подтверждённые факты и доказательства\n\nC-001 and C-002.\n\n'
+        '## 5. Анализ, выводы и практический результат\n\nSubsystems and constraints.\n\n'
+        '## 6. Неизвестное, противоречия и ограничения\n\nNo physical test.\n\n'
+        '## 7. Контроль выполнения и финальная валидация\n\nAnalysis complete.\n\n'
+        '## 8. Решение\n\nNo action; analysis only.\n',
+        encoding='utf-8',
+    )
+    return root
+
