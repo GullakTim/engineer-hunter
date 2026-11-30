@@ -47,6 +47,7 @@
 | RB-011 | [scripts/protocol_v2.py — валидатор P2](../../skills/engineer-hunter/scripts/protocol_v2.py) | Детерминированные структурные/семантические проверки текущего узкого профиля | FACT по коду на ветке; не является универсальной архитектурной схемой |
 | RB-012 | [scripts/owner_input.py](../../skills/engineer-hunter/scripts/owner_input.py) | Запись и применение дополнительных пользовательских входов | FACT по коду на ветке; ограничения должны сверяться с актуальным кодом |
 | RB-013 | [pilots/EH-LIVE-001](../../pilots/EH-LIVE-001/README.md) | Post-fix live P2 run: операторский бриф, 4 реальных источника, lower-bound TCO, PRELIMINARY-решение; внутренний fresh-context review Qwen 3.8 Flash | PARTIAL; не реальный покупатель, нет checkout/измерений; C-010 отклонён по OutOfStock, review не внешний |
+| RB-014 | [Разбор EH-LIVE-001: наличие и качество выбора](../../pilots/EH-LIVE-001.md) | Практический разбор расхождения между ценовым лидерством, наличием, purchase readiness и смыслом `leading_option_id`/`action` | ANALYZED; основан на одном операторском P2-прогоне и внутреннем reviewer-pass, не на независимом внешнем аудите; повторное получение OutOfStock описано в review, но отдельный timestamped raw-response artifact/HTTP status не сохранён в исходном архиве |
 
 ## 3. Внешние проекты и технические референсы
 
