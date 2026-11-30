@@ -4,8 +4,8 @@
 **Статус:** действующий оперативный источник состояния разработки и обязательная точка входа каждого нового кодера/агента.  
 **Обновлено:** 30 ноября 2026 года  
 **Рабочая ветка:** feature/p2-first-vertical-slice  
-**Проверенная база этой синхронизации:** `4ae15b5e07156ac92bf6c27d38c6fb3c5c49ccc0`; перед началом обновлений GitHub compare подтвердил, что `feature/p2-first-vertical-slice` совпадала с этим SHA. После базового коммита выполнены docs-only commits: `d53f070b33201fedf32ebbb886c694f960e669e9` (ARCHITECTURE.md) и `3b32286e578c59248cd063893267c36892ced7ae` (RESEARCH-BASE.md); текущая запись фиксирует синхронизацию ROADMAP. Эти изменения не меняют код, тесты или исторические пилотные архивы. Финальный HEAD после всех docs-коммитов проверяется в Git и указывается в handoff.
-**Локальное состояние:** локальный worktree в рамках GitHub docs-sync не проверялся; перед изменением кода кодер обязан получить свежие branch/HEAD и проверить `git status`.
+**Проверенная кодовая база:** `be4eeb3f678b1922ec8d95dbef540b1fba047223` (`fix: separate price leadership from purchase readiness`). GitHub compare подтвердил, что `feature/p2-first-vertical-slice` и remote совпадали с этим SHA до docs-синхронизации. Затем выполнен docs-only commit `8c4a404ede4c1bf27933540cb348398ac7b285e7` (RESEARCH-BASE.md); текущая запись обновляет ROADMAP. Изменения после кодового SHA не меняют реализацию, тесты или пилотные исходники. Итоговый HEAD после этой docs-правки указан в Git и handoff.
+**Локальное состояние:** кодер сообщил чистый worktree на `be4eeb3`; эта проверка выполнена через GitHub и не даёт доступа к его локальной копии. Перед новой работой кодер обязан получить свежие branch/HEAD и проверить `git status`.
 
 **Опорные документы:** [ARCHITECTURE.md](ARCHITECTURE.md) — целевой инструмент; [RESEARCH-BASE.md](RESEARCH-BASE.md) — источники и исследования; [BRIEF-AND-INTERVIEW-SPEC.md](BRIEF-AND-INTERVIEW-SPEC.md) — детальный контракт взаимодействия.
 
@@ -50,7 +50,7 @@
 | Тестовый набор | 90 тестов: 29 legacy + 48 v2-контрактных + 6 проверок реальных архивов + 7 live-archive; фактический прогон 2026-11-30, exit 0 | DONE для синтетического среза; live fresh-context review выполнен, но качество P2 полностью не подтверждено |
 | Первый пилот | pilots/EH-PILOT-001: исторический архив сохранён; pilots/EH-PILOT-001-M2 — миграционная копия с canonical decision/action/TCO; structural PASS, итог PARTIAL, Decision PRELIMINARY | PARTIAL (research) |
 | Второй clean-session архив | pilots/EH-CLEAN-E2E: исторический архив сохранён; pilots/EH-CLEAN-E2E-M2 — миграционная копия: 19 Sources, 19 Evidence, 21 Claims, 7 Unknowns, 3 Options; structural PASS, итог PARTIAL, Decision PRELIMINARY, action_gate requires_owner_decision | PARTIAL (research) |
-| Availability-aware миграция | pilots/EH-LIVE-001-M2: schema 2.1, 7 Sources, 7 Evidence, 12 Claims, 5 Unknowns, 3 Options; Q7 price leader/OutOfStock, H40 purchase-ready leader/InStock; structural PASS, итог PARTIAL, Decision PRELIMINARY; fresh-context internal review новых Claims/Decision | PARTIAL (research); M2 ZIP `487c43ec…`; original legacy ZIP `a9dde040…` неизменён |
+| Availability-aware миграция | `pilots/EH-LIVE-001-M2`: schema 2.1, 7 Sources, 7 Evidence, 12 Claims, 5 Unknowns, 3 Options; Q7 price leader/OutOfStock, H40 preliminary purchase-ready leader/InStock; structural PASS, итог PARTIAL, Decision PRELIMINARY; internal fresh-context review подтверждает новую Decision | PARTIAL (research); M2 ZIP SHA `487c43ec…` (в отчёте кодера 230 615 байт); original legacy ZIP `a9dde040…` и исходный `decision.json`/`C-010 review` сохранены |
 | Независимая свежая проверка второго архива | В архиве зафиксировано, что fresh-context reviewer был недоступен; полный непрерывный транскрипт диалога не сохранён, есть terminal summary и отдельный entry transcript первого пилота | NOT DONE |
 
 ### 2.2. Что именно доказывает второй пилот
@@ -163,21 +163,30 @@ Index: `pilots/MIGRATIONS.md`. Live zip: `EH-LIVE-001.zip` = `a9dde040ccb70ffbe3
 
 ### DONE — availability-aware decision and recommendation (EH-LIVE-001-M2)
 
-**Выполнено 2026-11-30.** Исходный `EH-LIVE-001` и его ZIP/review-артефакты не перезаписаны; создана отдельная миграционная ревизия `EH-LIVE-001-M2` со schema 2.1 и новыми Claims/Evidence.
+**Реализация завершена коммитом `be4eeb3f678b1922ec8d95dbef540b1fba047223` (2026-11-30).** Исходный `EH-LIVE-001`, ZIP и старые review artifacts не изменены; создана отдельная миграционная ревизия `EH-LIVE-001-M2` со schema 2.1.
 
 | Поле | Значение |
 |---|---|
-| Архив | `pilots/EH-LIVE-001-M2/`; ZIP `pilots/EH-LIVE-001-M2.zip` (40 файлов, 231 434 байта) |
-| ZIP SHA-256 | `487c43ec00b88fd94fc0be20f6fddbd1f9cc0863d415a48581da1ce678f316a9` |
-| Валидация | exit 1; `PARTIAL`; structural `PASS`; errors `[]`; counts 7 sources / 7 evidence / 12 claims / 5 unknowns / 3 options; decision `PRELIMINARY`; gate `requires_owner_decision` |
-| Новые Claims | `C-030` identity/price Q7; `C-031` historical OutOfStock (PARTIALLY_VERIFIED); `C-032` current Q7 OutOfStock; `C-033` current H40 InStock |
-| Decision | `price_leader_option_id=O-001` (8 499 UAH, OutOfStock); `leading_option_id=O-002` (H40, 10 212 UAH, InStock); `action.option_id=O-002`; `chosen_option_id=null` |
-| Review | `reviewer:deepseek-v4.1-flash:m2-fresh-2026-11-30T11:12:35Z`, session `cf1ab972-f776-4bc7-9d63-e79350abfd97`, `fresh_context`, `internal_reviewer`; C-030/C-032/C-033 и DECISION confirmed, C-031 historical/partial |
-| Проверки | `python -m unittest discover -s skills/engineer-hunter/tests -v` → exit 0, 90 tests OK; `py_compile` → exit 0; `check_markdown_links.py` → exit 0, 47 files / 2 local links; offline bundle → exit 0, 33 payload files, SHA-256 `1f48abf2172b8a3e036848fc016e9517f05c0080ccd60d79c6a3ea5cc52bf91f` |
+| Кодовый commit / remote | `be4eeb3f678b1922ec8d95dbef540b1fba047223`; remote совпадает по GitHub compare |
+| Изменения | 55 файлов, `+3927 / -56` (по коммиту) |
+| Архив | `pilots/EH-LIVE-001-M2/`, 40 файлов; ZIP SHA-256 `487c43ec00b88fd94fc0be20f6fddbd1f9cc0863d415a48581da1ce678f316a9`; размер 230 615 байт указан в отчёте кодера |
+| Валидация | exit 1; `PARTIAL`; structural `PASS`; errors `[]`; 7 sources / 7 evidence / 12 claims / 5 unknowns / 3 options; `PRELIMINARY`; `requires_owner_decision` |
+| Decision | `price_leader_option_id=O-001` (Q7, 8 499 UAH, OutOfStock, `purchase_ready=false`); `leading_option_id=O-002` (H40, 10 212 UAH, InStock, `purchase_ready=true`); `action.option_id=O-002`; `chosen_option_id=null`; D2 остаётся у владельца |
+| Открытые Unknowns | U-001 noise; U-002 consumables/repair; U-005 H40 Ukraine warranty/service. H40 — предварительный лидер по availability + declared mandatory requirements, не окончательный победитель |
+| Review | `reviewer:deepseek-v4.1-flash:m2-fresh-2026-11-30T11:12:35Z`, session `cf1ab972-f776-4bc7-9d63-e79350abfd97`; fresh-context internal reviewer. C-030/C-032/C-033 и DECISION подтверждены; C-031 остаётся historical/PARTIALLY_VERIFIED. Reviewer использовал ту же модель/семейство DeepSeek, что и исследователь; это не внешняя экспертиза и не независимая модельная проверка |
+| Проверки | По отчёту кодера: `unittest` → exit 0, 90 tests; `py_compile` → exit 0; Markdown links → exit 0, 47 files / 2 local links; offline bundle → exit 0, 33 files; шесть новых readiness regressions проходят |
 
-**Исходный план ниже сохранён как запись выполнения.** Все семь пунктов закрыты в пределах P2: composite C-010 разделён, точные availability captures сохранены с новыми SHA, leadership/readiness разведены, action больше не указывает на OutOfStock Q7, шесть регрессионных случаев добавлены, M2 и review созданы, ROADMAP/RESEARCH-BASE обновлены. ARCHITECTURE не менялась: принцип «лидерство ≠ готовность к покупке» уже был зафиксирован; новых архитектурных фактов не появилось.
+**Проверенная логика поведения:**
+- Цена и наличие больше не объединены в один текущий Claim: `C-030` identity/price, `C-032` current Q7 OutOfStock, `C-033` current H40 InStock; `C-031` сохранён как историческое наблюдение без raw body/status.
+- Валидатор schema 2.1 различает `price_leader_option_id` и `leading_option_id`, проверяет purchase readiness, freshness, обязательные требования и согласованность buy action.
+- OutOfStock/unknown/stale/mandatory-fail нельзя использовать как purchase-ready, `leading_option_id`, `chosen_option_id` или buy target; отсутствие purchase-ready варианта требует `INSUFFICIENT`/`no_action`.
+- H40 допустим как предварительный вариант только по текущему сохранённому наличию и заявленным обязательным характеристикам. Checkout, сервис, шум и полный TCO не подтверждены; перед реальной покупкой нужна новая проверка и решение владельца.
 
-**Ограничения результата.** Original `EH-LIVE-001` остаётся schema 2.0 legacy и при прямой проверке даёт structural PASS/PARTIAL, а не отказ: обратная совместимость сохраняет старые 2.0-архивы, поэтому исправленную семантику доказывает M2, а не падение оригинала. Review внутренний, не внешний; нет checkout, бронирования, живого buyer, домашнего замера шума, цен расходников/ремонта и проверки украинского сервиса H40 (`U-005`). C-031 остаётся historical и нерепродуцируемым; S-005 хранит review-артефакт без raw HTTP body/header. H40 — предварительный purchase-ready leader, не окончательный победитель.
+**Открытая целостность архива — не закрывать статусом DONE.** В `reviews/M2-REVIEW.md` и `reviews/DECISION.json` reviewer зафиксировал, что при его проверке две финальные review-записи были изменены после последней генерации `manifest.json`, поэтому их SHA в manifest не совпадали. `.zip` и `.sha256` существуют, а каталог/ZIP, по отчёту кодера, совпадают пофайлово; однако это отдельно не доказывает совпадение внутренних manifest hashes. Финальную пересборку manifest после всех review-файлов и повторную проверку report/ZIP необходимо подтвердить отдельным шагом.
+
+**Legacy schema 2.0.** Валидатор сохраняет совместимость с историческими архивами 2.0; оригинал EH-LIVE-001 поэтому даёт structural PASS/PARTIAL, а не искусственный отказ. Это корректно для чтения истории. Новые записи и миграции должны использовать schema 2.1. Не вводить quarantine/strict reject только ради того, чтобы старые архивы падали; strict-mode обсуждать отдельно, если появится реальное использование legacy 2.0 как актуального решения.
+
+**Границы доказательства.** `90/90` и прочие команды приведены по отчёту кодера; в этой аудиторской сессии локальное переисполнение не выполнялось. В GitHub подтверждены commit/remote, код, тестовые определения, M2 data и `validation-report.json`; последний фиксирует structural PASS и final PARTIAL. Нет external reviewer, buyer, checkout, оплаты, домашнего замера шума, расходников/ремонта и подтверждённого украинского сервиса H40.
 
 Этот следующий шаг вырос не из абстрактного желания расширить схему, а из конкретного противоречия, обнаруженного в EH-LIVE-001. Q7 остаётся дешевле по опубликованной цене, но Citrus вернул OutOfStock; H40 оказался единственным проверенным вариантом InStock в бюджете. При этом исходный `decision.json` сохранял Q7 как `leading_option_id` и указывал его же в `action.option_id`. Значит, Framework уже умел показать ограничение в тексте, но ещё не гарантировал, что само структурированное решение и действие ему соответствуют; это исправлено в M2.
 
@@ -204,14 +213,15 @@ Index: `pilots/MIGRATIONS.md`. Live zip: `EH-LIVE-001.zip` = `a9dde040ccb70ffbe3
 
 | Порядок | Направление | Что должно появиться | Статус |
 |---:|---|---|---|
-| 1 | Второй живой прогон в другой предметной области | Реальная задача владельца не про покупку робота-пылесоса; проверить, помогает ли Framework в другом инженерном классе, а не только в товарном сравнении. Сохранить полную трассу, источники, артефакты и метаданные модели/среды | READY; P2 correction закрыт 2026-11-30, сам второй прогон ещё не выполнен |
-| 2 | Первое выделение универсального ядра | Сопоставить EH-LIVE-001 с новой предметной задачей и выделить только реально повторившиеся механизмы: raw input/brief, evidence/claims/unknowns, варианты, стоимость/риски, решение, action gate, provenance и impact. Не делать большой refactor до второго практического подтверждения | PENDING; зависит от второго прогона |
-| 3 | География и валюты | Реализация модели user location / target geography / jurisdiction / source applicability; global, country, multi-country, city/local и not-applicable; сумма + валюта + источник курса/дата | PENDING |
-| 4 | Модель-независимая оценка | Единая карточка прогона, сложность задачи, метаданные модели и раздельная оценка модели и Framework на сопоставимых сценариях | PENDING |
-| 5 | Расширение профилей и рисков | Ремонт/диагностика, инженерный расчёт и проектирование, материалы/производство, software/AI и процессы — на реальных задачах; отдельная строгость для R3, safety/legal и компетентного подтверждения | PENDING |
-| 6 | Стабилизация и выпуск | Установка, offline bundle, CI, документация пользователя, release notes и подтверждённые сценарии | PENDING |
+| 1 | Финализация manifest/ZIP EH-LIVE-001-M2 | После всех review artifacts проверить каждый SHA/size из `manifest.json`, обновить manifest, повторно запустить validator, пересобрать ZIP и `.sha256`, проверить все 40 файлов и отсутствие mismatches. Исторические review conclusions не переписывать | OPEN; reviewer явно зафиксировал 2 post-manifest review artifacts |
+| 2 | Второй живой прогон — электроника/радиосвязь/трекер | Использовать уже задокументированный пользовательский кейс GPS/LoRa/GSM-трекера для кота (README.md §9) как кандидат cross-domain: готовые трекеры vs DIY/Hybrid, вес, автономность, связь/покрытие, подписки/SIM, полная стоимость, доступность в целевом рынке Украина, RF/jurisdiction. Не выдавать прежние цены/модель T-Beam как текущие факты | READY после закрытия пункта 1; входные детали частично реконструируются из исторического досье, существенные недостающие параметры уточнить у владельца |
+| 3 | Первое выделение универсального ядра | Сопоставить EH-LIVE-001 с новым живым инженерным сценарием; выделить только реально повторившиеся механизмы: raw input/brief, evidence/claims/unknowns, варианты, стоимость/риски, решение, action gate, provenance и impact. Не делать большой refactor до второго практического подтверждения | PENDING; зависит от второго прогона |
+| 4 | География и валюты | Реализация модели user location / target geography / jurisdiction / source applicability; global, country, multi-country, city/local и not-applicable; сумма + валюта + источник курса/дата | PENDING |
+| 5 | Модель-независимая оценка | Единая карточка прогона, сложность задачи, метаданные модели и раздельная оценка модели и Framework на сопоставимых сценариях | PENDING |
+| 6 | Расширение профилей и рисков | Ремонт/диагностика, инженерный расчёт и проектирование, материалы/производство, software/AI и процессы — на реальных задачах; отдельная строгость для R3, safety/legal и компетентного подтверждения | PENDING |
+| 7 | Стабилизация и выпуск | Установка, offline bundle, CI, документация пользователя, release notes и подтверждённые сценарии | PENDING |
 
-География, международная экономика и модельная оценка уже входят в целевую архитектуру. Их отсутствие в P2-коде не должно маскироваться изменением формулировок документов: это будущие задачи реализации. Переход к универсальному ядру должен опираться минимум на два разных живых класса задач, а не только на повторные проверки одного товарного сценария.
+География, международная экономика и модельная оценка уже входят в целевую архитектуру. Их отсутствие в P2-коде не должно маскироваться изменением формулировок документов: это будущие задачи реализации. Переход к универсальному ядру должен опираться минимум на два разных живых класса задач, а не только на повторные проверки одного товарного сценария. Для cross-domain кейса из README.md §9 не считать прежний ZIP/цены/результаты готовой доказательной базой: пользовательские ограничения должны быть отделены от исторических гипотез; текущий рынок, правовой режим и цены проверяются заново. Если текущий Skill fail-closed из-за отсутствия профиля, зафиксировать это как честную границу поддержки и подготовить минимальный профильный срез, а не имитировать успешный P2.
 
 ## 6. Обязательная точка входа для любого нового агента
 
