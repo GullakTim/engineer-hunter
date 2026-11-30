@@ -2,9 +2,9 @@
 
 **Статус:** Implementation Spec к Architecture v1, редакция 5. Нормативный контракт поведения; не разрешение на реализацию и не замена архитектуры.
 
-**База:** Architecture v1, редакция 4 (`ARCHITECTURE-V1-PROPOSAL.md`), prior-art исследование `PRIOR-ART-HUMAN-INTERACTION.md`, срез `feature/human-interaction-protocol` от `2ce991712f3cd7ae811bd3dc4c3b9dbf56be9ca0`.
+**База:** Architecture v1, редакция 4 (`ARCHITECTURE.md`), prior-art исследование `PRIOR-ART-HUMAN-INTERACTION.md`, срез `feature/human-interaction-protocol` от `2ce991712f3cd7ae811bd3dc4c3b9dbf56be9ca0`.
 
-**Связанные документы:** [ARCHITECTURE-V1-PROPOSAL.md](ARCHITECTURE-V1-PROPOSAL.md) — принципы и границы; [ARCHITECTURE.md](ARCHITECTURE.md) — исходное видение; [PRIOR-ART-HUMAN-INTERACTION.md](PRIOR-ART-HUMAN-INTERACTION.md) — основание механизмов.
+**Связанные документы:** [ARCHITECTURE.md](ARCHITECTURE.md) — принципы и границы; [ARCHITECTURE.md](ARCHITECTURE.md) — единая целевая архитектура; [PRIOR-ART-HUMAN-INTERACTION.md](PRIOR-ART-HUMAN-INTERACTION.md) — основание механизмов.
 
 ---
 
