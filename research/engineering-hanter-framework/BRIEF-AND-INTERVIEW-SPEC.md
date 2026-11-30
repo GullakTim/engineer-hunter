@@ -4,7 +4,7 @@
 
 **База:** Architecture v1, редакция 4 (`ARCHITECTURE.md`), prior-art исследование `PRIOR-ART-HUMAN-INTERACTION.md`, срез `feature/human-interaction-protocol` от `2ce991712f3cd7ae811bd3dc4c3b9dbf56be9ca0`.
 
-**Связанные документы:** [ARCHITECTURE.md](ARCHITECTURE.md) — принципы и границы; [ARCHITECTURE.md](ARCHITECTURE.md) — единая целевая архитектура; [PRIOR-ART-HUMAN-INTERACTION.md](PRIOR-ART-HUMAN-INTERACTION.md) — основание механизмов.
+**Связанные документы:** [ARCHITECTURE.md](ARCHITECTURE.md) — единая целевая архитектура и границы; [PRIOR-ART-HUMAN-INTERACTION.md](PRIOR-ART-HUMAN-INTERACTION.md) — prior-art основание механизмов.
 
 ---
 
