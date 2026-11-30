@@ -118,6 +118,8 @@ Migrated zips: `EH-PILOT-001-M2.zip` = `561157bd88955d33e413ff7e09a2d840cb684976
 `EH-CLEAN-E2E-M2.zip` = `3dee2715f6d0cbd44e90a4df09f9bb39dda3c05bcf9f2b84f598f1314c8236b4`.
 Index: `pilots/MIGRATIONS.md`. Offline bundle SHA-256: `f4f7f017b763afa8a738eb0b16d6828ed8b1e177ed9751be42926d62d77d2e74`.
 
+**Коммит реализации:** `1e8026c8e30c0693d32edd91cf21b93a0fa5c16e`; ветка `feature/p2-first-vertical-slice` отправлена в `origin` (remote HEAD совпал на момент проверки). Финальный docs-коммит этой записи идёт следом и не меняет код/архивы.
+
 **Что не доказано этими проверками:** обе миграционные копии остаются research-`PARTIAL` (decision claims `PARTIALLY_VERIFIED`, владелец не подтвердил покупку); fresh-context review не проводился; полного непрерывного транскрипта clean-прогона нет. Исходные архивы намеренно не проходят новый контракт — это исторические срезы, а не действующие PASS-архивы; миграция не выдаётся за оригинал.
 
 ### DONE — post-fix live P2 run (`EH-LIVE-001`)
