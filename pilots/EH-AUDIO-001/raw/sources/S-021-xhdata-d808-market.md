@@ -1,0 +1,1 @@
+XHDATA D-808 Ukraine offers observed from ₴5,200 to ₴7,499 depending seller on 2026-12-01; exact checkout stock and package differ. Receiver covers FM/LW/MW/SW and 118–137MHz air band; SSB capability per product manual, not bench tested.

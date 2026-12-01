@@ -1,0 +1,1087 @@
+{
+  "schema_version": "2.1",
+  "research_id": "EH-AUDIO-001",
+  "currency": "UAH",
+  "observed_at": "2026-12-01T08:46:19Z",
+  "options": [
+    {
+      "option_id": "O-001",
+      "class": "buy",
+      "status": "shortlisted",
+      "label": "Buy: ATS Mini V4 SI4732",
+      "summary": "Current Ukrainian market comparator; not selected while owner target is unresolved.",
+      "key_claim_ids": [
+        "C-016"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-010",
+        "U-006"
+      ],
+      "purchase_readiness": {
+        "availability": "in_stock",
+        "availability_checked_at": "2026-12-01T08:42:50Z",
+        "availability_freshness": "current",
+        "availability_claim_ids": [
+          "C-016"
+        ],
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "rationale": "Retailer listing or technical fit is not independently verified at checkout; mandatory requirements and owner target remain unresolved."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 2099,
+        "upfront_action_cost": 2099,
+        "tco_1y": 2099,
+        "tco_3y": 2099,
+        "tco_completeness": "lower_bound",
+        "tco_components": [
+          {
+            "name": "device purchase",
+            "kind": "purchase",
+            "amount": 2099,
+            "period": "once",
+            "basis": "dated Ukrainian seller/aggregator listing"
+          },
+          {
+            "name": "shipping/checkout charges",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-006",
+            "basis": "multi-seller delivery not checked"
+          }
+        ],
+        "tco_assumptions": [
+          "Observation date 2026-12-01; seller checkout and delivery not confirmed."
+        ],
+        "tco_basis": "Known upfront listed costs; unknown items are explicit and excluded from numeric lower bound.",
+        "unknown_cost_ids": [
+          "U-006"
+        ]
+      }
+    },
+    {
+      "option_id": "O-002",
+      "class": "buy",
+      "status": "shortlisted",
+      "label": "Buy: Tecsun PL-330",
+      "summary": "Current Ukrainian market comparator; not selected while owner target is unresolved.",
+      "key_claim_ids": [
+        "C-017"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-010",
+        "U-006"
+      ],
+      "purchase_readiness": {
+        "availability": "in_stock",
+        "availability_checked_at": "2026-12-01T08:42:50Z",
+        "availability_freshness": "current",
+        "availability_claim_ids": [
+          "C-017"
+        ],
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "rationale": "Retailer listing or technical fit is not independently verified at checkout; mandatory requirements and owner target remain unresolved."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 3916.8,
+        "upfront_action_cost": 3916.8,
+        "tco_1y": 3916.8,
+        "tco_3y": 3916.8,
+        "tco_completeness": "lower_bound",
+        "tco_components": [
+          {
+            "name": "device purchase",
+            "kind": "purchase",
+            "amount": 3916.8,
+            "period": "once",
+            "basis": "dated Ukrainian seller/aggregator listing"
+          },
+          {
+            "name": "shipping/checkout charges",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-006",
+            "basis": "multi-seller delivery not checked"
+          }
+        ],
+        "tco_assumptions": [
+          "Observation date 2026-12-01; seller checkout and delivery not confirmed."
+        ],
+        "tco_basis": "Known upfront listed costs; unknown items are explicit and excluded from numeric lower bound.",
+        "unknown_cost_ids": [
+          "U-006"
+        ]
+      }
+    },
+    {
+      "option_id": "O-003",
+      "class": "buy",
+      "status": "shortlisted",
+      "label": "Buy: DP-666 TEF6686",
+      "summary": "Current Ukrainian market comparator; not selected while owner target is unresolved.",
+      "key_claim_ids": [
+        "C-018"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-010",
+        "U-006"
+      ],
+      "purchase_readiness": {
+        "availability": "in_stock",
+        "availability_checked_at": "2026-12-01T08:42:50Z",
+        "availability_freshness": "current",
+        "availability_claim_ids": [
+          "C-018"
+        ],
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "rationale": "Retailer listing or technical fit is not independently verified at checkout; mandatory requirements and owner target remain unresolved."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 7692,
+        "upfront_action_cost": 7692,
+        "tco_1y": 7692,
+        "tco_3y": 7692,
+        "tco_completeness": "lower_bound",
+        "tco_components": [
+          {
+            "name": "device purchase",
+            "kind": "purchase",
+            "amount": 7692,
+            "period": "once",
+            "basis": "dated Ukrainian seller/aggregator listing"
+          },
+          {
+            "name": "shipping/checkout charges",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-006",
+            "basis": "multi-seller delivery not checked"
+          }
+        ],
+        "tco_assumptions": [
+          "Observation date 2026-12-01; seller checkout and delivery not confirmed."
+        ],
+        "tco_basis": "Known upfront listed costs; unknown items are explicit and excluded from numeric lower bound.",
+        "unknown_cost_ids": [
+          "U-006"
+        ]
+      }
+    },
+    {
+      "option_id": "O-004",
+      "class": "buy",
+      "status": "shortlisted",
+      "label": "Buy: FiiO SnowSky Echo Mini 512MB",
+      "summary": "512MB SKU, listed at ₴2,500 in stock; distinct from 8GB variant.",
+      "key_claim_ids": [
+        "C-019"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-006"
+      ],
+      "purchase_readiness": {
+        "availability": "in_stock",
+        "availability_checked_at": "2026-12-01T08:42:50Z",
+        "availability_freshness": "current",
+        "availability_claim_ids": [
+          "C-019"
+        ],
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "rationale": "Retailer listing or technical fit is not independently verified at checkout; mandatory requirements and owner target remain unresolved."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 2500,
+        "upfront_action_cost": 2500,
+        "tco_1y": 2500,
+        "tco_3y": 2500,
+        "tco_completeness": "lower_bound",
+        "tco_components": [
+          {
+            "name": "device purchase",
+            "kind": "purchase",
+            "amount": 2500,
+            "period": "once",
+            "basis": "dated Ukrainian seller/aggregator listing"
+          },
+          {
+            "name": "shipping/checkout charges",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-006",
+            "basis": "multi-seller delivery not checked"
+          }
+        ],
+        "tco_assumptions": [
+          "Observation date 2026-12-01; seller checkout and delivery not confirmed."
+        ],
+        "tco_basis": "Known upfront listed costs; unknown items are explicit and excluded from numeric lower bound.",
+        "unknown_cost_ids": [
+          "U-006"
+        ]
+      }
+    },
+    {
+      "option_id": "O-005",
+      "class": "buy",
+      "status": "shortlisted",
+      "label": "Buy: HiBy R1",
+      "summary": "HiBy R1 price comparison from ₴4,487; merchant stock varies.",
+      "key_claim_ids": [
+        "C-020"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-006"
+      ],
+      "purchase_readiness": {
+        "availability": "unknown",
+        "availability_checked_at": null,
+        "availability_freshness": "unknown",
+        "availability_claim_ids": [],
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "rationale": "Retailer listing or technical fit is not independently verified at checkout; mandatory requirements and owner target remain unresolved."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 4487,
+        "upfront_action_cost": 4487,
+        "tco_1y": 4487,
+        "tco_3y": 4487,
+        "tco_completeness": "lower_bound",
+        "tco_components": [
+          {
+            "name": "device purchase",
+            "kind": "purchase",
+            "amount": 4487,
+            "period": "once",
+            "basis": "dated Ukrainian seller/aggregator listing"
+          },
+          {
+            "name": "shipping/checkout charges",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-006",
+            "basis": "multi-seller delivery not checked"
+          }
+        ],
+        "tco_assumptions": [
+          "Observation date 2026-12-01; seller checkout and delivery not confirmed."
+        ],
+        "tco_basis": "Known upfront listed costs; unknown items are explicit and excluded from numeric lower bound.",
+        "unknown_cost_ids": [
+          "U-006"
+        ]
+      }
+    },
+    {
+      "option_id": "O-006",
+      "class": "build",
+      "status": "shortlisted",
+      "label": "Build: ESP32-S3 multi-display digital player",
+      "summary": "Provisional itemized lower-bound BOM; no verified firmware, final pinout, battery design, case fit or physical playback tests.",
+      "key_claim_ids": [
+        "C-021"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-002",
+        "U-003",
+        "U-004",
+        "U-005",
+        "U-006",
+        "U-007"
+      ],
+      "purchase_readiness": {
+        "availability": "unknown",
+        "availability_checked_at": null,
+        "availability_freshness": "unknown",
+        "availability_claim_ids": [],
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "rationale": "Retailer listing or technical fit is not independently verified at checkout; mandatory requirements and owner target remain unresolved."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 3441.57,
+        "upfront_action_cost": 3441.57,
+        "tco_1y": 3441.57,
+        "tco_3y": 3441.57,
+        "tco_completeness": "lower_bound",
+        "tco_components": [
+          {
+            "name": "known modules, storage, speaker and lower case estimate",
+            "kind": "purchase",
+            "amount": 3441.57,
+            "period": "once",
+            "basis": "sum of itemized market snapshot lines BOM-001..BOM-011"
+          },
+          {
+            "name": "missing controls/connectors/headphone endpoint",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-005",
+            "basis": "not specified"
+          },
+          {
+            "name": "delivery and multi-seller charges",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-006",
+            "basis": "not checked"
+          },
+          {
+            "name": "battery integration and charging validation",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-007",
+            "basis": "IP5306 module candidate only; no measured power-path validation"
+          }
+        ],
+        "tco_assumptions": [
+          "Observation date 2026-12-01; seller checkout and delivery not confirmed."
+        ],
+        "tco_basis": "Known upfront listed costs; unknown items are explicit and excluded from numeric lower bound.",
+        "unknown_cost_ids": [
+          "U-005",
+          "U-006",
+          "U-007"
+        ],
+        "procurement_items": [
+          {
+            "item_id": "BOM-001",
+            "name": "ESP32-S3 N16R8 DevKitC-1",
+            "quantity": 1,
+            "unit": "piece",
+            "unit_price_uah": 392.35,
+            "line_total_uah": 392.35,
+            "seller": "Multiple Ukrainian sellers; see S-014",
+            "offer_locator": "https://printec.com.ua/ and component listings captured in S-014",
+            "source_ids": [
+              "S-014"
+            ],
+            "price_claim_ids": [
+              "C-021"
+            ],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Multi-seller price snapshot; exact SKU/stock/checkout needs recheck."
+          },
+          {
+            "item_id": "BOM-002",
+            "name": "4.0-inch ST7796U + FT6336 display",
+            "quantity": 1,
+            "unit": "piece",
+            "unit_price_uah": 1460,
+            "line_total_uah": 1460,
+            "seller": "Multiple Ukrainian sellers; see S-014",
+            "offer_locator": "https://printec.com.ua/ and component listings captured in S-014",
+            "source_ids": [
+              "S-014"
+            ],
+            "price_claim_ids": [
+              "C-021"
+            ],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Multi-seller price snapshot; exact SKU/stock/checkout needs recheck."
+          },
+          {
+            "item_id": "BOM-003",
+            "name": "1.9-inch ST7789 display",
+            "quantity": 1,
+            "unit": "piece",
+            "unit_price_uah": 260,
+            "line_total_uah": 260,
+            "seller": "Multiple Ukrainian sellers; see S-014",
+            "offer_locator": "https://printec.com.ua/ and component listings captured in S-014",
+            "source_ids": [
+              "S-014"
+            ],
+            "price_claim_ids": [
+              "C-021"
+            ],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Multi-seller price snapshot; exact SKU/stock/checkout needs recheck."
+          },
+          {
+            "item_id": "BOM-004",
+            "name": "SSD1306 128x64 OLED",
+            "quantity": 1,
+            "unit": "piece",
+            "unit_price_uah": 138.25,
+            "line_total_uah": 138.25,
+            "seller": "Multiple Ukrainian sellers; see S-014",
+            "offer_locator": "https://printec.com.ua/ and component listings captured in S-014",
+            "source_ids": [
+              "S-014"
+            ],
+            "price_claim_ids": [
+              "C-021"
+            ],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Multi-seller price snapshot; exact SKU/stock/checkout needs recheck."
+          },
+          {
+            "item_id": "BOM-005",
+            "name": "microSD SPI module",
+            "quantity": 1,
+            "unit": "piece",
+            "unit_price_uah": 70,
+            "line_total_uah": 70,
+            "seller": "Multiple Ukrainian sellers; see S-014",
+            "offer_locator": "https://printec.com.ua/ and component listings captured in S-014",
+            "source_ids": [
+              "S-014"
+            ],
+            "price_claim_ids": [
+              "C-021"
+            ],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Multi-seller price snapshot; exact SKU/stock/checkout needs recheck."
+          },
+          {
+            "item_id": "BOM-006",
+            "name": "32GB microSD card",
+            "quantity": 1,
+            "unit": "piece",
+            "unit_price_uah": 260,
+            "line_total_uah": 260,
+            "seller": "Multiple Ukrainian sellers; see S-014",
+            "offer_locator": "https://printec.com.ua/ and component listings captured in S-014",
+            "source_ids": [
+              "S-014"
+            ],
+            "price_claim_ids": [
+              "C-021"
+            ],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Multi-seller price snapshot; exact SKU/stock/checkout needs recheck."
+          },
+          {
+            "item_id": "BOM-007",
+            "name": "MAX98357A I2S amplifier",
+            "quantity": 1,
+            "unit": "piece",
+            "unit_price_uah": 138.12,
+            "line_total_uah": 138.12,
+            "seller": "Multiple Ukrainian sellers; see S-014",
+            "offer_locator": "https://printec.com.ua/ and component listings captured in S-014",
+            "source_ids": [
+              "S-014"
+            ],
+            "price_claim_ids": [
+              "C-021"
+            ],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Multi-seller price snapshot; exact SKU/stock/checkout needs recheck."
+          },
+          {
+            "item_id": "BOM-008",
+            "name": "40mm 4-ohm 3W speaker",
+            "quantity": 1,
+            "unit": "piece",
+            "unit_price_uah": 45,
+            "line_total_uah": 45,
+            "seller": "Multiple Ukrainian sellers; see S-014",
+            "offer_locator": "https://printec.com.ua/ and component listings captured in S-014",
+            "source_ids": [
+              "S-014"
+            ],
+            "price_claim_ids": [
+              "C-021"
+            ],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Multi-seller price snapshot; exact SKU/stock/checkout needs recheck."
+          },
+          {
+            "item_id": "BOM-009",
+            "name": "Protected 18650 3000mAh",
+            "quantity": 1,
+            "unit": "piece",
+            "unit_price_uah": 354.85,
+            "line_total_uah": 354.85,
+            "seller": "Multiple Ukrainian sellers; see S-014",
+            "offer_locator": "https://printec.com.ua/ and component listings captured in S-014",
+            "source_ids": [
+              "S-014"
+            ],
+            "price_claim_ids": [
+              "C-021"
+            ],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Multi-seller price snapshot; exact SKU/stock/checkout needs recheck."
+          },
+          {
+            "item_id": "BOM-010",
+            "name": "IP5306 power module",
+            "quantity": 1,
+            "unit": "piece",
+            "unit_price_uah": 90,
+            "line_total_uah": 90,
+            "seller": "Multiple Ukrainian sellers; see S-014",
+            "offer_locator": "https://printec.com.ua/ and component listings captured in S-014",
+            "source_ids": [
+              "S-014"
+            ],
+            "price_claim_ids": [
+              "C-021"
+            ],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Multi-seller price snapshot; exact SKU/stock/checkout needs recheck."
+          },
+          {
+            "item_id": "BOM-011",
+            "name": "PETG enclosure print lower estimate",
+            "quantity": 1,
+            "unit": "service",
+            "unit_price_uah": 233,
+            "line_total_uah": 233,
+            "seller": "Multiple Ukrainian sellers; see S-014",
+            "offer_locator": "https://printec.com.ua/ and component listings captured in S-014",
+            "source_ids": [
+              "S-014"
+            ],
+            "price_claim_ids": [
+              "C-021"
+            ],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Multi-seller price snapshot; exact SKU/stock/checkout needs recheck."
+          },
+          {
+            "item_id": "BOM-012",
+            "name": "Buttons, connectors, wiring, mounting hardware and headphone amplifier if headphones required",
+            "quantity": 1,
+            "unit": "set",
+            "unit_price_uah": null,
+            "line_total_uah": null,
+            "unknown_id": "U-005",
+            "seller": "Unknown",
+            "offer_locator": "Not yet researched",
+            "source_ids": [],
+            "price_claim_ids": [],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Missing from provisional BOM; endpoint and final controls not selected."
+          }
+        ],
+        "procurement_completeness": "lower_bound"
+      }
+    },
+    {
+      "option_id": "O-007",
+      "class": "hybrid",
+      "status": "shortlisted",
+      "label": "Hybrid: LILYGO T-Embed SI4732 radio",
+      "summary": "Existing integrated SI4732/ESP32-S3 board plus required antenna/power/output/case verification; radio firmware is a separate example from music firmware.",
+      "key_claim_ids": [
+        "C-022",
+        "C-024"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-006",
+        "U-008",
+        "U-009",
+        "U-010"
+      ],
+      "purchase_readiness": {
+        "availability": "in_stock",
+        "availability_checked_at": "2026-12-01T08:42:50Z",
+        "availability_freshness": "current",
+        "availability_claim_ids": [
+          "C-022"
+        ],
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "rationale": "Retailer listing or technical fit is not independently verified at checkout; mandatory requirements and owner target remain unresolved."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 3368.36,
+        "upfront_action_cost": 3368.36,
+        "tco_1y": 3368.36,
+        "tco_3y": 3368.36,
+        "tco_completeness": "lower_bound",
+        "tco_components": [
+          {
+            "name": "T-Embed SI4732 board",
+            "kind": "purchase",
+            "amount": 3368.36,
+            "period": "once",
+            "basis": "RADІОМАГ ПРОМ listing, 2026-12-01"
+          },
+          {
+            "name": "shipping",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-006",
+            "basis": "not checked"
+          },
+          {
+            "name": "radio-specific antenna/filters/revision confirmation",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-008",
+            "basis": "board revision and antenna set unresolved"
+          },
+          {
+            "name": "switch/headphone output/case extras",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-009",
+            "basis": "exact SKU accessory set unknown"
+          }
+        ],
+        "tco_assumptions": [
+          "Observation date 2026-12-01; seller checkout and delivery not confirmed."
+        ],
+        "tco_basis": "Known upfront listed costs; unknown items are explicit and excluded from numeric lower bound.",
+        "unknown_cost_ids": [
+          "U-006",
+          "U-008",
+          "U-009"
+        ],
+        "procurement_items": [
+          {
+            "item_id": "RAD-BOM-001",
+            "name": "LILYGO T-Embed SI4732 module",
+            "quantity": 1,
+            "unit": "piece",
+            "unit_price_uah": 3368.36,
+            "line_total_uah": 3368.36,
+            "seller": "РАДІОМАГ ПРОМ",
+            "offer_locator": "https://prom.ua/p3278508048-modul-lilygo-embed.html",
+            "source_ids": [
+              "S-015"
+            ],
+            "price_claim_ids": [
+              "C-022"
+            ],
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-01T08:42:50Z",
+            "availability_claim_ids": [
+              "C-022"
+            ],
+            "mandatory": true,
+            "notes": "Listing says ready to ship; battery contents and checkout not independently confirmed."
+          },
+          {
+            "item_id": "RAD-BOM-002",
+            "name": "Antenna, physical power switch, headphone output/amp, enclosure and mounting",
+            "quantity": 1,
+            "unit": "set",
+            "unit_price_uah": null,
+            "line_total_uah": null,
+            "unknown_id": "U-009",
+            "seller": "Unknown",
+            "offer_locator": "Not yet researched",
+            "source_ids": [],
+            "price_claim_ids": [],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Official T-Embed notes indicate no dedicated power switch/headphone jack; confirm exact SKU and add accessories."
+          }
+        ],
+        "procurement_completeness": "lower_bound"
+      }
+    },
+    {
+      "option_id": "O-008",
+      "class": "build",
+      "status": "invalidated",
+      "label": "Build: clone current ATS Mini V4B RF board",
+      "summary": "Not presently costable as a reproducible build: public v1.2 BOM is empty and does not prove V4B RF filter design.",
+      "key_claim_ids": [
+        "C-023"
+      ],
+      "unknown_ids": [
+        "U-008"
+      ],
+      "rejection_reason": "Insufficient revision-matched schematic/BOM and RF design evidence; do not fabricate a cost from the 80 CNY project estimate."
+    },
+    {
+      "option_id": "O-009",
+      "class": "do_nothing",
+      "status": "shortlisted",
+      "label": "Wait for owner target clarification",
+      "summary": "No purchase/build action while the owner decides whether the target is a radio receiver or digital player.",
+      "key_claim_ids": [],
+      "unknown_ids": [
+        "U-001"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 0,
+        "upfront_action_cost": 0,
+        "tco_1y": null,
+        "tco_3y": null,
+        "tco_completeness": "unknown",
+        "tco_components": [
+          {
+            "name": "no device purchase yet",
+            "kind": "purchase",
+            "amount": 0,
+            "period": "once",
+            "basis": "defer until owner selects target"
+          },
+          {
+            "name": "owner time and eventual device TCO",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-001",
+            "basis": "target and ownership cost unknown"
+          }
+        ],
+        "tco_assumptions": [
+          "Observation date 2026-12-01; seller checkout and delivery not confirmed."
+        ],
+        "tco_basis": "Known upfront listed costs; unknown items are explicit and excluded from numeric lower bound.",
+        "unknown_cost_ids": [
+          "U-001"
+        ]
+      }
+    },
+    {
+      "option_id": "O-010",
+      "class": "hybrid",
+      "status": "shortlisted",
+      "label": "Hybrid: standard LILYGO T-Embed player",
+      "summary": "Existing ESP32-S3 board with display, controls, TF slot, MAX98357A and speaker; SD playback requires firmware adaptation; add PCM5102A plus a headphone amplifier for stereo headphones.",
+      "key_claim_ids": [
+        "C-026",
+        "C-027",
+        "C-028"
+      ],
+      "unknown_ids": [
+        "U-006",
+        "U-012",
+        "U-013"
+      ],
+      "purchase_readiness": {
+        "availability": "in_stock",
+        "availability_checked_at": "2026-12-01T08:46:19Z",
+        "availability_freshness": "current",
+        "availability_claim_ids": [
+          "C-026"
+        ],
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "rationale": "Listing reports stock but package contents, headphone output and firmware adaptation remain unverified."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 3157.19,
+        "upfront_action_cost": 3157.19,
+        "tco_1y": 3157.19,
+        "tco_3y": 3157.19,
+        "tco_completeness": "lower_bound",
+        "tco_components": [
+          {
+            "name": "T-Embed board + PCM5102A DAC",
+            "kind": "purchase",
+            "amount": 3157.19,
+            "period": "once",
+            "basis": "RCSComponents SKU 221255 + Prom PCM5102A listing, 2026-12-01"
+          },
+          {
+            "name": "shipping",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-006",
+            "basis": "not checked"
+          },
+          {
+            "name": "headphone amp, battery and SD package differences",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-012",
+            "basis": "package contents and required output circuit unresolved"
+          },
+          {
+            "name": "headphone amplifier/jack circuit",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-013",
+            "basis": "not priced"
+          }
+        ],
+        "tco_assumptions": [
+          "VAT included in RCS price; delivery excluded."
+        ],
+        "tco_basis": "Known board and DAC price only; missing parts excluded from lower bound.",
+        "unknown_cost_ids": [
+          "U-006",
+          "U-012",
+          "U-013"
+        ],
+        "procurement_items": [
+          {
+            "item_id": "T-EMBED-001",
+            "name": "LILYGO T-Embed standard SKU 221255",
+            "quantity": 1,
+            "unit": "piece",
+            "unit_price_uah": 2857.2,
+            "line_total_uah": 2857.2,
+            "seller": "RCSComponents",
+            "offer_locator": "https://www.rcscomponents.kiev.ua/product/modul-t-embed-esp32-s3-orange-button_221255.html",
+            "source_ids": [
+              "S-019"
+            ],
+            "price_claim_ids": [
+              "C-026"
+            ],
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-01T08:46:19Z",
+            "availability_claim_ids": [
+              "C-026"
+            ],
+            "mandatory": true,
+            "notes": "Seller reports 2 units; battery/card contents not confirmed."
+          },
+          {
+            "item_id": "T-EMBED-002",
+            "name": "PCM5102A stereo DAC breakout for headphone path",
+            "quantity": 1,
+            "unit": "piece",
+            "unit_price_uah": 299.99,
+            "line_total_uah": 299.99,
+            "seller": "Prom marketplace seller",
+            "offer_locator": "https://prom.ua/ua/p1401261513-modul-tsap-pcm5102a.html",
+            "source_ids": [
+              "S-019"
+            ],
+            "price_claim_ids": [
+              "C-027"
+            ],
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-01T08:46:19Z",
+            "availability_claim_ids": [
+              "C-027"
+            ],
+            "mandatory": true,
+            "notes": "DAC is line output; headphone amp/jack still needed."
+          },
+          {
+            "item_id": "T-EMBED-003",
+            "name": "Headphone amplifier, jack, battery and microSD package contents",
+            "quantity": 1,
+            "unit": "set",
+            "unit_price_uah": null,
+            "line_total_uah": null,
+            "unknown_id": "U-012",
+            "seller": "Unknown",
+            "offer_locator": "Not researched",
+            "source_ids": [],
+            "price_claim_ids": [],
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null,
+            "availability_claim_ids": [],
+            "mandatory": true,
+            "notes": "Exact package and headphone path unknown."
+          }
+        ],
+        "procurement_completeness": "lower_bound"
+      }
+    },
+    {
+      "option_id": "O-011",
+      "class": "buy",
+      "status": "candidate",
+      "label": "Buy: FiiO SnowSky Echo Mini 8GB",
+      "summary": "Higher-capacity 8GB SKU; Ukrainian aggregator shows offers from ₴3,229. Do not conflate with the 512MB SKU.",
+      "key_claim_ids": [
+        "C-025"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-006"
+      ],
+      "purchase_readiness": {
+        "availability": "unknown",
+        "availability_checked_at": null,
+        "availability_freshness": "unknown",
+        "availability_claim_ids": [],
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "rationale": "Aggregator price only; seller checkout stock and exact SKU contents not independently confirmed."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 3229,
+        "upfront_action_cost": 3229,
+        "tco_1y": 3229,
+        "tco_3y": 3229,
+        "tco_completeness": "lower_bound",
+        "tco_components": [
+          {
+            "name": "device purchase",
+            "kind": "purchase",
+            "amount": 3229,
+            "period": "once",
+            "basis": "E-Katalog/Tehnopostavka 8GB SKU price snapshot"
+          },
+          {
+            "name": "shipping/checkout charges",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-006",
+            "basis": "not checked"
+          }
+        ],
+        "tco_assumptions": [
+          "Observed 2026-12-01; exact seller stock and shipping not confirmed."
+        ],
+        "tco_basis": "Known listed price only; shipping excluded.",
+        "unknown_cost_ids": [
+          "U-006"
+        ]
+      }
+    },
+    {
+      "option_id": "O-012",
+      "class": "buy",
+      "status": "candidate",
+      "label": "Buy: XHDATA D-808",
+      "summary": "Multi-band receiver with air band; Ukrainian offers vary widely by seller.",
+      "key_claim_ids": [
+        "C-033"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-006",
+        "U-010"
+      ],
+      "purchase_readiness": {
+        "availability": "unknown",
+        "availability_checked_at": null,
+        "availability_freshness": "unknown",
+        "availability_claim_ids": [],
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "rationale": "Retailer offer range captured; exact stock and selected SKU not checked."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 5200,
+        "upfront_action_cost": 5200,
+        "tco_1y": 5200,
+        "tco_3y": 5200,
+        "tco_completeness": "lower_bound",
+        "tco_components": [
+          {
+            "name": "receiver purchase",
+            "kind": "purchase",
+            "amount": 5200,
+            "period": "once",
+            "basis": "lowest observed Ukrainian offer, 2026-12-01"
+          },
+          {
+            "name": "shipping",
+            "kind": "other",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-006",
+            "basis": "not checked"
+          }
+        ],
+        "tco_assumptions": [
+          "Offer range ₴5,200–₴7,499; this option uses the low observed price only."
+        ],
+        "tco_basis": "Lowest observed listing, not confirmed checkout.",
+        "unknown_cost_ids": [
+          "U-006"
+        ]
+      }
+    }
+  ]
+}

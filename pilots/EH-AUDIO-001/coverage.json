@@ -1,0 +1,170 @@
+{
+  "schema_version": "2.1",
+  "questions": [
+    {
+      "question_id": "Q-001",
+      "question": "Identify owner target: radio receiver or digital audio player.",
+      "priority": "critical",
+      "applicability": "applicable",
+      "status": "PARTIAL",
+      "criterion": "Identify owner target: radio receiver or digital audio player.",
+      "bar": "Evidence-backed comparison with unresolved unknowns explicit.",
+      "source_ids": [],
+      "evidence_ids": [],
+      "claim_ids": [
+        "C-001",
+        "C-002"
+      ],
+      "reason": "Owner answer required for final target choice."
+    },
+    {
+      "question_id": "Q-002",
+      "question": "Verify video and creator cloud archive contents.",
+      "priority": "high",
+      "applicability": "applicable",
+      "status": "PARTIAL",
+      "criterion": "Verify video and creator cloud archive contents.",
+      "bar": "Evidence-backed comparison with unresolved unknowns explicit.",
+      "source_ids": [],
+      "evidence_ids": [],
+      "claim_ids": [
+        "C-002"
+      ],
+      "reason": "Video not inspected and Mail Cloud timed out."
+    },
+    {
+      "question_id": "Q-003",
+      "question": "Compare ready-made radio receivers in Ukraine.",
+      "priority": "high",
+      "applicability": "applicable",
+      "status": "PARTIAL",
+      "criterion": "Compare ready-made radio receivers in Ukraine.",
+      "bar": "Evidence-backed comparison with unresolved unknowns explicit.",
+      "source_ids": [],
+      "evidence_ids": [],
+      "claim_ids": [
+        "C-016",
+        "C-017",
+        "C-018"
+      ],
+      "reason": "Several listings captured; features and checkout not independently tested."
+    },
+    {
+      "question_id": "Q-004",
+      "question": "Compare ready-made digital audio players in Ukraine.",
+      "priority": "high",
+      "applicability": "applicable",
+      "status": "PARTIAL",
+      "criterion": "Compare ready-made digital audio players in Ukraine.",
+      "bar": "Evidence-backed comparison with unresolved unknowns explicit.",
+      "source_ids": [],
+      "evidence_ids": [],
+      "claim_ids": [
+        "C-019",
+        "C-020"
+      ],
+      "reason": "FiiO and HiBy price observations captured; exact desired feature set unknown."
+    },
+    {
+      "question_id": "Q-005",
+      "question": "Audit player hardware and software prior art.",
+      "priority": "high",
+      "applicability": "applicable",
+      "status": "PARTIAL",
+      "criterion": "Audit player hardware and software prior art.",
+      "bar": "Evidence-backed comparison with unresolved unknowns explicit.",
+      "source_ids": [],
+      "evidence_ids": [],
+      "claim_ids": [
+        "C-008",
+        "C-009",
+        "C-010",
+        "C-012",
+        "C-024"
+      ],
+      "reason": "Pin conflict and software maturity issues found; no hardware run."
+    },
+    {
+      "question_id": "Q-006",
+      "question": "Assess SI4732/TEF6686 radio hardware paths.",
+      "priority": "high",
+      "applicability": "applicable",
+      "status": "PARTIAL",
+      "criterion": "Assess SI4732/TEF6686 radio hardware paths.",
+      "bar": "Evidence-backed comparison with unresolved unknowns explicit.",
+      "source_ids": [],
+      "evidence_ids": [],
+      "claim_ids": [
+        "C-022",
+        "C-023"
+      ],
+      "reason": "Revision, antenna, SSB patch and PCB BOM remain open."
+    },
+    {
+      "question_id": "Q-007",
+      "question": "Calculate full TCO for Build and Hybrid.",
+      "priority": "high",
+      "applicability": "applicable",
+      "status": "PARTIAL",
+      "criterion": "Calculate full TCO for Build and Hybrid.",
+      "bar": "Evidence-backed comparison with unresolved unknowns explicit.",
+      "source_ids": [],
+      "evidence_ids": [],
+      "claim_ids": [
+        "C-021",
+        "C-022"
+      ],
+      "reason": "Partial BOM snapshot exists; missing prices, delivery, assembly and case details remain."
+    }
+  ],
+  "owner_questions": [
+    {
+      "question_id": "Q-001",
+      "class": "blocking",
+      "round": "R0",
+      "status": "waiting",
+      "text": "Какое устройство ты хочешь получить: радиоприёмник с приёмом эфира (FM/AM/КВ, возможно SSB) или цифровой аудиоплеер из видео, воспроизводящий файлы с карты памяти?",
+      "why_now": "Это меняет радиотракт, компоненты, диапазоны, прошивку, антенны и критерии качества; смешивать их в одной спецификации нельзя.",
+      "impact_if_unanswered": "Можно продолжать независимое исследование обеих ветвей, но нельзя выбрать целевую архитектуру и финальную BOM.",
+      "resume_action": "После ответа приоритизировать соответствующую ветвь, уточнить нужные диапазоны/аудиовыход и пересчитать сопоставимые варианты.",
+      "basis_event_ids": [],
+      "linked_unknown_ids": [
+        "U-001",
+        "U-010"
+      ],
+      "linked_field_ids": [
+        "target"
+      ],
+      "linked_decision_question_ids": [],
+      "linked_option_ids": [
+        "O-001",
+        "O-002",
+        "O-003",
+        "O-004",
+        "O-005",
+        "O-006",
+        "O-007"
+      ],
+      "blocks_ids": [
+        "target_decision",
+        "final_recommendation"
+      ],
+      "answer_input_ids": [],
+      "batch_id": "B-002",
+      "fingerprint": "owner-target-radio-or-player-20261201",
+      "can_continue_meanwhile": true,
+      "blocking_scope": "decision",
+      "information_value": {
+        "uncertainty": 1.0,
+        "impact_weight": 1.0,
+        "irreversibility_weight": 0.8,
+        "score": 0.93
+      },
+      "default": {
+        "kind": "none",
+        "rationale": "Owner preference cannot be inferred from video title or component notes."
+      },
+      "created_at": "2026-12-01T08:42:50Z"
+    }
+  ]
+}

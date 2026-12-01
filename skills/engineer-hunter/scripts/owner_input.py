@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,7 +27,7 @@ def digest(data: bytes) -> str:
 
 
 def load_object(path: Path) -> dict:
-    value = json.loads(path.read_text(encoding='utf-8'))
+    value = json.loads(path.read_text(encoding='utf-8-sig'))
     if not isinstance(value, dict):
         raise ValueError(f'{path.name} must contain a JSON object')
     return value
@@ -94,7 +95,9 @@ def transaction(root: Path, changes: dict[Path, bytes]) -> None:
 def record_owner_input(root: Path, *, input_id: str, kind: str, raw_text: str, received_at: str | None = None,
                        question_id: str | None = None, answer_type: str | None = None,
                        answer_value: str | None = None, delegation: dict | None = None,
-                       affected_ids: list[str] | None = None, impact: dict | None = None) -> dict:
+                       affected_ids: list[str] | None = None, impact: dict | None = None,
+                       language: str = 'und', verbatim: bool = True,
+                       extraction: dict | None = None) -> dict:
     root = root.resolve()
     brief_path = root / 'brief.json'
     manifest_path = root / 'manifest.json'
@@ -119,6 +122,19 @@ def record_owner_input(root: Path, *, input_id: str, kind: str, raw_text: str, r
             return {'status': 'unchanged', 'input_id': existing.get('input_id'), 'reason': 'same raw bytes already ingested'}
     if question_id is not None and not isinstance(question_id, str):
         raise ValueError('question_id must be a string or null')
+    if not isinstance(language, str) or not language.strip() or not re.fullmatch(r'(?:und|[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*)', language):
+        raise ValueError('language must be a BCP-47 language tag or und')
+    if not isinstance(verbatim, bool):
+        raise ValueError('verbatim must be boolean')
+    if verbatim:
+        if extraction is not None:
+            raise ValueError('extraction must be null when verbatim=true')
+    else:
+        if not isinstance(extraction, dict):
+            raise ValueError('extraction metadata is required when verbatim=false')
+        for key in ('method', 'source', 'limitations'):
+            if not isinstance(extraction.get(key), str) or not extraction[key].strip():
+                raise ValueError(f'extraction.{key} is required when verbatim=false')
     if delegation is not None:
         if not isinstance(delegation, dict) or delegation.get('level') != 'D1':
             raise ValueError('delegation must be an object with level D1')
@@ -141,12 +157,12 @@ def record_owner_input(root: Path, *, input_id: str, kind: str, raw_text: str, r
         'input_id': input_id,
         'kind': kind,
         'received_at': stamp,
-        'language': 'ru',
+        'language': language,
         'raw_path': raw_relative.as_posix(),
         'raw_sha256': raw_sha,
         'bytes': len(raw_bytes),
-        'verbatim': True,
-        'extraction': None,
+        'verbatim': verbatim,
+        'extraction': extraction,
         'question_id': question_id,
         'answer_type': answer_type,
         'answer_value': answer_value,
@@ -187,15 +203,25 @@ def main() -> int:
     parser.add_argument('--received-at')
     parser.add_argument('--question-id')
     parser.add_argument('--delegation-scope')
+    parser.add_argument('--language', default='und', help='BCP-47 language tag (default: und)')
+    provenance = parser.add_mutually_exclusive_group()
+    provenance.add_argument('--verbatim', dest='verbatim', action='store_true', help='raw file is the exact owner text (default)')
+    provenance.add_argument('--not-verbatim', dest='verbatim', action='store_false', help='raw file is extracted/transcribed/translated')
+    parser.set_defaults(verbatim=True)
+    parser.add_argument('--extraction-json', type=Path, help='JSON object with method, source and limitations; required with --not-verbatim')
     parser.add_argument('--affected-id', action='append', default=[])
     args = parser.parse_args()
     delegation = None
     if args.delegation_scope:
         delegation = {'level': 'D1', 'scope': args.delegation_scope, 'bounds': ['purchase remains D2']}
+    extraction = None
+    if args.extraction_json:
+        extraction = json.loads(args.extraction_json.read_text(encoding='utf-8-sig'))
     result = record_owner_input(args.archive, input_id=args.input_id, kind=args.kind,
                                  raw_text=args.raw_file.read_text(encoding='utf-8'),
                                  received_at=args.received_at, question_id=args.question_id,
-                                 delegation=delegation, affected_ids=args.affected_id)
+                                 delegation=delegation, affected_ids=args.affected_id,
+                                 language=args.language, verbatim=args.verbatim, extraction=extraction)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 

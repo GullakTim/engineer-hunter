@@ -1,0 +1,91 @@
+{
+  "schema_version": "2.1",
+  "brief_version": 1,
+  "research_id": "EH-AUDIO-001",
+  "created_at": "2026-11-30T20:13:29Z",
+  "updated_at": "2026-12-01T08:40:08Z",
+  "story_raw": {
+    "input_id": "IN-001"
+  },
+  "need_statement": "Understand and evaluate a retro-styled SD-card digital audio player inspired by the referenced DIY video and provisional ESP32-S3/multi-display/I2S component notes.",
+  "target": {
+    "name": "Retro digital audio player — ESP32-S3, dual TFT, OLED and I2S DAC"
+  },
+  "objective": "Reconstruct the architecture, audit the supplied pin map against ESP32-S3-WROOM-1 N16R8 constraints, inspect public hardware/software prior art, identify missing components and physical unknowns, and propose staged bench validation without purchase/build authorization.",
+  "owner_inputs": [
+    {
+      "input_id": "IN-001",
+      "kind": "initial_brief",
+      "received_at": "2026-11-30T20:13:29Z",
+      "language": "ru",
+      "raw_path": "raw/inputs/IN-001.txt",
+      "raw_sha256": "0341efa26699a4b62df5ea8bad33753592e6b5d1408049e7a043469afa472ee7",
+      "bytes": 1534,
+      "verbatim": false,
+      "extraction": {
+        "method": "conversation_context_summary",
+        "source": "earlier owner conversation and prior-turn context",
+        "confidence": "medium",
+        "limitations": "Not a verbatim export; original raw utterance and full source files absent. Pin map may contain transcription errors."
+      },
+      "question_id": null,
+      "answer_type": null,
+      "answer_value": null,
+      "delegation": null,
+      "risk_acceptance": null,
+      "directive": null,
+      "supersedes": null,
+      "batch_id": "B-001",
+      "affected_ids": [
+        "need_statement",
+        "target",
+        "fields",
+        "constraints",
+        "success_criteria"
+      ],
+      "impact_id": null
+    }
+  ],
+  "fields": {
+    "controller": "ESP32-S3; exact board/module revision unconfirmed",
+    "flash_mib": 16,
+    "psram": "OPI; 8 MiB assumed only if N16R8",
+    "main_display": "3.5-inch ST7796 480x320; SPI claimed, breakout unverified",
+    "secondary_display": "1.9-inch ST7789 320x170; SPI claimed, shared with microSD",
+    "oled": "128x64 SSD1306 claimed; exact controller unverified",
+    "audio_dac": "PCM5102 family claimed",
+    "storage": "microSD"
+  },
+  "constraints": [
+    "Treat all pin notes as provisional until exact board/module and breakout revisions are identified.",
+    "No purchase, order, PCB fabrication, soldering, battery assembly or deployment is authorized.",
+    "No RF tuner/antenna appears in the parts list; working interpretation is a digital audio player.",
+    "Do not invent amplifier, battery/charger, endpoint, case dimensions or module wiring.",
+    "Prices/availability are outside this pure engineering analysis run."
+  ],
+  "success_criteria": [
+    "Explain signal, data, storage and audio paths.",
+    "Check pin map against ESP32-S3-WROOM-1 N16R8 constraints and identify hard conflicts.",
+    "Assess dual SPI displays, microSD, OLED and I2S DAC coexistence.",
+    "Separate DAC line output from headphone/speaker amplification.",
+    "Compare reusable software/hardware prior art and limitations.",
+    "List critical unknowns, cheapest resolving tests and staged bench plan.",
+    "Preserve traceable sources/evidence/claims and machine-validate archive."
+  ],
+  "risk": {
+    "class": "R2",
+    "rationale": "Low-voltage consumer audio/electronics analysis only. Battery pack charging, mains power, product safety certification and regulatory conclusions are excluded.",
+    "evidence_regime": "E2",
+    "safety_or_legal": false,
+    "risk_authority": "owner",
+    "confirmed_by": "scope_from_owner_request"
+  },
+  "thresholds": {
+    "status": "unconfigured",
+    "p0_purchase": null,
+    "p1_purchase": null,
+    "r2_financial": null,
+    "r3_financial": null
+  },
+  "status": "research_ready"
+}

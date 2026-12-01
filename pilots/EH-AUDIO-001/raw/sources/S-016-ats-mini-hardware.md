@@ -1,0 +1,1 @@
+Open ATS Mini SI4732 project includes an older v1.2 hardware set (Gerber, schematic, board and enclosure files). Project page states estimated replication cost 80 CNY but BOM section is empty; later V4B RF input filtering is not demonstrated by the v1.2 schematic. Newer sold revisions do not have public schematics. Licence: CC BY-NC-SA 3.0; commercial reuse is not implied.

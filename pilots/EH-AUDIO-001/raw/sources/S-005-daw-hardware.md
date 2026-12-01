@@ -1,0 +1,1 @@
+Source https://github.com/anksax/DAW/blob/main/docs/HARDWARE.md. ESP32-S3-WROOM-1 N16R8, one ST7789 240x320 TFT, one SH1106 128x64 OLED, onboard microSD, I2S DAC and controls. TFT and SD share SPI MOSI/SCK with separate CS; document warns about display traffic competing with SD reads. Board-specific SD wiring; no full schematic capture.

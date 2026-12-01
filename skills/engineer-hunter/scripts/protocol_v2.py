@@ -19,7 +19,7 @@ from pathlib import Path
 SCHEMA_VERSION = '2.1'
 LEGACY_SCHEMA_VERSION = '2.0'
 SUPPORTED_SCHEMA_VERSIONS = {LEGACY_SCHEMA_VERSION, SCHEMA_VERSION}
-VALIDATOR_VERSION = '2.3.0'
+VALIDATOR_VERSION = '2.3.1'
 READY_SUPPORT_SCOPE = 'P2_READY_DEVICE_PILOT'
 ANALYSIS_SUPPORT_SCOPE = 'P2_ENGINEERING_ANALYSIS'
 SUPPORT_SCOPES = {READY_SUPPORT_SCOPE, ANALYSIS_SUPPORT_SCOPE}
@@ -236,14 +236,14 @@ def validate_brief(root: Path, brief: dict, manifest: dict, report: Report, mode
         if fields.get('has_pets') is not None and not isinstance(fields.get('has_pets'), bool):
             report.error('brief.fields.has_pets must be boolean when present')
     else:
-        if not is_number(fields.get('budget')) or fields.get('budget', 0) <= 0:
-            report.error('brief.fields.budget must be a positive number')
+        if fields.get('budget') is not None and (not is_number(fields.get('budget')) or fields.get('budget', 0) <= 0):
+            report.error('brief.fields.budget must be a positive number when specified; null means unknown')
         if not is_text(fields.get('currency')) or len(fields['currency']) != 3:
             report.error('brief.fields.currency must be a three-letter code')
         if not is_text(fields.get('region')):
             report.error('brief.fields.region is required')
-        if not isinstance(fields.get('has_pets'), bool):
-            report.error('brief.fields.has_pets must be boolean')
+        if fields.get('has_pets') is not None and not isinstance(fields.get('has_pets'), bool):
+            report.error('brief.fields.has_pets must be boolean when specified')
     if not isinstance(brief.get('constraints'), list) or not brief['constraints']:
         report.error('brief.constraints must be a non-empty array')
     if not isinstance(brief.get('success_criteria'), list) or not brief['success_criteria']:
@@ -285,10 +285,22 @@ def validate_brief(root: Path, brief: dict, manifest: dict, report: Report, mode
             report.error(f'{label}: invalid input_id')
         for key in ('kind', 'language', 'raw_path', 'raw_sha256'):
             require_text(input_row, key, label, report)
+        language = input_row.get('language')
+        if isinstance(language, str) and not re.fullmatch(r'(?:und|[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*)', language):
+            report.error(f'{label}.language must be a BCP-47 language tag or und')
         if not require_time(input_row, 'received_at', label, report):
             pass
         if not isinstance(input_row.get('verbatim'), bool):
             report.error(f'{label}.verbatim must be boolean')
+        elif input_row.get('verbatim') is False:
+            extraction = input_row.get('extraction')
+            if not isinstance(extraction, dict):
+                report.error(f'{label}.extraction is required when verbatim=false')
+            else:
+                for key in ('method', 'source', 'limitations'):
+                    require_text(extraction, key, label + '.extraction', report)
+        elif input_row.get('extraction') is not None:
+            report.error(f'{label}.extraction must be null when verbatim=true')
         if not isinstance(input_row.get('bytes'), int) or input_row.get('bytes', -1) < 0:
             report.error(f'{label}.bytes must be a non-negative integer')
         if not isinstance(input_row.get('affected_ids'), list):
@@ -806,7 +818,8 @@ def validate_v2(root: Path):
     claims_by_id = index_by(claims, 'claim_id')
     validate_coverage_links(coverage, sources_by_id, evidence_by_id, claims_by_id, report)
     unknowns_ids = validate_unknowns(unknowns, report)
-    validate_options(options, brief, claims, unknowns, report, mode=mode)
+    validate_options(options, brief, claims, unknowns, report, mode=mode,
+                     sources_by_id=sources_by_id, evidence_by_id=evidence_by_id)
     validate_decision(decision, brief, options, claims, unknowns, progress, report, root=root, researcher_id=manifest.get('researcher_id'))
     validate_tool_preflight(tool_preflight, root, report)
     validate_report(root, decision, report)
@@ -1026,11 +1039,147 @@ def validate_cost_model(cost, option, currency, unknown_ids, report):
         report.error(f'{label}.cost_model.tco_basis is required')
 
 
+def validate_procurement_items(cost, option, claims_by_id, evidence_by_id, sources_by_id, unknown_ids, report):
+    """Validate itemized BOM rows for action options that require purchasing parts.
+
+    The existing single aggregate ``kind=purchase`` TCO component remains the
+    canonical cost input. ``procurement_items`` explains what that aggregate
+    contains and makes stock/readiness checks auditable at item level.
+    """
+    label = 'options.' + str(option.get('option_id'))
+    rows = cost.get('procurement_items')
+    active_build_class = option.get('class') in {'build', 'hybrid', 'adapt', 'repair'}
+    if rows is None:
+        if active_build_class and option.get('status') in {'candidate', 'shortlisted'}:
+            report.error(f'{label}.cost_model.procurement_items is required for an active {option.get("class")} option')
+        return
+    if not isinstance(rows, list) or not rows:
+        report.error(f'{label}.cost_model.procurement_items must be a non-empty array')
+        return
+
+    seen = set()
+    known_total = 0.0
+    has_unknown_price = False
+    for index, item in enumerate(rows, 1):
+        where = f'{label}.cost_model.procurement_items[{index}]'
+        if not isinstance(item, dict):
+            report.error(f'{where} must be an object')
+            continue
+        item_id = item.get('item_id')
+        if not is_text(item_id):
+            report.error(f'{where}.item_id is required')
+        elif item_id in seen:
+            report.error(f'{label}.cost_model.procurement_items has duplicate item_id {item_id}')
+        else:
+            seen.add(item_id)
+        for key in ('name', 'unit', 'seller', 'offer_locator', 'notes'):
+            require_text(item, key, where, report)
+        quantity = item.get('quantity')
+        if not is_number(quantity) or quantity <= 0:
+            report.error(f'{where}.quantity must be a positive number')
+        mandatory = item.get('mandatory')
+        if not isinstance(mandatory, bool):
+            report.error(f'{where}.mandatory must be boolean')
+
+        source_ids = require_ids(item, 'source_ids', where, report, ('S',))
+        price_claim_ids = require_ids(item, 'price_claim_ids', where, report, ('C',))
+        availability_claim_ids = require_ids(item, 'availability_claim_ids', where, report, ('C',))
+        for source_id in source_ids:
+            if source_id not in sources_by_id:
+                report.error(f'{where}.source_ids references unknown {source_id}')
+
+        unit_price = item.get('unit_price_uah')
+        line_total = item.get('line_total_uah')
+        unknown_id = item.get('unknown_id')
+        if unknown_id is not None:
+            has_unknown_price = True
+            if unknown_id not in unknown_ids:
+                report.error(f'{where}.unknown_id must reference an Unknown')
+            if unit_price is not None or line_total is not None:
+                report.error(f'{where}: unknown price requires unit_price_uah and line_total_uah to be null')
+            if not is_text(unknown_id):
+                report.error(f'{where}.unknown_id must be a non-empty string')
+        else:
+            if not is_number(unit_price) or unit_price < 0:
+                report.error(f'{where}.unit_price_uah must be a non-negative number or use unknown_id')
+            elif not is_number(quantity) or quantity <= 0:
+                pass
+            else:
+                expected_total = round(quantity * unit_price, 2)
+                if not is_number(line_total) or abs(line_total - expected_total) > 0.01:
+                    report.error(f'{where}.line_total_uah must equal quantity × unit_price_uah ({expected_total:.2f})')
+                known_total += expected_total
+            if not price_claim_ids:
+                report.error(f'{where}.price_claim_ids is required for a known unit price')
+
+        for claim_id in price_claim_ids:
+            claim = claims_by_id.get(claim_id)
+            if claim is None:
+                report.error(f'{where}.price_claim_ids references unknown {claim_id}')
+                continue
+            linked_sources = {
+                evidence_by_id[eid].get('source_id')
+                for eid in claim.get('evidence_ids', [])
+                if eid in evidence_by_id
+            }
+            if source_ids and not (linked_sources & set(source_ids)):
+                report.error(f'{where}.price_claim_ids {claim_id} has no Evidence from the declared item source_ids')
+
+        availability = item.get('availability')
+        freshness = item.get('availability_freshness')
+        checked_at = item.get('availability_checked_at')
+        if availability not in AVAILABILITY_STATES:
+            report.error(f'{where}.availability is invalid')
+        if freshness not in AVAILABILITY_FRESHNESS:
+            report.error(f'{where}.availability_freshness is invalid')
+        if availability in {'in_stock', 'out_of_stock'}:
+            if not is_text(checked_at) or parse_iso(checked_at) is None:
+                report.error(f'{where}.availability_checked_at is required and must be timezone-aware ISO-8601 for known availability')
+            if not availability_claim_ids:
+                report.error(f'{where}.availability_claim_ids is required for known availability')
+        elif checked_at is not None and parse_iso(checked_at) is None:
+            report.error(f'{where}.availability_checked_at must be timezone-aware ISO-8601 or null')
+        for claim_id in availability_claim_ids:
+            claim = claims_by_id.get(claim_id)
+            if claim is None:
+                report.error(f'{where}.availability_claim_ids references unknown {claim_id}')
+                continue
+            linked_sources = {
+                evidence_by_id[eid].get('source_id')
+                for eid in claim.get('evidence_ids', [])
+                if eid in evidence_by_id
+            }
+            if source_ids and not (linked_sources & set(source_ids)):
+                report.error(f'{where}.availability_claim_ids {claim_id} has no Evidence from the declared item source_ids')
+
+    completeness = cost.get('procurement_completeness')
+    if completeness not in TCO_COMPLETENESS:
+        report.error(f'{label}.cost_model.procurement_completeness must be complete, lower_bound or unknown')
+    elif completeness == 'complete' and has_unknown_price:
+        report.error(f'{label}: procurement_completeness=complete contradicts item rows with unknown prices')
+    elif completeness in {'lower_bound', 'unknown'} and not has_unknown_price:
+        report.error(f'{label}: procurement_completeness={completeness} requires at least one item with unknown_id')
+
+    declared_unknown = cost.get('unknown_cost_ids', [])
+    for item in rows:
+        if isinstance(item, dict) and item.get('unknown_id') is not None and item.get('unknown_id') not in declared_unknown:
+            report.error(f'{label}: procurement item unknown_id {item.get("unknown_id")} must appear in cost_model.unknown_cost_ids')
+
+    purchase_total = sum(
+        component.get('amount', 0)
+        for component in cost.get('tco_components', [])
+        if isinstance(component, dict) and component.get('kind') == 'purchase'
+        and is_number(component.get('amount')) and component.get('period') == 'once'
+    )
+    if abs(known_total - purchase_total) > 0.01:
+        report.error(f'{label}.cost_model.procurement_items known line total ({known_total:.2f}) must equal aggregate purchase component ({purchase_total:.2f})')
+
+
 def validate_purchase_readiness(option, claims_by_id, report):
     label = 'options.' + str(option.get('option_id'))
     readiness = option.get('purchase_readiness')
     if not isinstance(readiness, dict):
-        report.error(f'{label}.purchase_readiness is required for an active buy option in schema {SCHEMA_VERSION}')
+        report.error(f'{label}.purchase_readiness is required for an active procurement-bearing option in schema {SCHEMA_VERSION}')
         return
     availability = readiness.get('availability')
     if availability not in AVAILABILITY_STATES:
@@ -1092,8 +1241,19 @@ def validate_purchase_readiness(option, claims_by_id, report):
         report.error(f'{label}: an out_of_stock option cannot be purchase-ready')
     if requirements == 'fail' and ready:
         report.error(f'{label}: an option failing a mandatory requirement cannot be purchase-ready')
+    items = option.get('cost_model', {}).get('procurement_items') if isinstance(option.get('cost_model'), dict) else None
+    if ready and isinstance(items, list):
+        for item in items:
+            if not isinstance(item, dict) or item.get('mandatory') is not True:
+                continue
+            if item.get('availability') != 'in_stock' or item.get('availability_freshness') != 'current':
+                report.error(f'{label}: purchase_ready requires every mandatory procurement item to be in_stock and current; {item.get("item_id")} is not')
+            for claim_id in item.get('availability_claim_ids', []):
+                claim = claims_by_id.get(claim_id)
+                if claim is None or claim.get('status') not in {'VERIFIED', 'ACCEPTED'}:
+                    report.error(f'{label}: purchase_ready requires verified availability claim {claim_id} for procurement item {item.get("item_id")}')
 
-def validate_options(options, brief, claims, unknowns, report, mode='action'):
+def validate_options(options, brief, claims, unknowns, report, mode='action', sources_by_id=None, evidence_by_id=None):
     if options.get('schema_version') not in SUPPORTED_SCHEMA_VERSIONS:
         report.error(f'options.schema_version must be one of {sorted(SUPPORTED_SCHEMA_VERSIONS)!r}')
     rows = options.get('options')
@@ -1115,6 +1275,8 @@ def validate_options(options, brief, claims, unknowns, report, mode='action'):
     claim_ids = {c.get('claim_id') for c in claims}
     claims_by_id = {c.get('claim_id'): c for c in claims if isinstance(c, dict)}
     unknown_ids = {u.get('unknown_id') for u in unknowns}
+    sources_by_id = sources_by_id or {}
+    evidence_by_id = evidence_by_id or {}
     active = []
     for option in rows:
         label = 'options.' + str(option.get('option_id'))
@@ -1141,10 +1303,13 @@ def validate_options(options, brief, claims, unknowns, report, mode='action'):
             report.error(f'{label}: rejected option requires rejection_reason')
         if mode == 'analysis':
             continue
-        if option.get('class') == 'buy' and option.get('status') in {'candidate', 'shortlisted'}:
+        active_option = option.get('status') in {'candidate', 'shortlisted'}
+        cost = option.get('cost_model')
+        if option.get('class') in {'buy', 'build', 'hybrid', 'adapt', 'repair'} and active_option:
             if options.get('schema_version') == SCHEMA_VERSION or 'purchase_readiness' in option:
                 validate_purchase_readiness(option, claims_by_id, report)
-        cost = option.get('cost_model')
+        if active_option and isinstance(cost, dict):
+            validate_procurement_items(cost, option, claims_by_id, evidence_by_id, sources_by_id, unknown_ids, report)
         if option.get('status') in {'candidate', 'shortlisted'} and not isinstance(cost, dict):
             report.error(f'{label}.cost_model is required for active options')
             continue
@@ -1208,23 +1373,25 @@ def validate_decision_availability(decision, option_by_id, active_ids, claims_by
     if decision.get('schema_version') != SCHEMA_VERSION or decision.get('mode') == 'analysis':
         return
     active_buy = [oid for oid in active_ids if option_by_id.get(oid, {}).get('class') == 'buy']
-    if not active_buy:
+    active_procurement = [oid for oid in active_ids if option_by_id.get(oid, {}).get('class') in {'buy', 'build', 'hybrid', 'adapt', 'repair'}]
+    if not active_buy and not active_procurement:
         return
-    price_leader = decision.get('price_leader_option_id')
-    if not is_text(price_leader):
-        report.error('decision.price_leader_option_id is required when active buy options exist')
-    elif price_leader not in active_buy:
-        report.error('decision.price_leader_option_id must reference an active buy option')
-    else:
-        leader_price = option_by_id[price_leader].get('cost_model', {}).get('price_uah')
-        if not is_number(leader_price):
-            report.error('decision.price_leader_option_id option must have a numeric price_uah')
+    if active_buy:
+        price_leader = decision.get('price_leader_option_id')
+        if not is_text(price_leader):
+            report.error('decision.price_leader_option_id is required when active buy options exist')
+        elif price_leader not in active_buy:
+            report.error('decision.price_leader_option_id must reference an active buy option')
         else:
-            for oid in active_buy:
-                price = option_by_id[oid].get('cost_model', {}).get('price_uah')
-                if is_number(price) and price < leader_price - 0.01:
-                    report.error(f'decision.price_leader_option_id {price_leader} is not the cheapest active buy option; {oid} is cheaper')
-                    break
+            leader_price = option_by_id[price_leader].get('cost_model', {}).get('price_uah')
+            if not is_number(leader_price):
+                report.error('decision.price_leader_option_id option must have a numeric price_uah')
+            else:
+                for oid in active_buy:
+                    price = option_by_id[oid].get('cost_model', {}).get('price_uah')
+                    if is_number(price) and price < leader_price - 0.01:
+                        report.error(f'decision.price_leader_option_id {price_leader} is not the cheapest active buy option; {oid} is cheaper')
+                        break
 
     def ready(option):
         readiness = option.get('purchase_readiness')
@@ -1233,26 +1400,27 @@ def validate_decision_availability(decision, option_by_id, active_ids, claims_by
     leading = decision.get('leading_option_id')
     if leading is not None:
         option = option_by_id.get(leading, {})
-        if option.get('class') != 'buy':
-            report.error('decision.leading_option_id must reference a buy option')
+        has_procurement = option.get('class') in {'buy', 'build', 'hybrid', 'adapt', 'repair'}
+        if not has_procurement:
+            report.error('decision.leading_option_id must reference a buy/build/hybrid/adapt/repair option with procurement readiness')
         elif not ready(option):
             readiness = option.get('purchase_readiness') if isinstance(option.get('purchase_readiness'), dict) else {}
             report.error(f'decision.leading_option_id {leading} must reference a purchase-ready option (availability={readiness.get("availability")}, freshness={readiness.get("availability_freshness")}, requirements={readiness.get("mandatory_requirements")})')
     chosen = decision.get('chosen_option_id')
     if chosen is not None:
         option = option_by_id.get(chosen, {})
-        if option.get('class') == 'buy' and not ready(option):
+        if option.get('class') in {'buy', 'build', 'hybrid', 'adapt', 'repair'} and not ready(option):
             readiness = option.get('purchase_readiness') if isinstance(option.get('purchase_readiness'), dict) else {}
             report.error(f'decision.chosen_option_id {chosen} must reference a purchase-ready option (availability={readiness.get("availability")}, freshness={readiness.get("availability_freshness")}, requirements={readiness.get("mandatory_requirements")})')
     action = decision.get('action') if isinstance(decision.get('action'), dict) else {}
-    if action.get('type') == 'buy':
+    if action.get('type') in {'buy', 'build', 'hybrid', 'adapt', 'repair'}:
         option = option_by_id.get(action.get('option_id'), {})
         if not ready(option):
             readiness = option.get('purchase_readiness') if isinstance(option.get('purchase_readiness'), dict) else {}
-            report.error(f'decision.action.option_id {action.get("option_id")} must reference a purchase-ready option (availability={readiness.get("availability")}, freshness={readiness.get("availability_freshness")}, requirements={readiness.get("mandatory_requirements")})')
+            report.error(f'decision.action.option_id {action.get("option_id")} must reference a procurement-ready option (availability={readiness.get("availability")}, freshness={readiness.get("availability_freshness")}, requirements={readiness.get("mandatory_requirements")})')
 
     as_of = parse_iso(decision.get('updated_at'))
-    for oid in active_buy:
+    for oid in active_procurement:
         readiness = option_by_id[oid].get('purchase_readiness')
         if not isinstance(readiness, dict):
             continue

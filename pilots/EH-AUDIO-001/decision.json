@@ -1,0 +1,63 @@
+{
+  "schema_version": "2.1",
+  "decision_id": "DEC-EH-AUDIO-001",
+  "created_at": "2026-12-01T08:42:50Z",
+  "updated_at": "2026-12-01T08:46:19Z",
+  "status": "PENDING",
+  "mode": "action",
+  "outcome": "undecided",
+  "chosen_option_id": null,
+  "leading_option_id": null,
+  "price_leader_option_id": "O-001",
+  "no_action_reason": "pending",
+  "action_gate": "blocked",
+  "blocking_unknown_ids": [
+    "U-001",
+    "U-010"
+  ],
+  "claim_ids": [
+    "C-016",
+    "C-017",
+    "C-018",
+    "C-019",
+    "C-020",
+    "C-021",
+    "C-022",
+    "C-023",
+    "C-024",
+    "C-025",
+    "C-026",
+    "C-027",
+    "C-028",
+    "C-029",
+    "C-030",
+    "C-031",
+    "C-032",
+    "C-033"
+  ],
+  "conditions": [],
+  "residual_risks": [
+    "Owner target remains unresolved.",
+    "No video transcript or Mail Cloud files inspected.",
+    "No physical prototype, firmware build or RF/audio measurements performed.",
+    "Retail stock and prices require checkout recheck."
+  ],
+  "decision_right": {
+    "level": "D2",
+    "authority": "owner",
+    "rationale": "No choice delegated; final target and action belong to owner."
+  },
+  "action_authority": {
+    "level": "D2",
+    "authority": "owner",
+    "rationale": "Purchase/build action is owner-only."
+  },
+  "action": {
+    "type": "no_action",
+    "option_id": "O-009",
+    "currency": "UAH",
+    "upfront_action_cost": 0,
+    "description": "Wait for target clarification; continue research meanwhile."
+  },
+  "summary": "No final recommendation yet. Maintain parallel radio and digital-player branches until owner answers Q-001."
+}

@@ -1,0 +1,1 @@
+Espressif ESP32-S3-WROOM-1/WROOM-1U Datasheet v1.8: https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf. N16R8 = 16MB flash + 8MB OPI PSRAM. Module pin layout omits GPIO34. IO35/36/37 are committed to Octal PSRAM and unavailable; IO39–42 are module pins with JTAG alternate functions. Selected vendor-datasheet notes; exact carrier board still unknown.

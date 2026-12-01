@@ -1,0 +1,2 @@
+URL https://cloud.mail.ru/public/HswB/Q9YjZcPLw
+HEAD and GET via curl.exe both timed out after about 20 seconds (exit 28). Retrieval error only; this does not prove the share is empty or invalid. No files, names, sizes or contents were observed.

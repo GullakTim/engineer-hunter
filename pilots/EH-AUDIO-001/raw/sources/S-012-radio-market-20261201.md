@@ -1,0 +1,1 @@
+ATS Mini V4 ₴2,099, ready to ship, Goodluck777; Tecsun PL-330 ₴3,916.80 ready to ship, Multitex (other listings ₴4,000–₴4,494); DP-666 TEF6686 ₴7,692 ready to ship, ПО СПЕЦАНТЕНИ. Observed 2026-12-01. These are listing states, not checkout guarantees.

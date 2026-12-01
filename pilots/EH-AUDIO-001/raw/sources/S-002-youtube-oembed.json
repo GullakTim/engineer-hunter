@@ -1,0 +1,10 @@
+{
+  "title": "Плеер из 80-х на современном железе! ЗЫРЬ! DIY",
+  "author_name": "Studio0305",
+  "author_url": "https://www.youtube.com/@Studio0305",
+  "type": "video",
+  "provider_name": "YouTube",
+  "thumbnail_url": "https://i.ytimg.com/vi/fz0iIx0ydfw/hqdefault.jpg",
+  "video_url": "https://www.youtube.com/watch?v=fz0iIx0ydfw",
+  "retrieval_endpoint": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dfz0iIx0ydfw&format=json"
+}

@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import owner_input
 from _test_support import cleanup_test_root, make_test_root
-from _v2_fixture import build, build_analysis
+from _v2_fixture import NOW, build, build_analysis
 from validate_research import refresh_manifest, validate_archive
 
 
@@ -45,6 +45,15 @@ class V2ContractTests(unittest.TestCase):
         self.assertEqual(result['decision_status'], 'FINAL')
         self.assertEqual(result['action_gate'], 'requires_owner_decision')
         self.assertEqual(result['counts']['options'], 3)
+
+    def test_action_brief_can_leave_owner_budget_unconfigured(self):
+        path = self.root / 'brief.json'
+        brief = load(path)
+        brief['fields']['budget'] = None
+        brief['fields'].pop('has_pets', None)
+        dump(path, brief)
+        result = self.validate()
+        self.assertEqual(result['errors'], [], result['errors'])
 
     def test_chosen_and_leading_cannot_be_the_same_option(self):
         path = self.root / 'decision.json'
@@ -432,6 +441,34 @@ class V2ContractTests(unittest.TestCase):
         again = owner_input.record_owner_input(self.root, input_id='IN-002', kind='owner_answer', raw_text=answer)
         self.assertEqual(again['status'], 'unchanged')
 
+    def test_owner_input_preserves_language_and_extraction_provenance(self):
+        extracted = 'Краткое содержание распознанной речи из видео.'
+        result = owner_input.record_owner_input(
+            self.root, input_id='IN-002', kind='video_transcript_summary', raw_text=extracted,
+            language='uk', verbatim=False,
+            extraction={'method': 'speech_recognition_summary', 'source': 'video track',
+                        'limitations': 'Automatic transcription; punctuation and names may be wrong.'},
+        )
+        self.assertEqual(result['status'], 'appended')
+        row = load(self.root / 'brief.json')['owner_inputs'][-1]
+        self.assertEqual(row['language'], 'uk')
+        self.assertFalse(row['verbatim'])
+        self.assertEqual(row['extraction']['method'], 'speech_recognition_summary')
+        self.assertEqual((self.root / row['raw_path']).read_text(encoding='utf-8'), extracted)
+
+    def test_owner_input_rejects_nonverbatim_without_extraction_metadata(self):
+        with self.assertRaisesRegex(ValueError, 'extraction metadata is required'):
+            owner_input.record_owner_input(
+                self.root, input_id='IN-002', kind='summary', raw_text='Summary',
+                language='ru', verbatim=False,
+            )
+
+    def test_owner_input_rejects_invalid_language_tag(self):
+        with self.assertRaisesRegex(ValueError, 'BCP-47'):
+            owner_input.record_owner_input(
+                self.root, input_id='IN-002', kind='owner_answer', raw_text='Text', language='Russian language'
+            )
+
     def test_owner_input_accepts_legacy_schema_2_0(self):
         for name in ('brief.json', 'manifest.json'):
             path = self.root / name
@@ -686,6 +723,82 @@ class V2ContractTests(unittest.TestCase):
         result = self.validate()
         self.assertEqual(result['final_gate'], 'BLOCKED')
         self.assertIn('price_leader_option_id', '\n'.join(result['errors']))
+
+    def test_build_option_requires_itemized_procurement_and_current_stock(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        source_option = next(row for row in options['options'] if row['option_id'] == 'O-001')
+        build_option = json.loads(json.dumps(source_option))
+        build_option.update({
+            'option_id': 'O-004', 'class': 'build', 'label': 'DIY build from modules',
+            'summary': 'Assemble the device from individually procured modules.',
+        })
+        build_option['cost_model']['procurement_items'] = [{
+            'item_id': 'BOM-001', 'name': 'ESP32-S3 controller board', 'quantity': 1,
+            'unit': 'piece', 'unit_price_uah': 8999, 'line_total_uah': 8999,
+            'seller': 'Retailer A', 'offer_locator': 'https://a.example/test-vacuum-x',
+            'source_ids': ['S-001'], 'price_claim_ids': ['C-001'],
+            'availability': 'in_stock', 'availability_freshness': 'current',
+            'availability_checked_at': NOW, 'availability_claim_ids': ['C-001'],
+            'mandatory': True, 'notes': 'Synthetic fixture item; amount matches aggregate purchase component.',
+        }]
+        build_option['cost_model']['procurement_completeness'] = 'complete'
+        options['options'].append(build_option)
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['errors'], [], result['errors'])
+
+        build_option['cost_model']['procurement_items'][0]['availability'] = 'unknown'
+        build_option['cost_model']['procurement_items'][0]['availability_freshness'] = 'unknown'
+        build_option['cost_model']['procurement_items'][0]['availability_checked_at'] = None
+        build_option['cost_model']['procurement_items'][0]['availability_claim_ids'] = []
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('procurement item' in error for error in result['errors']), result['errors'])
+
+    def test_build_procurement_line_total_must_match_aggregate_purchase(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        source_option = next(row for row in options['options'] if row['option_id'] == 'O-001')
+        build_option = json.loads(json.dumps(source_option))
+        build_option.update({'option_id': 'O-004', 'class': 'build', 'label': 'DIY build', 'summary': 'Itemized build.'})
+        build_option['cost_model']['procurement_items'] = [{
+            'item_id': 'BOM-001', 'name': 'Controller board', 'quantity': 1, 'unit': 'piece',
+            'unit_price_uah': 100, 'line_total_uah': 100, 'seller': 'Retailer A',
+            'offer_locator': 'https://a.example/test-vacuum-x', 'source_ids': ['S-001'],
+            'price_claim_ids': ['C-001'], 'availability': 'in_stock', 'availability_freshness': 'current',
+            'availability_checked_at': NOW, 'availability_claim_ids': ['C-001'],
+            'mandatory': True, 'notes': 'Fixture item deliberately mismatches the aggregate purchase amount.',
+        }]
+        build_option['cost_model']['procurement_completeness'] = 'complete'
+        options['options'].append(build_option)
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('must equal aggregate purchase component' in error for error in result['errors']), result['errors'])
+
+    def test_build_option_current_stock_timestamp_is_checked_for_staleness(self):
+        path = self.root / 'options.json'
+        options = load(path)
+        source_option = next(row for row in options['options'] if row['option_id'] == 'O-001')
+        build_option = json.loads(json.dumps(source_option))
+        build_option.update({'option_id': 'O-004', 'class': 'build', 'label': 'DIY build', 'summary': 'Stale stock fixture.'})
+        build_option['purchase_readiness']['availability_checked_at'] = '2020-01-01T00:00:00Z'
+        build_option['cost_model']['procurement_items'] = [{
+            'item_id': 'BOM-001', 'name': 'Controller board', 'quantity': 1, 'unit': 'piece',
+            'unit_price_uah': 8999, 'line_total_uah': 8999, 'seller': 'Retailer A',
+            'offer_locator': 'https://a.example/test-vacuum-x', 'source_ids': ['S-001'],
+            'price_claim_ids': ['C-001'], 'availability': 'in_stock', 'availability_freshness': 'current',
+            'availability_checked_at': NOW, 'availability_claim_ids': ['C-001'],
+            'mandatory': True, 'notes': 'Fixture item with current stock; option-level check is stale.',
+        }]
+        build_option['cost_model']['procurement_completeness'] = 'complete'
+        options['options'].append(build_option)
+        dump(path, options)
+        result = self.validate()
+        self.assertEqual(result['final_gate'], 'BLOCKED')
+        self.assertTrue(any('options.O-004.purchase_readiness.availability is stale' in error for error in result['errors']), result['errors'])
 
 
 class AnalysisModeTests(unittest.TestCase):

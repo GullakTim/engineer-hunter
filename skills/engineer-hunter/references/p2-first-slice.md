@@ -8,6 +8,7 @@ This is the short executable companion to `BRIEF-AND-INTERVIEW-SPEC.md`. It cove
 - `support_scope = "P2_READY_DEVICE_PILOT"` for action, or `support_scope = "P2_ENGINEERING_ANALYSIS"` for pure analysis
 - `risk.class = "R2"`, `risk.evidence_regime = "E2"`, `risk.safety_or_legal = false`
 - `thresholds.status = "unconfigured"` and all threshold values `null` unless the owner explicitly configured them
+- Action-mode `fields.budget` may remain `null` until the owner sets a budget. Require market currency and region, but do not block research on a missing budget or demand irrelevant domain fields such as `has_pets` for an audio device.
 - P0 and P1 are not active in this slice
 - purchase and payment remain owner-only (`D2`); analysis never authorizes either
 - analysis is limited to electronics/radio explanation, not a claim of universal engineering-domain support
@@ -16,7 +17,7 @@ Anything outside this scope must fail closed with a plain explanation. Do not si
 
 ## First response sequence
 
-1. Preserve the owner's message byte-for-byte in `raw/inputs/IN-001.txt`; compute SHA-256 and byte length.
+1. Preserve the owner's message byte-for-byte in `raw/inputs/IN-001.txt`; compute SHA-256 and byte length. Set `language` from the actual input (BCP-47, or `und` when unknown), not from the assistant's default language. Set `verbatim=true` only for the exact owner text. For summaries, OCR, ASR, translations or imported context set `verbatim=false` and provide extraction `method`, `source`, and `limitations`.
 2. Create `brief.json` v2 with an `owner_inputs[]` entry. Use `scripts/owner_input.py` for the append so the update is atomic and idempotent.
 3. State normalized understanding in three layers: owner's words; agent conclusions; assumptions/unknowns.
 4. Start research immediately. Do not ask a questionnaire and do not wait for a separate command.
@@ -89,7 +90,7 @@ For schema 2.1 (and legacy 2.0 archives), a `decision_relevant` claim in regime 
 ## Decision and action gate
 
 - `chosen_option_id` means the owner explicitly delegated that choice (D1 scope covers it). It is set only for `FINAL`/`CONDITIONAL`; `leading_option_id` is the recommendation for `PENDING`/`PRELIMINARY` and is never a choice. The two fields are never both set.
-- Schema 2.1 separates `price_leader_option_id` (cheapest active buy option, even if unavailable) from `leading_option_id` (purchase-ready recommendation). `leading_option_id`, `chosen_option_id`, and a `buy` action target must have `purchase_readiness.purchase_ready=true`; an OutOfStock option can remain price leader but cannot be the buy target. If no option is ready, use `INSUFFICIENT` with `no_action`.
+- Schema 2.1 separates `price_leader_option_id` (cheapest active buy option, even if unavailable) from `leading_option_id` (procurement-ready recommendation). `leading_option_id`, `chosen_option_id`, and a procurement-bearing `buy`/`build`/`hybrid`/`adapt`/`repair` action target must have `purchase_readiness.purchase_ready=true`; every mandatory item in a Build/Hybrid BOM must have current in-stock evidence. An OutOfStock item may remain in the comparison but cannot support a ready option. If no option is ready, use `INSUFFICIENT` with `no_action`.
 - `PRELIMINARY` needs `chosen_option_id=null`, `outcome=undecided`, and `no_action_reason=preliminary`. `PENDING`, `INSUFFICIENT`, and `BLOCKED` follow the same no-choice rule with their own reason; `FINAL`/`CONDITIONAL` must have a decided outcome matching the chosen option class.
 - The canonical action object is `{"type": ACTION, "option_id": "O-...", "currency": "UAH", "upfront_action_cost": N, "description": "..."}`. `target` and `upfront_cost` are rejected aliases. `action.option_id` must match the chosen or leading option and its cost model.
 - A purchase `action` must be `D2`, `action_authority.authority = "owner"`, and `action_gate = "requires_owner_decision"`. No purchase is ever `allowed` in this pilot.
@@ -104,14 +105,14 @@ For schema 2.1 (and legacy 2.0 archives), a `decision_relevant` claim in regime 
 - `decision.action = {"type":"no_action","option_id":null,"currency":null,"upfront_action_cost":0}`.
 - `decision_right.level = "D0"` is allowed only here. A `FINAL` analysis means the explanation is complete; it is not permission to buy/build/deploy.
 - `options.json` may be empty with a non-empty `comparison_not_applicable_reason`. Do not invent options, currency, price, purchase components, TCO or `do_nothing`. Technical alternatives may be listed and are checked structurally without commercial fields.
-- `brief.fields.budget`, `currency`, `region` and `has_pets` are optional; if present, their types are checked. No purchase-readiness or TCO checks are applied.
+- `brief.fields.budget`, `currency`, `region` and `has_pets` are optional in analysis; if present, their types are checked. No purchase-readiness or TCO checks are applied.
 - Claims, Evidence, source freshness, Unknowns, hashes, provenance, `D0`/D1/D2 rules and decision-review rules are not relaxed.
 
 Anything requiring R3, certification, legal/medical/structural safety, or universal engineering coverage must fail closed and use a different profile.
 
 ## TCO rules (action only)
 
-Use UAH and a stated observation date. Each `tco_components[]` item has `name`, `kind`, `period` (`once` or `per_year`), `basis`, and either a non-negative `amount` or an `unknown_id`. Each active option has exactly one `kind=purchase` component, with `period=once`. `unknown_cost_ids` and component `unknown_id` values are bidirectional; each must exist in `unknowns.jsonl`, and an unknown component carries no amount. The validator recomputes `tco_1y`, `tco_3y`, `price_uah`, and `upfront_action_cost`; hand-edited totals are rejected. `tco_completeness` is `complete`, `lower_bound`, or `unknown`; an explicit unknown forces `tco_1y`/`tco_3y` to null and the result is never ranked as a numeric zero. A `do_nothing` option has zero device cash outlay but must use an actual unknown component and `tco_completeness=unknown` unless its full cost and performance are measured; it must not claim 0 dB, guaranteed silence, or a zero total cost.
+Use UAH and a stated observation date. Each `tco_components[]` item has `name`, `kind`, `period` (`once` or `per_year`), `basis`, and either a non-negative `amount` or an `unknown_id`. Each active option has exactly one aggregate `kind=purchase` component, with `period=once`. For active Build/Hybrid/Adapt/Repair options, `procurement_items[]` is also mandatory: item ID/name, quantity/unit, unit and line price (or `unknown_id`), seller/offer locator, Source/Claim links, stock state/freshness/check time/availability Claims, mandatory flag and notes. Known item totals must reconcile to the aggregate purchase amount; unknown items must be linked bidirectionally to `unknown_cost_ids` and `unknowns.jsonl`. A procurement-ready option requires every mandatory item in stock with current verified/accepted availability evidence. `unknown_cost_ids` and component `unknown_id` values are bidirectional; each must exist in `unknowns.jsonl`, and an unknown component carries no amount. The validator recomputes `tco_1y`, `tco_3y`, `price_uah`, and `upfront_action_cost`; hand-edited totals are rejected. `tco_completeness` is `complete`, `lower_bound`, or `unknown`; an explicit unknown forces `tco_1y`/`tco_3y` to null and the result is never ranked as a numeric zero. A `do_nothing` option has zero device cash outlay but must use an actual unknown component and `tco_completeness=unknown` unless its full cost and performance are measured; it must not claim 0 dB, guaranteed silence, or a zero total cost.
 
 ## Questions
 

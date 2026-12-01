@@ -13,11 +13,12 @@ Schema 2.1 is opt-in: `manifest.json.schema_version = "2.1"`. The validator also
 Required top-level fields: `schema_version`, `brief_version`, `research_id`, `created_at`, `updated_at`, `story_raw`, `owner_inputs`, `need_statement`, `target`, `objective`, `fields`, `constraints`, `success_criteria`, `risk`, `thresholds`, `status`.
 
 - `story_raw.input_id` references an owner input.
-- `owner_inputs[]` is append-only. Each item has a unique `input_id`, unique raw SHA-256, exact `raw_path`, `bytes`, `verbatim=true`, and either an answer/delegation/risk acceptance/directive or `extraction`.
+- `owner_inputs[]` is append-only. Each item has a unique `input_id`, unique raw SHA-256, exact `raw_path`, `bytes`, BCP-47 `language` (or `und`), and explicit `verbatim`. When `verbatim=false`, `extraction` must describe `method`, `source`, and `limitations`; when `verbatim=true`, `extraction=null`. The helper must never infer language or mark extracted text verbatim.
 - Duplicate input IDs or duplicate raw SHA-256 values are rejected.
 - D1 delegation must have `scope`, `bounds`, and `owner_input_id`.
 - For this pilot `status` is `brief_ready`, `research_ready`, `compare_ready`, or `decision_ready`; all cited source/evidence/claim objects must exist for `research_ready` and above.
 - `thresholds.status = "unconfigured"` keeps every value `null`; no inferred financial or risk thresholds.
+- In action mode, `fields.budget` may be `null` until the owner sets a budget; `currency` and `region` remain required for market research. Domain-specific fields such as `has_pets` are optional and must not be demanded for unrelated device classes.
 
 ## Options
 
@@ -25,7 +26,7 @@ For `decision.mode=action` (`P2_READY_DEVICE_PILOT`), `options.json` requires `s
 
 For `decision.mode=analysis` (`P2_ENGINEERING_ANALYSIS`), `options[]` may be empty. An empty array requires a non-empty `comparison_not_applicable_reason`; it is a declaration that comparison is not needed, not a hidden missing analysis. Do not invent options, currency, prices, purchase components, cost models, TCO, purchase-readiness or a synthetic `do_nothing`. If technical alternatives are listed, they are validated structurally (IDs, labels, summaries, class/status, claim/unknown links, attributes) but do not need commercial fields. Action-mode options retain every rule below unchanged.
 
-Schema 2.1 adds `purchase_readiness` to every active `buy` option. It separates technical fit, price, availability and permission to buy:
+Schema 2.1 adds `purchase_readiness` to every active `buy` option and to active `build`, `hybrid`, `adapt`, or `repair` options that procure parts. It separates technical fit, price, availability and permission to buy:
 
 ```json
 "purchase_readiness": {
@@ -44,7 +45,7 @@ A known availability state needs at least one availability claim and a checked-a
 
 Action-mode active classes: `buy`, `do_nothing`, `repair`, `build`, `adapt`, `process_change`. In action mode at least three active options are required, including a genuine `do_nothing` and at least one non-`do_nothing` shortlisted option. These minima do not apply to analysis.
 
-Action-mode `cost_model`: `currency`, `price_uah`, `upfront_action_cost`, `tco_1y`, `tco_3y`, `tco_completeness`, `tco_components[]`, `tco_assumptions[]`, `tco_basis`, `unknown_cost_ids[]`. Analysis options do not require a cost model.
+Action-mode `cost_model`: `currency`, `price_uah`, `upfront_action_cost`, `tco_1y`, `tco_3y`, `tco_completeness`, `tco_components[]`, `tco_assumptions[]`, `tco_basis`, `unknown_cost_ids[]`. For active `build`, `hybrid`, `adapt`, and `repair` options, it also requires itemized `procurement_items[]` and `procurement_completeness`. Each item records `item_id`, `name`, `quantity`, `unit`, `unit_price_uah`/`line_total_uah` or `unknown_id`, `seller`, `offer_locator`, `source_ids`, `price_claim_ids`, availability state/freshness/check time/claim IDs, `mandatory`, and `notes`. Known item line totals must equal the aggregate once-only purchase component; unknown-priced items must reference `unknowns.jsonl` and be declared in `unknown_cost_ids`. A ready Build/Hybrid/Adapt/Repair option requires every mandatory item to be currently in stock with verified/accepted availability evidence. Analysis options do not require a cost model.
 
 - Every component has `name`, `kind`, `period` (`once` or `per_year`), `basis`, and exactly one of non-negative `amount` or `unknown_id`.
 - Each active option must contain **exactly one** component with `kind=purchase`, and that component must have `period=once`. Missing, duplicate, or recurring purchase components are rejected.
@@ -64,7 +65,7 @@ Canonical names only. `selected_option_id` and `unresolved_unknown_ids` are reje
 
 The action object is `{"type": ..., "option_id": "O-...", "currency": "UAH", "upfront_action_cost": N, "description": ...}`. `target` and `upfront_cost` are rejected aliases; `option_id` must match the chosen or leading option and its cost model. A `no_action` action must reference the option that is both an **active** option and class `do_nothing`; an inactive or nonexistent option is rejected.
 
-Availability-aware decision rule (schema 2.1): `price_leader_option_id` must reference the cheapest active buy option. `leading_option_id`, `chosen_option_id`, and the target of a `buy` action may reference only an option with `purchase_readiness.purchase_ready=true`. An `out_of_stock`, `unknown`, `stale`, or mandatory-failure option may retain its price/comparison role and may still be the price leader, but it cannot be a purchase target or the automatic recommendation. If no option is purchase-ready, use `INSUFFICIENT` (or `BLOCKED` where appropriate) with `no_action`, not a preliminary buy action.
+Availability-aware decision rule (schema 2.1): `price_leader_option_id` must reference the cheapest active buy option. `leading_option_id`, `chosen_option_id`, and the target of a procurement-bearing `buy`, `build`, `hybrid`, `adapt`, or `repair` action may reference only an option with `purchase_readiness.purchase_ready=true`. An `out_of_stock`, `unknown`, `stale`, or mandatory-failure option may retain its comparison role but cannot be a procurement/action target or the automatic recommendation. If no option is procurement-ready, use `INSUFFICIENT` (or `BLOCKED` where appropriate) with `no_action`, not a preliminary action.
 
 A decision may include `review` with `review_artifact_path`; the artifact must confirm the same `decision_id`, use a reviewer different from the researcher, and identify an internal reviewer with fresh-context/subagent execution. Omit it when no such review exists; do not fabricate one.
 

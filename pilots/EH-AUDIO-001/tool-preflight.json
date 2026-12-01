@@ -1,0 +1,51 @@
+{
+  "platform": "Windows PowerShell via Chat On Steroids Core",
+  "checked_at": "2026-12-01T08:42:50Z",
+  "capabilities": [
+    {
+      "capability": "python3",
+      "required": true,
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "py -3 --version and test execution",
+      "observed_result": "Python 3.12.8; unit tests executed locally."
+    },
+    {
+      "capability": "git",
+      "required": true,
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "git status/rev-parse/log",
+      "observed_result": "Local repo branch and full SHA inspected."
+    },
+    {
+      "capability": "github_read",
+      "required": true,
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "GitHub connector fetch/read",
+      "observed_result": "Current branch source files and public hardware repositories read."
+    },
+    {
+      "capability": "web_market_research",
+      "required": true,
+      "status": "AVAILABLE_NOT_TESTED",
+      "reason": "Search results captured; seller checkout not completed."
+    },
+    {
+      "capability": "video_transcription",
+      "required": false,
+      "status": "UNAVAILABLE",
+      "reason": "No transcript/caption extraction completed in this run."
+    },
+    {
+      "capability": "mail_cloud_archive",
+      "required": false,
+      "status": "UNAVAILABLE",
+      "reason": "Prior HEAD/GET timed out; contents not retrieved."
+    },
+    {
+      "capability": "hardware_bench",
+      "required": false,
+      "status": "UNAVAILABLE",
+      "reason": "No physical board or measurement instruments connected."
+    }
+  ]
+}

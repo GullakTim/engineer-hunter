@@ -1,0 +1,1 @@
+Snapshot dated 2026-12-01: ESP32-S3 N16R8 ₴392.35; 4.0-inch ST7796U+FT6336 ₴1,460; 1.9-inch ST7789 ₴260; SSD1306 ₴138.25; microSD SPI module ₴70; 32GB card ₴260; MAX98357A ₴138.12; 40mm 4Ω 3W speaker ₴45; protected 18650 3000mAh ₴354.85; IP5306 module ₴90; PETG case estimate ₴233–₴600. Multi-seller snapshot, not a single basket; availability varies by line.

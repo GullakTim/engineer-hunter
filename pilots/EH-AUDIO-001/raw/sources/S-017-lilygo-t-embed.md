@@ -1,0 +1,1 @@
+Official repo contains separate factory music and SI473x radio examples and an SI4732 schematic file. Music example uses onboard MAX98357A/speaker; default example plays SPIFFS, SD path needs enabling/configuration. Radio and music examples are separate environments; no single integrated radio+SD-player firmware was verified. Repo MIT; bundled ESP32-audioI2S library GPL-3.0.

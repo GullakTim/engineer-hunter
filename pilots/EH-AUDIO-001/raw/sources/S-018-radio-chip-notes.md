@@ -1,0 +1,1 @@
+SI4732-A10 supply 2.7–3.6V; FM 64–108MHz, AM/LW/SW; separate antenna inputs. SSB depends on RAM patch and is not a normal ROM feature. TEF6686 is a 3.3V automotive tuner in 5x5mm HVQFN32; high-current RF IC and fine-pitch PCB assembly are more demanding.
