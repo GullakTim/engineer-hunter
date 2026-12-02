@@ -1,0 +1,152 @@
+{
+  "schema_version": "2.1",
+  "decision_id": "DEC-EH-LIVE-003",
+  "created_at": "2026-12-02T06:40:00Z",
+  "updated_at": "2026-12-02T06:55:00Z",
+  "status": "PRELIMINARY",
+  "mode": "action",
+  "outcome": "undecided",
+  "chosen_option_id": null,
+  "leading_option_id": "O-001",
+  "no_action_reason": "preliminary",
+  "summary": "Предварительное решение: сначала собрать стендовый прототип O-001 на 11 электронных позициях (3393.36 ₴ + 200 ₴ доставка = 3593.36 ₴), не покупать корпус и не начинать mains-интеграцию до проверки дисплеев, GPIO38 и звука. Полная сборка O-002 имеет известный нижний предел 4332.28 ₴, но корпус не оценён и не готов, поэтому purchase_ready=false. Покупка не авторизована: нужно решение владельца.",
+  "decision_right": {
+    "level": "D2",
+    "authority": "owner",
+    "rationale": "Spend and build scope remain with the owner; the research agent cannot purchase."
+  },
+  "action_authority": {
+    "level": "D2",
+    "authority": "owner",
+    "rationale": "No purchase authorisation; owner must approve the bench basket."
+  },
+  "action_gate": "requires_owner_decision",
+  "action": {
+    "type": "build",
+    "option_id": "O-001",
+    "currency": "UAH",
+    "upfront_action_cost": 3593.36,
+    "description": "Owner-approved purchase of the 11-line bench BOM, followed by staged bench bring-up. No case, mains PSU or finished-product spend in this step."
+  },
+  "blocking_unknown_ids": [
+    "U-001",
+    "U-003",
+    "U-004",
+    "U-005",
+    "U-009",
+    "U-010"
+  ],
+  "claim_ids": [
+    "C-001",
+    "C-002",
+    "C-003",
+    "C-004",
+    "C-005",
+    "C-006",
+    "C-007",
+    "C-008",
+    "C-009",
+    "C-010",
+    "C-011",
+    "C-012",
+    "C-013",
+    "C-014",
+    "C-015",
+    "C-017",
+    "C-018",
+    "C-019",
+    "C-020",
+    "C-021",
+    "C-022",
+    "C-023",
+    "C-024",
+    "C-025",
+    "C-026",
+    "C-027",
+    "C-028",
+    "C-029",
+    "C-030",
+    "C-031",
+    "C-032",
+    "C-033",
+    "C-034",
+    "C-035",
+    "C-040"
+  ],
+  "conditions": [
+    {
+      "condition_id": "K-001",
+      "text": "Owner approves the bench budget and the preliminary scope in writing.",
+      "status": "pending",
+      "verification": "Written owner approval; no order is placed by the agent.",
+      "owner_required": true
+    },
+    {
+      "condition_id": "K-002",
+      "text": "Re-check every basket line's price and stock immediately before paying.",
+      "status": "pending",
+      "verification": "Cart screenshots or order confirmation with delivered total.",
+      "owner_required": true
+    },
+    {
+      "condition_id": "K-003",
+      "text": "Accept the ILI9488 3.5-inch and 2.0-inch 240x320 substitutions, or source exact ST7796/1.9-inch panels first.",
+      "status": "pending",
+      "verification": "Owner decision recorded; firmware impact acknowledged.",
+      "owner_required": true
+    },
+    {
+      "condition_id": "K-004",
+      "text": "Verify the actual board's GPIO38/LED wiring before connecting the PREV button; default to GPIO18 if uncertain.",
+      "status": "pending",
+      "verification": "Continuity/schematic check on the delivered board.",
+      "owner_required": false
+    },
+    {
+      "condition_id": "K-005",
+      "text": "Do not spend on the case or mains integration until the bench prototype passes display, SD and audio bring-up.",
+      "status": "pending",
+      "verification": "Bench test log with pass/fail results.",
+      "owner_required": false
+    }
+  ],
+  "residual_risks": [
+    {
+      "risk_id": "R-001",
+      "description": "The original sketch is unavailable, so firmware port effort is unknown and may exceed the hardware budget.",
+      "severity": "high",
+      "mitigation": "Bring up one display at a time and stop before case spend if the port is unstable."
+    },
+    {
+      "risk_id": "R-002",
+      "description": "The finished case has no model or quote; the 4332.28 UAH figure is a lower bound, not a full price.",
+      "severity": "high",
+      "mitigation": "Obtain an STL and a fixed print quote before committing to O-002."
+    },
+    {
+      "risk_id": "R-003",
+      "description": "Mains wiring, fusing, strain relief and thermal safety are not engineered or certified here.",
+      "severity": "high",
+      "mitigation": "Use an external enclosed 5 V PSU and have mains-side work checked by a competent person."
+    },
+    {
+      "risk_id": "R-004",
+      "description": "Breadboard audio may hum or hiss; the PAM8403 and Dupont wiring are not an audio-grade layout.",
+      "severity": "medium",
+      "mitigation": "Bench listening test; improve grounding/shielding before the case design."
+    },
+    {
+      "risk_id": "R-005",
+      "description": "Prices and stock may change after 2026-12-02.",
+      "severity": "medium",
+      "mitigation": "Re-check the cart immediately before purchase; the readiness window is seven days."
+    }
+  ],
+  "review": {
+    "review_artifact_path": "reviews/DEC-EH-LIVE-003.json"
+  },
+  "next_action": {
+    "type": "owner_decision",
+    "description": "Owner decides whether to authorise the 3593.36 UAH bench basket; the agent does not purchase."
+  }
+}

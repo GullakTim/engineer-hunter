@@ -1,0 +1,100 @@
+{
+  "schema_version": "2.1",
+  "brief_version": 2,
+  "research_id": "EH-LIVE-003",
+  "need_statement": "Determine how to build the 80s-style three-display DIY audio player shown by Studio0305, what parts to buy in Ukraine, what the bench and finished builds cost, and which engineering substitutions/risks remain.",
+  "objective": "Produce a purchase-ready bench BOM with current Ukrainian offers, a lower-bound finished-build plan, an interface/GPIO audit, a staged bring-up procedure and an explicit preliminary decision for the owner.",
+  "target": {
+    "name": "ЗЫРЬ-style three-display DIY audio player",
+    "category": "stationary DIY audio player",
+    "region": "UA",
+    "environment": "indoor desktop",
+    "quantity": 1
+  },
+  "story_raw": {
+    "input_id": "IN-001",
+    "language": "ru",
+    "summary": "The owner linked a 24:35 Studio0305 build video and a sketch download, and asked for an manufacturing route, shopping list and cost, prioritising Ukrainian parts."
+  },
+  "fields": {
+    "budget": null,
+    "currency": "UAH",
+    "region": "UA",
+    "has_pets": null,
+    "owner_budget_known": false,
+    "purchase_authorized": false,
+    "skills_known": false
+  },
+  "constraints": [
+    "Buy parts in Ukraine first; foreign sources only if a mandatory item cannot be found locally.",
+    "No purchase, order, mains wiring or 3D print is authorised by this research.",
+    "The original sketch could not be downloaded; do not assume it compiles on substituted displays.",
+    "Prices are page observations, not reservations or delivered quotes.",
+    "The finished enclosure and mains integration are unpriced; a lower bound must be labelled as such.",
+    "R2/E2 only; no safety certification or legal advice."
+  ],
+  "success_criteria": [
+    "Every mandatory bench line has a seller, URL, current price and stock state.",
+    "Bench and finished-build totals are reproducible arithmetic with allowances separated from verified prices.",
+    "Display, GPIO, voltage, SPI and audio-level conflicts are named with workarounds.",
+    "Build and bring-up steps are staged so the owner can stop after the bench prototype.",
+    "Unknowns and access failures are explicit, not hidden behind a confident recommendation."
+  ],
+  "assumptions": [
+    "The owner can solder headers, crimp Dupont leads and use a multimeter; this was not confirmed.",
+    "The player is mains-powered indoors, not battery-powered or portable.",
+    "A USB port can power the bench prototype; the final build uses the captured 5 V 2.1 A PSU.",
+    "The owner accepts two-display substitution risk or can source exact panels later."
+  ],
+  "thresholds": {
+    "status": "unconfigured",
+    "p0_purchase": null,
+    "p1_purchase": null,
+    "r2_financial": null,
+    "r3_financial": null
+  },
+  "risk": {
+    "class": "R2",
+    "evidence_regime": "E2",
+    "safety_or_legal": false,
+    "risk_authority": "owner",
+    "rationale": "Consumer electronics build with low financial exposure and no safety certification; mains integration is flagged for competent verification, not treated as approved."
+  },
+  "owner_inputs": [
+    {
+      "input_id": "IN-001",
+      "kind": "initial_request",
+      "language": "ru",
+      "received_at": "2026-11-30T12:00:00Z",
+      "verbatim": true,
+      "raw_path": "raw/inputs/IN-001.txt",
+      "raw_sha256": "9da3153be8ebc7cca076f8287be2e8f7b67665b99d84cde469d587e78d7cc9ee",
+      "bytes": 293,
+      "extraction": null,
+      "affected_ids": [
+        "D-001"
+      ],
+      "delegation": null,
+      "risk_acceptance": null,
+      "summary": "Owner asks how to make the video's 80s-style player, what to buy and what it costs, with Ukrainian parts first."
+    },
+    {
+      "input_id": "IN-002",
+      "kind": "resume_instruction",
+      "language": "ru",
+      "received_at": "2026-12-02T06:00:00Z",
+      "verbatim": true,
+      "raw_path": "raw/inputs/IN-002.txt",
+      "raw_sha256": "1482e28fd3182cb17666f2e2c7edb908b78d4676e402754d5a596d3102b93156",
+      "bytes": 344,
+      "extraction": null,
+      "affected_ids": [
+        "D-001"
+      ],
+      "delegation": null,
+      "risk_acceptance": null,
+      "summary": "Owner asks to finish the research document and then assess the framework's correctness, gaps and bugs."
+    }
+  ],
+  "status": "decision_ready"
+}

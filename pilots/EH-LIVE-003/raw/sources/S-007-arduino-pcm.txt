@@ -1,0 +1,6 @@
+TITLE: Модуль звукового I2S ЦАП на PCM5102 32-біт 384K для Raspberry Pi
+SELLER: Arduino.ua
+URL: https://arduino.ua/prod2569-pcm5102
+RETRIEVED_UTC: 2026-12-02T06:28:28Z
+HTTP: 200
+EXACT_VISIBLE_TEXT: 129 грн в наявності

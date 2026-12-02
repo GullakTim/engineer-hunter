@@ -1,0 +1,7 @@
+TITLE: Роз'єм USB Type-C гніздо на панель (4 контакти) білий
+SELLER: 1wire.com.ua
+URL: https://1wire.com.ua/razem-usb-type-c-gnezdo-na-panel-4-kontakta.html
+RETRIEVED_UTC: 2026-12-02T06:28:22Z
+HTTP: 200
+PRICE_AND_STOCK: Ціна 18.12 грн. Наявність: Є на складі
+JSON_LD: {"name":"Роз'єм USB Type-C гніздо на панель (4 контакти) білий","price":"18.12","priceCurrency":"UAH","availability":"http://schema.org/InStock"}

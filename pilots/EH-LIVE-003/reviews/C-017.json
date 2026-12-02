@@ -1,0 +1,21 @@
+{
+  "claim_id": "C-017",
+  "decision": "confirm",
+  "reviewer_id": "reviewer.eh-live-003",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "reviewed_at": "2026-12-02T06:55:00Z",
+  "checks": {
+    "source_reopened": true,
+    "locator_matches": true,
+    "quote_accurate": true,
+    "numbers_units_rechecked": true,
+    "scope_checked": true,
+    "counter_evidence_searched": true,
+    "claim_strength_preserved": true
+  },
+  "independent_source_ids": [],
+  "independent_evidence_ids": [],
+  "notes": "Artifact re-opened; excerpt, locator, units and scope compared against the claim. This is a same-agent second pass with source re-opening, not an independent laboratory or a separate model. The framework records the declared mode, not a verifiable isolation guarantee."
+}

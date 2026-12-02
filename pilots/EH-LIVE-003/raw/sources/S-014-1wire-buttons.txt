@@ -1,0 +1,7 @@
+TITLE: Кнопка тактова 6x6x11 мм
+SELLER: 1wire.com.ua
+URL: https://1wire.com.ua/knopka-taktovaja-6x6x11-mm.html
+RETRIEVED_UTC: 2026-12-02T06:28:19Z
+HTTP: 200
+PRICE_AND_STOCK: Ціна 1.60 грн. Наявність: Є на складі
+JSON_LD: {"name":"Кнопка тактова 6x6x11 мм.","price":"1.60","priceCurrency":"UAH","availability":"http://schema.org/InStock"}

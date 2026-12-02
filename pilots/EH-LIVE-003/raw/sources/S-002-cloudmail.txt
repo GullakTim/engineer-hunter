@@ -1,0 +1,5 @@
+TITLE: cloud.mail.ru public link check
+URL: https://cloud.mail.ru/public/HswB/Q9YjZcPLw
+RETRIEVED_UTC: 2026-12-02T06:28:40Z
+RESULT: connection timeout after 25 s; page not obtained
+NOTE: The video description lists this URL as the sketch download. The archive does not contain sketch_zer .ino.

@@ -1,0 +1,8 @@
+TITLE: ESP32-S3-N16R8 плата разработки Wi-Fi + Bluetooth, 16MB Flash, 8MB PSRAM
+SELLER: Принтек (Prom.ua)
+URL: https://prom.ua/m-1813008069228977722-esp32-n16r8-plata.html
+RETRIEVED_UTC: 2026-12-02T06:28:09Z
+HTTP: 200
+EXACT_JSON_LD_OFFER:
+{"name":"Отладочная плата ESP32-S3-WROOM-1-N16R8, 16MB Flash, 8MB PSRAM, Wi-Fi + Bluetooth, 2xUSB Type-C","price":"418.46","priceCurrency":"UAH","availability":"http://schema.org/InStock","seller":"Принтек","priceValidUntil":"2027-01-17T00:00:00"}
+VISIBLE_TITLE_PRICE: ESP32-S3-N16R8 плата разработки Wi-Fi + Bluetooth, 16MB Flash, 8MB PSRAM, цена: 418.46 ₴

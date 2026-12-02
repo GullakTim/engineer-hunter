@@ -1,0 +1,7 @@
+TITLE: Перемикач рокер KCD1-101
+SELLER: 1wire.com.ua
+URL: https://1wire.com.ua/perekljuchatel-roker-kcd1-101.html
+RETRIEVED_UTC: 2026-12-02T06:28:23Z
+HTTP: 200
+PRICE_AND_STOCK: Ціна 9.80 грн. Наявність: Є на складі
+JSON_LD: {"name":"Перемикач рокер KCD1-101","price":"9.80","priceCurrency":"UAH","availability":"http://schema.org/InStock"}

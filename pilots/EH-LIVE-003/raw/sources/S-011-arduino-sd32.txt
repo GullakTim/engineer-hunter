@@ -1,0 +1,7 @@
+TITLE: SanDisk Ultra Light microSDHC 32GB UHS-I (SDSQUNR-032G-GN3MA)
+SELLER: Arduino.ua
+URL: https://arduino.ua/prod8502-sandisk-ultra-light-microsdhc-32gb-uhs-i-sdsqunr-032g-gn3ma
+RETRIEVED_UTC: 2026-12-02T06:28:29Z
+HTTP: 200
+EXACT_VISIBLE_TEXT: 1019 грн з ПДВ ... в наявності
+NOTE: quantity discount starts at 2 pcs; single-unit price is 1019 UAH.

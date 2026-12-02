@@ -1,0 +1,2 @@
+# EH-LIVE-003 is hash-addressed: preserve its exact bytes on checkout.
+pilots/EH-LIVE-003/** -text

@@ -1,0 +1,9 @@
+TITLE: Аудио усилитель PAM8403
+SELLER: 1wire.com.ua
+URL: https://1wire.com.ua/audio-usilitel-pam8403.html
+RETRIEVED_UTC: 2026-12-02T06:28:18Z
+HTTP: 200
+PRICE_AND_STOCK: Ціна 38.80 грн. Наявність: Є на складі
+JSON_LD: {"name":"Аудио усилитель PAM8403","price":"38.80","priceCurrency":"UAH","availability":"http://schema.org/InStock"}
+EXACT_SPECS:
+Діапазон напруги живлення 2.5 - 5.5 Вольт Опір навантаження: від 4-8 Ом. Вихідна потужність: 2х3W Захист: перегрів, коротке замикання. Габаритні розміри 15 х 25 мм.

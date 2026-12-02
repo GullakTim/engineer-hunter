@@ -1,0 +1,14 @@
+TITLE: PCM510x datasheet, SLAS764B, May 2011, revised September 2012
+PUBLISHER: Texas Instruments
+URL: https://www.ti.com/lit/ds/symlink/pcm5102.pdf
+RETRIEVED_UTC: 2026-12-02T06:28:31Z
+HTTP: 200
+EXTRACTION: PDF text extracted with pypdf; 37 pages
+EXACT_EXCERPT_1:
+Analog Output
+Output voltage 2.1 VRMS
+...
+Load impedance 1 kΩ
+EXACT_EXCERPT_2:
+Output voltage is 2VRMS
+With a 10 kΩ Load

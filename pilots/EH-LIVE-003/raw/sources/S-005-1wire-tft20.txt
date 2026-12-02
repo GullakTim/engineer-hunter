@@ -1,0 +1,9 @@
+TITLE: Дисплей 2.0" 240x320 TFT LCD IPS (ST7789VW)
+SELLER: 1wire.com.ua
+URL: https://1wire.com.ua/displej-2-0--240x320-tft-lcd--st7789vw.html
+RETRIEVED_UTC: 2026-12-02T06:28:13Z
+HTTP: 200
+PRICE_AND_STOCK: Ціна 296.80 грн. Наявність: Є на складі
+JSON_LD: {"name":"Дисплей 2.0\" 240x320 TFT LCD IPS (ST7789VW)","price":"296.80","priceCurrency":"UAH","availability":"http://schema.org/InStock"}
+EXACT_SPECS:
+Технічні характеристики: Дисплей 2.0" TFT LCD IPS Дозвіл екрану: 240х320 пікселів. Розмір крапки: 0.1275 мм. Інтерфейс: SPI Контролер: ST7789VW Напруга живлення: 3.3-5.5 В. Напруга логічних рівнів: 3.3 або 5.5 В. Габаритний розмір: 35.7х51.2x2.2 мм.

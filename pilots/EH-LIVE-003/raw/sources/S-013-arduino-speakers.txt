@@ -1,0 +1,6 @@
+TITLE: 8Ω 5W speaker (Waveshare)
+SELLER: Arduino.ua
+URL: https://arduino.ua/prod2761-8-5w-speaker
+RETRIEVED_UTC: 2026-12-02T06:28:29Z
+HTTP: 200
+EXACT_VISIBLE_TEXT: 279 грн з ПДВ в наявності

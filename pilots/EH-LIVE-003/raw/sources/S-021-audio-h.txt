@@ -1,0 +1,9 @@
+TITLE: ESP32-audioI2S Audio.h public interface
+PUBLISHER: schreibfaul1 (GitHub)
+URL: https://raw.githubusercontent.com/schreibfaul1/ESP32-audioI2S/master/src/Audio.h
+RETRIEVED_UTC: 2026-12-02T06:28:38Z
+HTTP: 200
+EXACT_EXCERPT_1:
+bool setPinout(uint8_t BCLK, uint8_t LRC, uint8_t DOUT, int8_t MCLK = I2S_GPIO_UNUSED);
+EXACT_EXCERPT_2:
+void calculateSpectrum(int32_t* buff, size_t len);

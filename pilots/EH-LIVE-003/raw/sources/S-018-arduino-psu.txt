@@ -1,0 +1,6 @@
+TITLE: Блок живлення Sunny 5В 2.1A TYPE-C
+SELLER: Arduino.ua
+URL: https://arduino.ua/prod3604-blok-pitaniya-sunny-5v-2-1a-type-c
+RETRIEVED_UTC: 2026-12-02T06:28:36Z
+HTTP: 200
+EXACT_VISIBLE_TEXT: 461 грн з ПДВ ... в наявності

@@ -1,0 +1,7 @@
+TITLE: Набір перемичок Dupont 10 см. 10 штук
+SELLER: 1wire.com.ua
+URL: https://1wire.com.ua/nabor-peremichek-dupont-10-sm--40-shtuk.html
+RETRIEVED_UTC: 2026-12-02T06:28:21Z
+HTTP: 200
+PRICE_AND_STOCK: Ціна 26.10 грн. Наявність: Є на складі
+JSON_LD: {"name":"Набір перемичок Dupont 10 см. 10 штук","price":"26.10","priceCurrency":"UAH","availability":"http://schema.org/InStock"}

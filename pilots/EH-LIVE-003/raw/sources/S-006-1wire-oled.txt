@@ -1,0 +1,9 @@
+TITLE: Дисплей OLED 128x64 0.96" I2C блакитний
+SELLER: 1wire.com.ua
+URL: https://1wire.com.ua/displej-oled-128x64-0-96-i2c-blue.html
+RETRIEVED_UTC: 2026-12-02T06:28:14Z
+HTTP: 200
+PRICE_AND_STOCK: Ціна 107.60 грн. Наявність: Є на складі
+JSON_LD: {"name":"Дисплей OLED 128x64 0.96\" I2C блакитний","price":"107.60","priceCurrency":"UAH","availability":"http://schema.org/InStock"}
+EXACT_SPECS:
+Дозвіл: 128х64 Кут огляду: >160° Напруга живлення: 3.3-5 В Споживання: 0,04 вата Драйвер: SSD1306 Інтерфейс: I2C Габаритні розміри: 27 х 27 х 4.1 мм.

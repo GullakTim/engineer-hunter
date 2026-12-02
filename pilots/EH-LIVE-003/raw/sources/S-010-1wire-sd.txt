@@ -1,0 +1,9 @@
+TITLE: Модуль Card Reader MicroSD
+SELLER: 1wire.com.ua
+URL: https://1wire.com.ua/modul-card-reader-microsd.html
+RETRIEVED_UTC: 2026-12-02T06:28:15Z
+HTTP: 200
+PRICE_AND_STOCK: Ціна 35.20 грн. Наявність: Є на складі
+JSON_LD: {"name":"Модуль Card Reader MicroSD","price":"35.20","priceCurrency":"UAH","availability":"http://schema.org/InStock"}
+EXACT_SPECS:
+Карти: мікро SD і мікро SDHC до 32G Рівні шини: 3.3 - 5 вольт (встановлений перетворювач рівнів 74LVC125) Габаритні розміри: 42 x 24 x 12 мм.

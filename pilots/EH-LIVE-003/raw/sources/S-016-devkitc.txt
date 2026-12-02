@@ -1,0 +1,10 @@
+TITLE: ESP32-S3-DevKitC-1 v1.1 user guide
+PUBLISHER: Espressif Systems
+URL: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html
+RETRIEVED_UTC: 2026-12-02T06:28:34Z
+HTTP: 200
+EXACT_EXCERPT_1:
+RGB LED
+Addressable RGB LED, driven by GPIO38.
+EXACT_EXCERPT_2:
+For boards with Octal SPI flash/PSRAM memory embedded ESP32-S3-WROOM-1/1U modules, and boards with ESP32-S3-WROOM-2 modules, the pins GPIO35, GPIO36 and GPIO37 are used for the internal communication between ESP32-S3 and SPI flash/PSRAM memory, thus not available for external use.

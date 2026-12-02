@@ -1,0 +1,501 @@
+{
+  "schema_version": "2.1",
+  "validator_version": "2.3.1",
+  "skill_version": "1.6.1",
+  "research_id": "EH-LIVE-003",
+  "researcher_id": "researcher.eh-live-003",
+  "target": {
+    "name": "ЗЫРЬ-style three-display DIY audio player"
+  },
+  "created_at": "2026-12-02T06:20:00Z",
+  "updated_at": "2026-12-02T07:28:49Z",
+  "research_status": "PARTIAL",
+  "profile": "P2",
+  "support_scope": "P2_READY_DEVICE_PILOT",
+  "progress": {
+    "stage": "S6",
+    "completed_steps": [
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6"
+    ],
+    "remaining_steps": [],
+    "next_action": {
+      "type": "owner_decision",
+      "description": "Owner decides whether to authorise the 3593.36 UAH bench basket; then run the staged bring-up before any case/mains spend."
+    },
+    "waiting_for_user": null,
+    "last_impact_id": null,
+    "stale_evidence_ids": [],
+    "updated_at": "2026-12-02T06:55:00Z"
+  },
+  "pipeline": [
+    {
+      "stage": "scope",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-12-02T06:20:00Z",
+      "finished_at": "2026-12-02T06:21:00Z",
+      "result_artifact_path": "brief.json",
+      "notes": "Scope fixed to a Ukrainian-parts build with bench and finished variants."
+    },
+    {
+      "stage": "plan",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-12-02T06:21:00Z",
+      "finished_at": "2026-12-02T06:23:00Z",
+      "result_artifact_path": "plan.md",
+      "notes": "Questions, source targets, substitution checks and bring-up stages planned."
+    },
+    {
+      "stage": "tool_preflight",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-12-02T06:23:00Z",
+      "finished_at": "2026-12-02T06:24:00Z",
+      "result_artifact_path": "tool-preflight.json",
+      "notes": "Web fetch, Python, SHA-256 and local filesystem verified; transcript and Cloud Mail unavailable."
+    },
+    {
+      "stage": "reconnaissance",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-12-02T06:24:00Z",
+      "finished_at": "2026-12-02T06:30:00Z",
+      "result_artifact_path": "sources.jsonl",
+      "notes": "21 sources captured; 20 usable, Cloud Mail error recorded; all offer captures on 2026-12-02."
+    },
+    {
+      "stage": "normalization",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-12-02T06:30:00Z",
+      "finished_at": "2026-12-02T06:32:00Z",
+      "result_artifact_path": "evidence.jsonl",
+      "notes": "30 evidence rows linked to source excerpts; offers separated from specifications."
+    },
+    {
+      "stage": "analysis",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-12-02T06:32:00Z",
+      "finished_at": "2026-12-02T06:36:00Z",
+      "result_artifact_path": "analysis/interface-audit.md",
+      "notes": "BOM, costs, pin map, power/audio interfaces and substitution impact analysed."
+    },
+    {
+      "stage": "claim_verification",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-12-02T06:36:00Z",
+      "finished_at": "2026-12-02T06:40:00Z",
+      "result_artifact_path": "claims.jsonl",
+      "notes": "36 source-reopened reviews; 4 hypotheses intentionally left unverified."
+    },
+    {
+      "stage": "archive",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-12-02T06:40:00Z",
+      "finished_at": "2026-12-02T06:45:00Z",
+      "result_artifact_path": "manifest.json",
+      "notes": "Archive assembled; manifest hashes refreshed through the standard validator path."
+    },
+    {
+      "stage": "report",
+      "status": "completed",
+      "time_precision": "approximate",
+      "started_at": "2026-12-02T06:45:00Z",
+      "finished_at": "2026-12-02T06:50:00Z",
+      "result_artifact_path": "report.md",
+      "notes": "Owner-facing report and framework assessment written with preliminary status."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "analysis/bom.md",
+      "sha256": "0824e60af15b47833552df8e62fca0074c8af27bcc86ad2f825782b97781796d",
+      "size_bytes": 1689
+    },
+    {
+      "path": "analysis/cost-model.md",
+      "sha256": "22347d7c096d875bb6a75b917e0557964f704ed790c99b4db6b01d17c95cca04",
+      "size_bytes": 1030
+    },
+    {
+      "path": "analysis/framework-notes.md",
+      "sha256": "b8c5fa7215c23fcb242eb942a375d783f44592e543fe4ae559775a1e27ce3b5d",
+      "size_bytes": 3337
+    },
+    {
+      "path": "analysis/interface-audit.md",
+      "sha256": "12b2b79a0eb74e0ec0a6125e91943ba5040b69074841254e28259e0f9b5cc853",
+      "size_bytes": 2308
+    },
+    {
+      "path": "brief.json",
+      "sha256": "4f7e31e2a8757c2c959b22cc9b86ffcc0907906c8f3bd015beeb1f894f43d497",
+      "size_bytes": 4410
+    },
+    {
+      "path": "claims.jsonl",
+      "sha256": "9185b5a13c877d16e36652692a4ebb40276594d1607a5b3f8a132c8bd992e466",
+      "size_bytes": 30929
+    },
+    {
+      "path": "coverage.json",
+      "sha256": "5b10aa97dfae0f56c3998da1824fc803660233c0746a23d16c4fb729b58d410c",
+      "size_bytes": 7600
+    },
+    {
+      "path": "decision.json",
+      "sha256": "d177640359b7172b44c0f3b9c8a1b54536a6e5245e09b474cbd23244f21a6353",
+      "size_bytes": 5530
+    },
+    {
+      "path": "evidence.jsonl",
+      "sha256": "3d8b87bb7183fc75891ed998cf2fcef000d4c0c739e75f2ea6bda0eed86df810",
+      "size_bytes": 11761
+    },
+    {
+      "path": "options.json",
+      "sha256": "6bed72173fa335bf71efff3c04448a300153412aaf2bf30d91b88c2af82ca028",
+      "size_bytes": 30366
+    },
+    {
+      "path": "plan.md",
+      "sha256": "8a163ae323241a4685f17ba9169511ae0979a97205a4f99aeb80a051935a06ad",
+      "size_bytes": 3900
+    },
+    {
+      "path": "raw/inputs/IN-001.txt",
+      "sha256": "9da3153be8ebc7cca076f8287be2e8f7b67665b99d84cde469d587e78d7cc9ee",
+      "size_bytes": 293
+    },
+    {
+      "path": "raw/inputs/IN-002.txt",
+      "sha256": "1482e28fd3182cb17666f2e2c7edb908b78d4676e402754d5a596d3102b93156",
+      "size_bytes": 344
+    },
+    {
+      "path": "raw/sources/S-001-youtube.txt",
+      "sha256": "229d67b7b682fafd5c84d6636091d700edd75a1c13b31c5418cb75b5ffd4128f",
+      "size_bytes": 2127
+    },
+    {
+      "path": "raw/sources/S-002-cloudmail.txt",
+      "sha256": "7bd13118327acf1e215819273579d04ad2074089ac86744521c011cc0490706d",
+      "size_bytes": 299
+    },
+    {
+      "path": "raw/sources/S-003-prom-board.txt",
+      "sha256": "622ab843c9e29f2ea40b9818bd46b5c3bbf9976ed69ba8ddc32d79cfc2d03533",
+      "size_bytes": 670
+    },
+    {
+      "path": "raw/sources/S-004-1wire-tft35.txt",
+      "sha256": "5a37f5e44c882994200e6dd9d88599fe7f5167a2e1dd82f33d4df111a0d454b8",
+      "size_bytes": 881
+    },
+    {
+      "path": "raw/sources/S-005-1wire-tft20.txt",
+      "sha256": "775276aae3b7b1bce7ec3ef4313849bc06ae19ff9c60b03e0f2af840fb12407d",
+      "size_bytes": 845
+    },
+    {
+      "path": "raw/sources/S-006-1wire-oled.txt",
+      "sha256": "3ff47ecf9ab808b9ce2ec0ea2a819e380021a0ed8abeff251f107f09ead3381c",
+      "size_bytes": 691
+    },
+    {
+      "path": "raw/sources/S-007-arduino-pcm.txt",
+      "sha256": "6a2bdefe48ab930f344043800b98ff3174ead5568781dd6929a9e2d6a038ece6",
+      "size_bytes": 263
+    },
+    {
+      "path": "raw/sources/S-008-pcm-datasheet.txt",
+      "sha256": "ce6138adcaebe3a745e7339eadaa10412e3eda6af97c9aedc9637ed21b15d3f8",
+      "size_bytes": 401
+    },
+    {
+      "path": "raw/sources/S-009-audio-readme.txt",
+      "sha256": "38c8dc8d56ec003c089cfa738eb7b666e3b006bd41a794e3694b11d2ea813ef6",
+      "size_bytes": 694
+    },
+    {
+      "path": "raw/sources/S-010-1wire-sd.txt",
+      "sha256": "edfb4d525094c926a73c19c83f9c2d2ff0bb189f411e63f7a84ea453f5c7a44c",
+      "size_bytes": 623
+    },
+    {
+      "path": "raw/sources/S-011-arduino-sd32.txt",
+      "sha256": "392bab0e69780082ce9984975298da3273da62dd60264bd677974dd0fc2f8682",
+      "size_bytes": 374
+    },
+    {
+      "path": "raw/sources/S-012-1wire-pam.txt",
+      "sha256": "8871609829930cdcf7663585b57b1f4d8b66aded3b6997d387b2b32a2153ba46",
+      "size_bytes": 689
+    },
+    {
+      "path": "raw/sources/S-013-arduino-speakers.txt",
+      "sha256": "614fbd24f45c2a886d0422b5a150417478a783d44ebe1476dbc964a2e688177e",
+      "size_bytes": 214
+    },
+    {
+      "path": "raw/sources/S-014-1wire-buttons.txt",
+      "sha256": "c5fa155754421c76eb29f25776489cf9e24b24427593ba2a24ef8b652368ddf5",
+      "size_bytes": 400
+    },
+    {
+      "path": "raw/sources/S-015-1wire-wires.txt",
+      "sha256": "eb8750cdceac790f4eded1319f375e3efd88a02778ce7bac2d8c4f098f159ffe",
+      "size_bytes": 450
+    },
+    {
+      "path": "raw/sources/S-016-devkitc.txt",
+      "sha256": "5bead54b4e7706816f0b3a59473af1a2ac82d9a9d76611238aab752115d25fb6",
+      "size_bytes": 602
+    },
+    {
+      "path": "raw/sources/S-017-3dtask.txt",
+      "sha256": "559e4c3cce9f1ab62b6a574d82eb9ef57d1db7bd6c22f2eccbe31fa4902ffd04",
+      "size_bytes": 469
+    },
+    {
+      "path": "raw/sources/S-018-arduino-psu.txt",
+      "sha256": "597033426db5ba176f165d0198b825b4a9fdfbdeb3dc9c029ccd4207b3cd04e4",
+      "size_bytes": 261
+    },
+    {
+      "path": "raw/sources/S-019-1wire-usbc.txt",
+      "sha256": "367fec40f1ef21e94df6d506e8c8242141cf02d81d6af41f9f08b47895c1855f",
+      "size_bytes": 510
+    },
+    {
+      "path": "raw/sources/S-020-1wire-switch.txt",
+      "sha256": "aed5b2e5cfbb175b1166fa4b259ce106fcee75b18ea78b4a5776b81296c287a7",
+      "size_bytes": 400
+    },
+    {
+      "path": "raw/sources/S-021-audio-h.txt",
+      "sha256": "3a97dc87d82dc44bc6c629c85b410408f562ad50469519455641430dafda350f",
+      "size_bytes": 394
+    },
+    {
+      "path": "README.md",
+      "sha256": "98c8ca4c194b700ecba7bfb3bc493d05eaf32ec0b9bedd7ce4a5227eccc7a655",
+      "size_bytes": 2200
+    },
+    {
+      "path": "report.md",
+      "sha256": "a40b669c8e96a22e86195b22e45f4933664bdea6bbc16fd1a78c8e4e9114b777",
+      "size_bytes": 30828
+    },
+    {
+      "path": "reviews/C-001.json",
+      "sha256": "6f57543e5222cae21fbec7b81d07d1a796a0ee6080e418018ed048057646721a",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-002.json",
+      "sha256": "b6ec2d3d59f6d47e1b116d5a83955e1f8cab4445da02e71094ad472ce456fb3e",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-003.json",
+      "sha256": "b9609ab1ef8bf041671b6b000838e8deb58d582891abaa492b82579966a02db2",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-004.json",
+      "sha256": "61846c72240082136fedb6ff20983d966be14070a103bbadc8b2e92ae3a8474e",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-005.json",
+      "sha256": "2d374a8ed584a58a48f0af0ab4e7efb6c6480776bd32401a76a735854f6db41e",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-006.json",
+      "sha256": "b435e1300eb0d8420fcc6d3664b8aae8d38af4c9a87b9831b29763154556a0f9",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-007.json",
+      "sha256": "5f9ba2843563199acba20fe7bce5fb71cb0483932669276398716c11b8f919a2",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-008.json",
+      "sha256": "ff1083642df6aa3c4076d50d1091fbf3acc11589fcf2a5477e6388e2284f4111",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-009.json",
+      "sha256": "02dadfc8b071420c2c1904c596dc2f09c0f550e45a43b9dc44ab6dbc34e0cd10",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-010.json",
+      "sha256": "1257d10077ed8057ca032e711e40110471bdd344b618acd9da6fb34a98772d0c",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-011.json",
+      "sha256": "16998db465e24717c6b69c6b7e6f1cca71ba3bcaea1712f60ff7c29d54228c8a",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-012.json",
+      "sha256": "5e50dac002b7484635c05cfc3d643dfd76254e1bffe2bd59044eed986e890bd2",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-013.json",
+      "sha256": "3dd5831f38471278a422c9db0db6eb9c0ecc020bf17775996cdc3e4605287229",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-014.json",
+      "sha256": "b34ad24ad383135112ed99d3f4eb5ba9eb139bd178e66e75a201c83ba2aa3b37",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-015.json",
+      "sha256": "abcab03a62d0324eb59f963dabdb2ecf3cbd3b6a53a81c675010e415910636a4",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-016.json",
+      "sha256": "d22c51d25535c4a2fc58a576d1d4e1888a695c48d18ef34617b1ed0e88c463fb",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-017.json",
+      "sha256": "8581243028d5500e3100d1143ab02324841700f4a207e6e53a918b2a9e762a99",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-018.json",
+      "sha256": "89050a5c7f913a45e54f1ad06c9bdaaaeea413bd1af65807fd7098dd78f6f3be",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-019.json",
+      "sha256": "9ef8b63e8d292e6034401ed47f311070c46ed8bfe95ae5b1828e5d3d1de415d1",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-020.json",
+      "sha256": "be6c4198a2d6da910b2e901fad1a841c28d2e467b0bcb4d7993dcd1e3e538e12",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-021.json",
+      "sha256": "ea29556d42e650e9fcb742af0896878a2cefa2afe1e65c0d5a9ea507ffd3b678",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-022.json",
+      "sha256": "29cbbc7d4c3e4dfb87b089dcb7c55db8ab8c6a5b5a445e1ee2cb1c1358c0449b",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-023.json",
+      "sha256": "5b4f20e949e1c9fbc613c0521318edad0f0c9ef4ef2852569e32cc10e69344a2",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-024.json",
+      "sha256": "843ba421599d778c21ef429be81739511c2842cf816d6133c1b532b764b8ee8a",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-025.json",
+      "sha256": "4dcf605af3a2ce8271f6c7dae5763e02f3def83a55499cdfd7e43f9e4295b8a9",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-026.json",
+      "sha256": "d4efc290eedea644ad9a5059ca5c106af7e06879bf31f5784933c256adce237e",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-027.json",
+      "sha256": "59e2c04ebd51996aaa74d036ec397c3ac58f5a1c70e3740ae72dde8de2d375f0",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-028.json",
+      "sha256": "9f42f4625ba5952500125eb0778cd9fee0f390a6e56a3ef0b1461288831ff9f5",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-029.json",
+      "sha256": "bea558815390066b4ae512a99402f5031112ea0358600f522b492b3376281b8a",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-030.json",
+      "sha256": "d4596bcdf2b86d42d8b978bbd1ad5905595b8c9a61cfc981b0f93d8871b97d32",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-031.json",
+      "sha256": "0f93960ef362549aa57008a99ae02ddd60c7163a61540085fdd215f10a8e65f7",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-032.json",
+      "sha256": "c750de970318523e2f4090e9bffd052a761b8087d1eeeeb25fcde0bb3a7becda",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-033.json",
+      "sha256": "cc0fcc3df29a9a851c34684927a56e4180db29e23454a30306fde5d29b7b2c81",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-034.json",
+      "sha256": "4b9fe61536fbc6543d89f7e777148873e448f2e0ee4358e9a52696d43e2f841b",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-035.json",
+      "sha256": "a5bff16dae342b0ad8cb08129d71aff0f66d4786f7f97907d7a93dd881f98e27",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/C-040.json",
+      "sha256": "e3fcab34f38fb18817b658bf8273db8505d08079ead180fe746aa5c064da2e5f",
+      "size_bytes": 864
+    },
+    {
+      "path": "reviews/DEC-EH-LIVE-003.json",
+      "sha256": "e76b53251ac26d6d04aff2a8a55000a2c061d348c26b602d7d63ddd61b19ddfd",
+      "size_bytes": 770
+    },
+    {
+      "path": "sources.jsonl",
+      "sha256": "50a37c5dc06863bdd333c7b6af5488c0dcf88ded838e77fb7f45eaa3978cd4b0",
+      "size_bytes": 19202
+    },
+    {
+      "path": "tool-preflight.json",
+      "sha256": "5a6cdac89c99c5f1e50f0c0b2cde7bb33b0af5d9b44bbf21e98acd065626256c",
+      "size_bytes": 2052
+    },
+    {
+      "path": "unknowns.jsonl",
+      "sha256": "6420965040d8fd054b1db8f0c7acdca1d772c2bb8708c2a68ff3813a51a79bb2",
+      "size_bytes": 6430
+    }
+  ]
+}

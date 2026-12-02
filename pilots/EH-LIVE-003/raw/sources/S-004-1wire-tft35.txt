@@ -1,0 +1,9 @@
+TITLE: Дисплей 3.5" 320x480 SPI TFT LCD TOUCH (ILI9488)
+SELLER: 1wire.com.ua
+URL: https://1wire.com.ua/displej-3-5-320x480-spi-tft-lcd-touch-ili9488.html
+RETRIEVED_UTC: 2026-12-02T06:28:12Z
+HTTP: 200
+PRICE_AND_STOCK: Ціна 756.40 грн. Наявність: Є на складі
+JSON_LD: {"name":"Дисплей 3.5\" 320x480 SPI TFT LCD TOUCH (ILI9488)","price":"756.40","priceCurrency":"UAH","availability":"http://schema.org/InStock"}
+EXACT_SPECS:
+Технічні характеристики: Дисплей 2.8" TFT LCD Тачскрін: XPT2046 Роз'єм під microSD карту. Дозвіл екрану: 320х480 пікселів. Інтерфейс: SPI Контролер: ILI9488 Контролер включений в бібліотеку UTFT. Напруга живлення: 2.8-3.3 В. Габаритний розмір: 86.8х56.4 мм.
