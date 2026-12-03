@@ -1,6 +1,6 @@
 # EH-TASK-001 — Техническая ревизия EH-LIVE-004
 
-**Статус:** READY_FOR_HANDOFF; Кодер ещё не подтвердил начало.  
+**Статус:** PARTIAL / READY_FOR_INDEPENDENT_REVIEW — Кодер передал результат; независимая приёмка не выполнена.  
 **Дата:** 3 декабря 2026 года.  
 **Связанные пробелы:** EH-GAP-002, EH-GAP-004.  
 **Объект:** существующий EH-LIVE-004; новый пилот не создавать.
@@ -90,3 +90,19 @@ PB, MDF и массив — отдельные группы; лицевое и �
 Приёмка: источники проверены; все числа классифицированы; unsupported пороги не выглядят нормами; axial withdrawal и hinge durability разделены; материалы/ориентации/выборки не смешаны; статистические ограничения ясны; эксперимент не изображён выполненным; action gate blocked; EH-GAP-002 имеет доказательное заключение; схемы/validator не менялись; Stage 5 не начат; ZIP целостен.
 
 Финальный статус AUDIT_COMPLETE / PARTIAL / BLOCKED, полный diff, точные команды/exit codes, ограничения и SHA-256 пакета. Commit/push/merge/deploy не выполнять.
+
+
+---
+
+## Обновление статуса — 03.12.2026 (по отчёту Кодера, не независимая проверка)
+
+Кодер передал результат со статусом PARTIAL:
+- `structural_status=PASS`, `final_gate=PARTIAL`, `decision_status=PRELIMINARY`, `action_gate=blocked`, `decision_right=D0`, `chosen_option_id=null`;
+- заявлено `0 VERIFIED / 40 PARTIALLY_VERIFIED / 3 UNVERIFIED`; same-agent adversarial second pass не считается независимым review;
+- Stage 4 в итоговой версии прямо признан `NOT_QUALIFIED`; ограниченная способность reference-first визуальной локализации не равна прохождению Stage 4;
+- ZIP: `EH-LIVE-004-review-package-2026-12-03.zip`;
+- заявленный SHA-256: `B85E78D384DEB9095E5F3D6711BF2A7884E204DCEAA63769F08AE98942EEB56B`;
+- заявлены CRC OK, 107 записей `SHA256SUMS.txt`, 0 mismatches;
+- исходный baseline payload не сохранён, поэтому `DIFF.patch` — структурированный diff по хешам и содержательным изменениям, не byte-exact patch.
+
+Все эти сведения пока являются заявлениями отчёта Кодера. Архив и его файлы не были доступны для независимой проверки в текущей сессии. Поэтому EH-TASK-001 остаётся PARTIAL / READY_FOR_INDEPENDENT_REVIEW, не ACCEPTED. Для приёмки требуется сам ZIP и проверка его содержимого, checksum list, diff, manifest, Claims/Reviews и experiment plan.
