@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "2.2",
   "research_id": "EH-PILOT-001-M2",
   "currency": "UAH",
   "observed_at": "2026-11-30T09:00:00+02:00",
@@ -44,6 +44,16 @@
         ],
         "tco_basis": "purchase plus known consumables",
         "unknown_cost_ids": []
+      },
+      "purchase_readiness": {
+        "availability": "unknown",
+        "availability_freshness": "unknown",
+        "availability_checked_at": null,
+        "availability_claim_ids": [],
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "rationale": "REPLACE: current stock, freshness, and mandatory requirements are not verified."
       }
     },
     {
@@ -77,6 +87,16 @@
         ],
         "tco_basis": "purchase plus known consumables",
         "unknown_cost_ids": []
+      },
+      "purchase_readiness": {
+        "availability": "unknown",
+        "availability_freshness": "unknown",
+        "availability_checked_at": null,
+        "availability_claim_ids": [],
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "rationale": "REPLACE: current stock, freshness, and mandatory requirements are not verified."
       }
     },
     {

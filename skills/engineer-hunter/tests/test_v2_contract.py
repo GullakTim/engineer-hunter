@@ -39,6 +39,47 @@ class V2ContractTests(unittest.TestCase):
         refresh_manifest(self.root)
         return validate_archive(self.root)
 
+    def set_schema(self, schema_version):
+        for name in ("manifest.json", "brief.json", "coverage.json", "options.json", "decision.json"):
+            path = self.root / name
+            value = load(path)
+            value["schema_version"] = schema_version
+            dump(path, value)
+
+    def test_schema_2_1_keeps_purchase_readiness_and_availability_features(self):
+        self.set_schema("2.1")
+        result = self.validate()
+        self.assertEqual(result["schema_version"], "2.1")
+        self.assertEqual(result["final_gate"], "PASS", result["errors"])
+        self.assertEqual(result["decision_status"], "FINAL")
+        self.assertEqual(result["action_gate"], "requires_owner_decision")
+
+        self._set_readiness("O-001", availability="out_of_stock", purchase_ready=False)
+        self._set_readiness(
+            "O-002",
+            availability_checked_at="2026-11-20T12:00:00Z",
+            availability_freshness="current",
+            purchase_ready=True,
+            rationale="Old observation treated as current by mistake.",
+        )
+        self._preliminary_buy("O-002")
+        result = self.validate()
+        self.assertEqual(result["final_gate"], "BLOCKED", result["errors"])
+        self.assertEqual(result["schema_version"], "2.1")
+        self.assertIn("stale", "\n".join(result["errors"]).lower())
+
+    def test_schema_2_1_missing_purchase_readiness_blocks(self):
+        self.set_schema("2.1")
+        options = load(self.root / "options.json")
+        for option in options["options"]:
+            if option.get("class") == "buy":
+                option.pop("purchase_readiness", None)
+        dump(self.root / "options.json", options)
+        result = self.validate()
+        self.assertEqual(result["final_gate"], "BLOCKED", result["errors"])
+        self.assertEqual(result["schema_version"], "2.1")
+        self.assertTrue(any("purchase_readiness is required for an active procurement-bearing option in schema 2.1+" in error for error in result["errors"]), result["errors"])
+
     def test_valid_pilot_is_pass(self):
         result = self.validate()
         self.assertEqual(result['final_gate'], 'PASS', result['errors'])
@@ -813,6 +854,21 @@ class AnalysisModeTests(unittest.TestCase):
     def validate(self):
         refresh_manifest(self.root)
         return validate_archive(self.root)
+
+    def set_schema(self, schema_version):
+        for name in ("manifest.json", "brief.json", "coverage.json", "options.json", "decision.json"):
+            path = self.root / name
+            value = load(path)
+            value["schema_version"] = schema_version
+            dump(path, value)
+
+    def test_schema_2_1_analysis_features_are_preserved(self):
+        self.set_schema("2.1")
+        result = self.validate()
+        self.assertEqual(result["schema_version"], "2.1")
+        self.assertEqual(result["final_gate"], "PASS", result["errors"])
+        self.assertEqual(result["decision_status"], "FINAL")
+        self.assertEqual(result["action_gate"], "blocked")
 
     def test_analysis_with_empty_options_passes(self):
         result = self.validate()

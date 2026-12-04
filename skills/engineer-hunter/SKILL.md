@@ -2,7 +2,7 @@
 name: engineer-hunter
 description: Самостоятельно проводи глубокое исследование физических изделий, электроники, механизмов, материалов, производственных процессов, программ, сайтов, API, AI-агентов, технологий, идей и рынков. Планируй вопросы, находи и проверяй нужные данные, применяй профильные методы анализа, выявляй неизвестное и сохраняй пригодное для продолжения исследовательское досье.
 metadata:
-  version: "1.6.1"
+  version: "1.7.0"
 ---
 
 # Engineer Hunter
@@ -32,7 +32,7 @@ metadata:
 ### Первый вход
 
 1. Прими свободный текст без обязательной анкеты. Сохрани исходное сообщение **дословно** в `raw/inputs/<input-id>.txt`, вычисли SHA-256 и зафиксируй байты. Не редактируй raw-файл.
-2. Создай/обнови `brief.json` схемы `2.1` с `owner_inputs[]`. Вход владельца содержит `input_id`, `kind`, `received_at`, `raw_path`, `raw_sha256`, `bytes`, `verbatim`, `language`, `affected_ids`, `impact_id`, `delegation`. `language` — фактический BCP-47 tag либо `und`; не выводи его из языка ответа агента. `verbatim=false` требует extraction metadata (`method`, `source`, `limitations`); дословность нельзя выставлять автоматически для summary/OCR/ASR/translation.
+2. Создай/обнови `brief.json` схемы `2.2` с `owner_inputs[]`. Вход владельца содержит `input_id`, `kind`, `received_at`, `raw_path`, `raw_sha256`, `bytes`, `verbatim`, `language`, `affected_ids`, `impact_id`, `delegation`. `language` — фактический BCP-47 tag либо `und`; не выводи его из языка ответа агента. `verbatim=false` требует extraction metadata (`method`, `source`, `limitations`); дословность нельзя выставлять автоматически для summary/OCR/ASR/translation.
 3. Покажи нормализованное понимание отдельно от слов владельца. Различай: (а) дословные слова и ограничения владельца; (б) твои выводы; (в) допущения; (г) открытые неизвестные. Не приписывай владельцу то, чего он не говорил.
 4. Сразу начинай полезное исследование. Не жди отдельной команды и не задавай анкету. Вопрос допустим только в реальной развилке, которая материально меняет результат; максимум один `waiting`-вопрос.
 5. Не останавливай полезную работу из-за вопроса. Если можно продолжать, продолжай; в `manifest.progress.waiting_for_user` укажи `question_id`, а текст вопроса храни один раз в `coverage.owner_questions[]`.
@@ -49,6 +49,22 @@ metadata:
 ### Обязательные артефакты P2
 
 `README.md`, `brief.json`, `plan.md`, `tool-preflight.json`, `coverage.json`, `sources.jsonl`, `evidence.jsonl`, `claims.jsonl`, `unknowns.jsonl`, `options.json`, `decision.json`, `report.md`, `manifest.json`. Дополнительно: `raw/inputs/`, `reviews/`, `analysis/`, `brief/revisions/` при наличии.
+
+### Claim Review
+
+Для каждого Claim со статусом `VERIFIED` в schema `2.2` обязательны ровно шесть canonical checks, и в `claims.jsonl.verification.checks`, и в отдельном `reviews/<claim-id>.json.checks`:
+
+- `source_reopened`;
+- `exact_locator_checked`;
+- `scope_version_checked`;
+- `quote_or_observation_matches`;
+- `counter_evidence_search`;
+- `numbers_units_rechecked`.
+
+Каждое значение должно быть именно JSON boolean `true`, а не строка, число, `null`, массив или объект. Отсутствующий или лишний ключ, пустой/non-dict `checks` и расхождение Claim ↔ review блокируют gate. `reviewer_id` должен отличаться от researcher, `reviewer_mode=internal_reviewer`, `reviewer_relationship=internal`; session, execution mode, timestamp и checks должны совпадать с Claim verification. Записывай результат каждой из шести проверок в оба места, а не только общую фразу о повторном открытии источника.
+
+Schema `2.1` принимается по прежнему контракту: общая структура и тип `review.checks` проверяются, но исторические структурированные checks и отсутствие новых полей schema `2.2` не являются ошибкой. Исторические архивы не мигрируются и не получают вымышленных checks. Schema `2.0` и `1.0` сохраняют прежнее поведение.
+
 
 ### Варианты, TCO и решение
 
@@ -76,7 +92,7 @@ metadata:
 ### Проверка и архив
 
 1. Перед валидацией обнови `manifest.artifacts` через `python <skill-root>/scripts/validate_research.py <archive> --refresh-manifest`; хеши вручную не вписывай.
-2. Запусти `python <skill-root>/scripts/validate_research.py <archive>`. Для схемы `2.1` (и legacy `2.0`) валидатор вызывает `protocol_v2.py`; для `1.0` — прежнюю проверку. Код выхода: `0` PASS, `1` PARTIAL/BLOCKED, `2` ошибка валидатора/входа.
+2. Запусти `python <skill-root>/scripts/validate_research.py <archive>`. Для схемы `2.2`, исторической `2.1` и legacy `2.0` валидатор вызывает `protocol_v2.py`; для `1.0` — прежнюю проверку. Код выхода: `0` PASS, `1` PARTIAL/BLOCKED, `2` ошибка валидатора/входа.
 3. Не редактируй `validation-report.json` вручную. Если архив не PASS, перечисли точные ошибки и либо устрани их, либо честно оставь PARTIAL/BLOCKED.
 4. Legacy-архивы `1.0` читай только; не добавляй им автоматически новые поля, provenance или `FINAL`.
 

@@ -1,6 +1,6 @@
-# Archive schema 2.1 (P2 pilot)
+# Archive schema 2.2 (P2 pilot)
 
-Schema 2.1 is opt-in: `manifest.json.schema_version = "2.1"`. The validator also accepts the legacy 2.0 shape for already-built archives; new archives use 2.1. Both route to `scripts/protocol_v2.py`. Legacy schema 1.0 remains read-only under `references/archive-schema.md`.
+Schema 2.2 is current: new archives set `schema_version = "2.2"` in `manifest.json`, `brief.json`, `coverage.json`, `options.json`, and `decision.json`. The validator also accepts historical schema 2.1 and legacy 2.0 archives without migration; both route to `scripts/protocol_v2.py`. Legacy schema 1.0 remains read-only under `references/archive-schema.md`. Historical archives are not rewritten to 2.2.
 
 ## Required root files
 
@@ -8,7 +8,7 @@ Schema 2.1 is opt-in: `manifest.json.schema_version = "2.1"`. The validator also
 
 `raw/inputs/` contains immutable owner inputs. `reviews/` contains one JSON review per VERIFIED claim. `brief/revisions/`, `impacts/`, `analysis/`, and `logs/` are optional unless referenced.
 
-## Claim Review (schema 2.1)
+## Claim Review (schema 2.2)
 
 For every `VERIFIED` claim, `reviews/<claim-id>.json` and `claims.jsonl.verification` must each contain a non-empty `checks` object whose key set is exactly:
 
@@ -16,7 +16,7 @@ For every `VERIFIED` claim, `reviews/<claim-id>.json` and `claims.jsonl.verifica
 
 Every value must be the JSON boolean `true`. A missing key, any extra key, `false`, `null`, a string, number, array or object is rejected.
 
-`review.checks` and `verification.checks` must agree key-for-key and value-for-value. The review must also identify the same `claim_id`, `claim_statement`, `claim_scope` and `evidence_ids`; the same `reviewer_id`; `reviewer_session_id` must equal `review_session_id`; and `reviewer_mode=internal_reviewer`, `reviewer_relationship=internal`, `execution_mode` and `checked_at` must agree with the verification record. These exact-set rules apply to schema 2.1; legacy schema 1.0 and 2.0 archive shapes continue through their prior validation paths.
+`review.checks` and `verification.checks` must agree key-for-key and value-for-value. The review must also identify the same `claim_id`, `claim_statement`, `claim_scope` and `evidence_ids`; the same `reviewer_id`; `reviewer_session_id` must equal `review_session_id`; and `reviewer_mode=internal_reviewer`, `reviewer_relationship=internal`, `execution_mode` and `checked_at` must agree with the verification record. These exact-set rules apply only to schema 2.2. Schema 2.1 keeps its prior review path: `review.checks` must still be a JSON object, but historical structured check keys, false/missing historical values, and the absence of `verification.checks`, `reviewer_session_id` or `checked_at` are not new schema 2.2 errors. Legacy schema 1.0 and 2.0 archive shapes also continue through their prior validation paths.
 
 ## Brief v2
 
@@ -36,7 +36,7 @@ For `decision.mode=action` (`P2_READY_DEVICE_PILOT`), `options.json` requires `s
 
 For `decision.mode=analysis` (`P2_ENGINEERING_ANALYSIS`), `options[]` may be empty. An empty array requires a non-empty `comparison_not_applicable_reason`; it is a declaration that comparison is not needed, not a hidden missing analysis. Do not invent options, currency, prices, purchase components, cost models, TCO, purchase-readiness or a synthetic `do_nothing`. If technical alternatives are listed, they are validated structurally (IDs, labels, summaries, class/status, claim/unknown links, attributes) but do not need commercial fields. Action-mode options retain every rule below unchanged.
 
-Schema 2.1 adds `purchase_readiness` to every active `buy` option and to active `build`, `hybrid`, `adapt`, or `repair` options that procure parts. It separates technical fit, price, availability and permission to buy:
+Schema 2.1 introduced `purchase_readiness`, and schema 2.2 retains it, for every active `buy` option and for active `build`, `hybrid`, `adapt`, or `repair` options that procure parts. It separates technical fit, price, availability and permission to buy:
 
 ```json
 "purchase_readiness": {
@@ -67,7 +67,7 @@ Action-mode `cost_model`: `currency`, `price_uah`, `upfront_action_cost`, `tco_1
 
 ## Decision
 
-`decision.json` requires `schema_version`, `decision_id` (`DEC-...`), `created_at`, `updated_at`, `status`, `mode`, `outcome`, `summary`, `chosen_option_id`, `leading_option_id`, `decision_right`, `action_authority`, `action`, `action_gate`, `conditions[]`, `blocking_unknown_ids[]`, `claim_ids[]`, `residual_risks[]`, `no_action_reason`. Schema 2.1 also requires `price_leader_option_id` when active buy options exist; in analysis it may be `null` because no buy options exist. `decision_right.level=D0` is accepted only for analysis; action mode retains D1/D2/D3 and D3 is outside the pilot.
+`decision.json` requires `schema_version`, `decision_id` (`DEC-...`), `created_at`, `updated_at`, `status`, `mode`, `outcome`, `summary`, `chosen_option_id`, `leading_option_id`, `decision_right`, `action_authority`, `action`, `action_gate`, `conditions[]`, `blocking_unknown_ids[]`, `claim_ids[]`, `residual_risks[]`, `no_action_reason`. Schema 2.1 introduced, and schema 2.2 retains, the `price_leader_option_id` requirement when active buy options exist; in analysis it may be `null` because no buy options exist. `decision_right.level=D0` is accepted only for analysis; action mode retains D1/D2/D3 and D3 is outside the pilot.
 
 Analysis contract: `mode="analysis"`, `outcome="inform"`, `chosen_option_id=null`, `leading_option_id=null`, `no_action_reason="analysis"`, `action_gate="blocked"`, and `action={"type":"no_action","option_id":null,"currency":null,"upfront_action_cost":0}`. `PRELIMINARY` is valid for analysis when the explanation is provisional and no physical measurement exists; it still has no leading option. `FINAL` means the analysis is closed, not that the design was validated. A `FINAL` analysis decision is complete understanding, not permission to buy, build or deploy. It cannot reference an option as chosen/leading, cannot set `action_gate=allowed`, and cannot carry a purchase action. The validator also requires `manifest.support_scope="P2_ENGINEERING_ANALYSIS"`; action mode requires `P2_READY_DEVICE_PILOT`.
 
@@ -75,7 +75,7 @@ Canonical names only. `selected_option_id` and `unresolved_unknown_ids` are reje
 
 The action object is `{"type": ..., "option_id": "O-...", "currency": "UAH", "upfront_action_cost": N, "description": ...}`. `target` and `upfront_cost` are rejected aliases; `option_id` must match the chosen or leading option and its cost model. A `no_action` action must reference the option that is both an **active** option and class `do_nothing`; an inactive or nonexistent option is rejected.
 
-Availability-aware decision rule (schema 2.1): `price_leader_option_id` must reference the cheapest active buy option. `leading_option_id`, `chosen_option_id`, and the target of a procurement-bearing `buy`, `build`, `hybrid`, `adapt`, or `repair` action may reference only an option with `purchase_readiness.purchase_ready=true`. An `out_of_stock`, `unknown`, `stale`, or mandatory-failure option may retain its comparison role but cannot be a procurement/action target or the automatic recommendation. If no option is procurement-ready, use `INSUFFICIENT` (or `BLOCKED` where appropriate) with `no_action`, not a preliminary action.
+Availability-aware decision rule (schema 2.1+, including 2.2): `price_leader_option_id` must reference the cheapest active buy option. `leading_option_id`, `chosen_option_id`, and the target of a procurement-bearing `buy`, `build`, `hybrid`, `adapt`, or `repair` action may reference only an option with `purchase_readiness.purchase_ready=true`. An `out_of_stock`, `unknown`, `stale`, or mandatory-failure option may retain its comparison role but cannot be a procurement/action target or the automatic recommendation. If no option is procurement-ready, use `INSUFFICIENT` (or `BLOCKED` where appropriate) with `no_action`, not a preliminary action.
 
 A decision may include `review` with `review_artifact_path`; the artifact must confirm the same `decision_id`, use a reviewer different from the researcher, and identify an internal reviewer with fresh-context/subagent execution. Omit it when no such review exists; do not fabricate one.
 

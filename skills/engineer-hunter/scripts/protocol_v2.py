@@ -16,10 +16,18 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-SCHEMA_VERSION = '2.1'
+SCHEMA_VERSION = '2.2'
+SCHEMA_VERSION_2_1 = '2.1'
 LEGACY_SCHEMA_VERSION = '2.0'
-SUPPORTED_SCHEMA_VERSIONS = {LEGACY_SCHEMA_VERSION, SCHEMA_VERSION}
-VALIDATOR_VERSION = '2.3.1'
+SUPPORTED_SCHEMA_VERSIONS = {LEGACY_SCHEMA_VERSION, SCHEMA_VERSION_2_1, SCHEMA_VERSION}
+# Features introduced in schema 2.1 stay available for 2.2; legacy 2.0 keeps its
+# prior validation path.
+PURCHASE_READINESS_SCHEMA_VERSIONS = frozenset({SCHEMA_VERSION_2_1, SCHEMA_VERSION})
+AVAILABILITY_FRESHNESS_SCHEMA_VERSIONS = frozenset({SCHEMA_VERSION_2_1, SCHEMA_VERSION})
+# The strict canonical Claim Review contract applies only to new schema 2.2
+# archives, not retroactively to historical 2.1 archives.
+STRICT_REVIEW_SCHEMA_VERSIONS = frozenset({SCHEMA_VERSION})
+VALIDATOR_VERSION = '2.4.0'
 READY_SUPPORT_SCOPE = 'P2_READY_DEVICE_PILOT'
 ANALYSIS_SUPPORT_SCOPE = 'P2_ENGINEERING_ANALYSIS'
 SUPPORT_SCOPES = {READY_SUPPORT_SCOPE, ANALYSIS_SUPPORT_SCOPE}
@@ -541,12 +549,12 @@ def validate_claim_review(root: Path, claim: dict, review_path: str, reviewer_id
         for evidence_id in independent_evidence_ids:
             if not isinstance(evidence_id, str) or evidence_id not in claim_evidence:
                 report.error(f'{label}: review cites evidence not in claim')
-    if schema_version == SCHEMA_VERSION:
-        validate_schema_2_1_claim_review(claim, review, checks, label, report)
+    if schema_version in STRICT_REVIEW_SCHEMA_VERSIONS:
+        validate_schema_2_2_claim_review(claim, review, checks, label, report)
 
 
-def validate_schema_2_1_claim_review(claim: dict, review: dict, checks, label: str, report: Report):
-    """Schema 2.1 requires exact six-check review evidence linked to its Claim."""
+def validate_schema_2_2_claim_review(claim: dict, review: dict, checks, label: str, report: Report):
+    """Schema 2.2 requires exact six-check review evidence linked to its Claim."""
     verification = claim.get('verification') if isinstance(claim.get('verification'), dict) else {}
     claim_checks = verification.get('checks')
 
@@ -910,7 +918,7 @@ def _result(report: Report, gate: str, manifest=None, brief=None, decision=None,
     return {
         'validator': 'Engineer Hunter P2 Pilot Validator',
         'validator_version': VALIDATOR_VERSION,
-        'schema_version': SCHEMA_VERSION,
+        'schema_version': (manifest or {}).get('schema_version', SCHEMA_VERSION),
         'support_scope': (manifest or {}).get('support_scope', READY_SUPPORT_SCOPE),
         'profile': (manifest or {}).get('profile', 'P2'),
         'final_gate': gate,
@@ -1254,7 +1262,7 @@ def validate_purchase_readiness(option, claims_by_id, report):
     label = 'options.' + str(option.get('option_id'))
     readiness = option.get('purchase_readiness')
     if not isinstance(readiness, dict):
-        report.error(f'{label}.purchase_readiness is required for an active procurement-bearing option in schema {SCHEMA_VERSION}')
+        report.error(f'{label}.purchase_readiness is required for an active procurement-bearing option in schema 2.1+')
         return
     availability = readiness.get('availability')
     if availability not in AVAILABILITY_STATES:
@@ -1381,7 +1389,7 @@ def validate_options(options, brief, claims, unknowns, report, mode='action', so
         active_option = option.get('status') in {'candidate', 'shortlisted'}
         cost = option.get('cost_model')
         if option.get('class') in {'buy', 'build', 'hybrid', 'adapt', 'repair'} and active_option:
-            if options.get('schema_version') == SCHEMA_VERSION or 'purchase_readiness' in option:
+            if options.get('schema_version') in PURCHASE_READINESS_SCHEMA_VERSIONS or 'purchase_readiness' in option:
                 validate_purchase_readiness(option, claims_by_id, report)
         if active_option and isinstance(cost, dict):
             validate_procurement_items(cost, option, claims_by_id, evidence_by_id, sources_by_id, unknown_ids, report)
@@ -1445,7 +1453,7 @@ def validate_decision_review(decision, root, researcher_id, report):
 
 
 def validate_decision_availability(decision, option_by_id, active_ids, claims_by_id, root, researcher_id, report):
-    if decision.get('schema_version') != SCHEMA_VERSION or decision.get('mode') == 'analysis':
+    if decision.get('schema_version') not in AVAILABILITY_FRESHNESS_SCHEMA_VERSIONS or decision.get('mode') == 'analysis':
         return
     active_buy = [oid for oid in active_ids if option_by_id.get(oid, {}).get('class') == 'buy']
     active_procurement = [oid for oid in active_ids if option_by_id.get(oid, {}).get('class') in {'buy', 'build', 'hybrid', 'adapt', 'repair'}]

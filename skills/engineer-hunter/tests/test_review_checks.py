@@ -1,4 +1,4 @@
-"""Regressions for the schema 2.1 review-check contract (EH-GAP-001)."""
+"""Regressions for the schema 2.2 review-check contract (EH-GAP-001)."""
 from __future__ import annotations
 import json
 import sys
@@ -55,6 +55,7 @@ class ClaimReviewChecksTests(unittest.TestCase):
     def test_valid_six_true_checks_pass_for_all_verified_claims(self):
         root = self.make_archive()
         result = validate_archive(root)
+        self.assertEqual(result["schema_version"], "2.2")
         self.assertEqual(result["final_gate"], "PASS", result["errors"])
         claims = load_claims(root)
         self.assertEqual([claim["claim_id"] for claim in claims], ["C-001", "C-002", "C-003"])
@@ -157,6 +158,18 @@ class ClaimReviewChecksTests(unittest.TestCase):
                     self.assertTrue(any(f"review.checks.{name} must be boolean true" in error for error in result["errors"]), (name, value, result["errors"]))
                     self.assertTrue(any(f"internal review artifact check {name} does not match" in error for error in result["errors"]), (name, value, result["errors"]))
 
+        for name, value in (("source_reopened", 0), ("numbers_units_rechecked", "true")):
+            with self.subTest(check=name, value=value, side="claim"):
+                root = self.make_archive()
+                claims = load_claims(root)
+                claims[0]["verification"]["checks"][name] = value
+                dump_claims(root, claims)
+                refresh_manifest(root)
+                result = validate_archive(root)
+                self.assertEqual(result["final_gate"], "BLOCKED", (name, value))
+                self.assertTrue(any(f"verification.checks.{name} must be boolean true" in error for error in result["errors"]), (name, value, result["errors"]))
+                self.assertTrue(any(f"internal review artifact check {name} does not match" in error for error in result["errors"]), (name, value, result["errors"]))
+
     def test_claim_and_review_fields_must_agree(self):
         cases = {
             "claim_id": ("C-OTHER", "review claim_id mismatch"),
@@ -250,8 +263,108 @@ class ClaimReviewChecksTests(unittest.TestCase):
         dump_json(self.review_path(root), review)
         refresh_manifest(root)
         result = validate_archive(root)
+        self.assertEqual(result["schema_version"], "2.0")
         self.assertEqual(result["final_gate"], "PASS", result["errors"])
         self.assertEqual(result["errors"], [])
+
+    def test_schema_2_1_legacy_review_shape_is_unchanged(self):
+        root = self.make_archive()
+        manifest = load_json(root / "manifest.json")
+        manifest["schema_version"] = "2.1"
+        dump_json(root / "manifest.json", manifest)
+        claims = load_claims(root)
+        claims[0]["verification"].pop("checks", None)
+        claims[0]["verification"].pop("review_session_id", None)
+        claims[0]["verification"].pop("checked_at", None)
+        dump_claims(root, claims)
+        review = load_json(self.review_path(root))
+        review.pop("reviewer_session_id", None)
+        review.pop("checked_at", None)
+        review["checks"] = {
+            "source_reopened": True,
+            "locator_matches": True,
+            "quote_accurate": True,
+            "numbers_units_rechecked": False,
+            "scope_checked": True,
+            "counter_evidence_searched": True,
+            "claim_strength_preserved": True,
+        }
+        dump_json(self.review_path(root), review)
+        refresh_manifest(root)
+        result = validate_archive(root)
+        self.assertEqual(result["schema_version"], "2.1")
+        self.assertEqual(result["final_gate"], "PASS", result["errors"])
+        self.assertEqual(result["errors"], [])
+
+    def test_schema_2_2_blocks_the_same_legacy_review_shape(self):
+        root = self.make_archive()
+        claims = load_claims(root)
+        claims[0]["verification"].pop("checks", None)
+        claims[0]["verification"].pop("review_session_id", None)
+        claims[0]["verification"].pop("checked_at", None)
+        dump_claims(root, claims)
+        review = load_json(self.review_path(root))
+        review.pop("reviewer_session_id", None)
+        review.pop("checked_at", None)
+        review["checks"] = {
+            "source_reopened": True,
+            "locator_matches": True,
+            "quote_accurate": True,
+            "numbers_units_rechecked": False,
+            "scope_checked": True,
+            "counter_evidence_searched": True,
+            "claim_strength_preserved": True,
+        }
+        dump_json(self.review_path(root), review)
+        refresh_manifest(root)
+        result = validate_archive(root)
+        self.assertEqual(result["schema_version"], "2.2")
+        self.assertEqual(result["final_gate"], "BLOCKED", result["errors"])
+        self.assertTrue(any("review.checks must contain exactly the six canonical checks" in error for error in result["errors"]), result["errors"])
+        self.assertTrue(any("verification.checks is required" in error for error in result["errors"]), result["errors"])
+        self.assertTrue(any("review.checks.locator_matches is not a canonical check" in error for error in result["errors"]), result["errors"])
+
+    def test_real_schema_2_1_archives_keep_their_prior_results(self):
+        expected = {
+            "EH-LIVE-002": {
+                "final_gate": "PARTIAL",
+                "structural_status": "PASS",
+                "decision_status": "PRELIMINARY",
+                "action_gate": "blocked",
+                "counts": {"sources": 12, "evidence": 17, "claims": 21, "unknowns": 9, "options": 0},
+                "warnings": [
+                    "coverage.questions.Q-011: PASS without a linked claim is only evidence-level coverage",
+                ],
+                "partial_reasons": [
+                    "claims.C-021: decision claim is PARTIALLY_VERIFIED",
+                    "unknowns.U-001: open critical unknown",
+                    "decision claim C-021 is PARTIALLY_VERIFIED",
+                    "decision is PRELIMINARY; owner action remains open",
+                ],
+            },
+            "EH-LIVE-003": {
+                "final_gate": "PARTIAL",
+                "structural_status": "PASS",
+                "decision_status": "PRELIMINARY",
+                "action_gate": "requires_owner_decision",
+                "counts": {"sources": 21, "evidence": 30, "claims": 40, "unknowns": 12, "options": 3},
+                "warnings": [],
+                "partial_reasons": [
+                    "claims.C-038: decision claim is UNVERIFIED",
+                    "claims.C-039: decision claim is UNVERIFIED",
+                    "unknowns.U-001: open critical unknown",
+                    "unknowns.U-005: open critical unknown",
+                    "decision is PRELIMINARY; owner action remains open",
+                ],
+            },
+        }
+        for archive, fields in expected.items():
+            with self.subTest(archive=archive):
+                result = validate_archive(ROOT / "pilots" / archive)
+                self.assertEqual(result["schema_version"], "2.1")
+                for field, value in fields.items():
+                    self.assertEqual(result[field], value, (archive, field, result["errors"]))
+                self.assertEqual(result["errors"], [], result["errors"])
 
 
 if __name__ == "__main__":
