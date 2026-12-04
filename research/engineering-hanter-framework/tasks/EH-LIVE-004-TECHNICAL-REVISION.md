@@ -1,6 +1,6 @@
 # EH-TASK-001 — Техническая ревизия EH-LIVE-004
 
-**Статус:** `REWORK_REQUIRED` — независимый аудит выполнен 04.12.2026; пакет целостен, но содержательные дефекты трассировки и методики требуют исправления.  
+**Статус:** `ACCEPTED — archive correction/integrity only`; повторная независимая проверка исправленного пакета выполнена 04.12.2026. Содержательная приёмка EH-LIVE-004 и Stage 4 не выполнялись.
 **Дата:** 3 декабря 2026 года.  
 **Связанные пробелы:** EH-GAP-002, EH-GAP-004.  
 **Объект:** существующий EH-LIVE-004; новый пилот не создавать.
@@ -112,7 +112,9 @@ PB, MDF и массив — отдельные группы; лицевое и �
 
 ## Независимый аудит архитектора — 04.12.2026
 
-**Вердикт:** `REWORK_REQUIRED`. EH-TASK-001 не принята. Результат остаётся `PARTIAL / PRELIMINARY`; Stage 4 — `NOT_QUALIFIED`; Stage 5 — `PENDING / BLOCKED`.
+**Вердикт:** `REWORK_REQUIRED` для пакета 2026-12-03. EH-TASK-001 на тот момент не принята. Результат остаётся `PARTIAL / PRELIMINARY`; Stage 4 — `NOT_QUALIFIED`; Stage 5 — `PENDING / BLOCKED`.
+
+> **Обновление 04.12.2026:** для исправленного пакета `EH-LIVE-004-review-package-2026-12-04-r2.zip` выполнена повторная независимая проверка. `EH-TASK-001 = ACCEPTED` только в части archive correction/integrity (SHA-256/CRC/SHA256SUMS/manifest artifacts); содержательная приёмка и Stage 4 не выполнены. Физические unknowns не разрешены; EH-LIVE-004 остаётся `PARTIAL / PRELIMINARY / D0 / action_gate=blocked`, `chosen_option_id=null`; Stage 5 — `PENDING / BLOCKED`.
 
 ### 1. Фактическая проверка пакета
 
@@ -204,4 +206,4 @@ PB, MDF и массив — отдельные группы; лицевое и �
 
 После исправлений передать обновлённый ZIP, полный список изменений, SHA-256, обновлённые manifest/checksum и реальный validation report. Дополнительно предоставить таблицу Q→Claims→Evidence→Sources и таблицу соответствия U-IDs во всех артефактах. Экспериментальный план должен оставаться проектом, не выполненным испытанием.
 
-Независимая повторная приёмка остаётся за архитектором. До неё EH-TASK-001 не ACCEPTED, Stage 4 остаётся NOT_QUALIFIED, Stage 5 заблокирован.
+Независимая повторная приёмка остаётся за архитектором. Исправленный пакет `EH-LIVE-004-review-package-2026-12-04-r2.zip` (SHA-256 `A628C2C2222EC0AD8D85DF00CDEE65C16427823C51C9410CF335ABEB63B2FC17`) независимо проверен 04.12.2026; `EH-TASK-001 = ACCEPTED` только в части archive correction/integrity. Это не содержательная приёмка EH-LIVE-004 и не Stage 4 pass: Stage 4 остаётся NOT_QUALIFIED, EH-LIVE-004 — `PARTIAL / PRELIMINARY / D0 / action_gate=blocked`, `chosen_option_id=null`; Stage 5 заблокирован.

@@ -34,6 +34,14 @@ REQUIRED_STEPS = ('S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6')
 STAGES = set(REQUIRED_STEPS)
 CLAIM_TYPES = {'FACT', 'OBSERVATION', 'INFERENCE', 'HYPOTHESIS', 'ASSUMPTION', 'UNKNOWN', 'CONFLICT'}
 CLAIM_STATES = {'VERIFIED', 'PARTIALLY_VERIFIED', 'UNVERIFIED', 'CONFLICTED', 'REJECTED', 'ACCEPTED'}
+REQUIRED_REVIEW_CHECKS = (
+    'source_reopened',
+    'exact_locator_checked',
+    'scope_version_checked',
+    'quote_or_observation_matches',
+    'counter_evidence_search',
+    'numbers_units_rechecked',
+)
 ORIGINS = {'owner', 'external', 'measurement', 'agent', 'mixed'}
 METHODS = {'reported', 'observed', 'measured', 'calculated', 'inferred', 'assumed', 'hypothesized'}
 RISK_CLASSES = {'R1', 'R2', 'R3'}
@@ -492,7 +500,7 @@ def validate_evidence(evidence, sources_by_id, report: Report):
     return ids
 
 
-def validate_claim_review(root: Path, claim: dict, review_path: str, reviewer_id: str, regime: str, report: Report):
+def validate_claim_review(root: Path, claim: dict, review_path: str, reviewer_id: str, regime: str, report: Report, schema_version: str = SCHEMA_VERSION):
     path = safe_path(root, review_path)
     if path is None or not path.is_file():
         report.error(f'claims.{claim.get("claim_id")}: review artifact is missing')
@@ -505,30 +513,91 @@ def validate_claim_review(root: Path, claim: dict, review_path: str, reviewer_id
     if not isinstance(review, dict):
         report.error(f'claims.{claim.get("claim_id")}: review artifact must be an object')
         return
+    label = f'claims.{claim.get("claim_id")}'
     if review.get('claim_id') != claim.get('claim_id'):
-        report.error(f'claims.{claim.get("claim_id")}: review claim_id mismatch')
+        report.error(f'{label}: review claim_id mismatch')
     if review.get('decision') != 'confirm':
-        report.error(f'claims.{claim.get("claim_id")}: review decision must be confirm for VERIFIED')
+        report.error(f'{label}: review decision must be confirm for VERIFIED')
     if review.get('reviewer_id') == reviewer_id:
-        report.error(f'claims.{claim.get("claim_id")}: reviewer must differ from researcher')
+        report.error(f'{label}: reviewer must differ from researcher')
     if review.get('reviewer_mode') != 'internal_reviewer':
-        report.error(f'claims.{claim.get("claim_id")}: reviewer_mode must be internal_reviewer')
+        report.error(f'{label}: reviewer_mode must be internal_reviewer')
     if review.get('reviewer_relationship') not in {'internal', 'external'}:
-        report.error(f'claims.{claim.get("claim_id")}: reviewer_relationship is invalid')
+        report.error(f'{label}: reviewer_relationship is invalid')
     if review.get('execution_mode') not in {'fresh_context', 'adversarial_second_pass', 'subagent'}:
-        report.error(f'claims.{claim.get("claim_id")}: execution_mode is invalid')
+        report.error(f'{label}: execution_mode is invalid')
     if regime == 'E2' and claim.get('decision_relevant') is True and review.get('execution_mode') not in {'fresh_context', 'subagent'}:
-        report.error(f'claims.{claim.get("claim_id")}: E2 decision claim needs fresh-context review')
+        report.error(f'{label}: E2 decision claim needs fresh-context review')
     checks = review.get('checks')
     if not isinstance(checks, dict):
-        report.error(f'claims.{claim.get("claim_id")}: review.checks is required')
+        report.error(f'{label}: review.checks is required')
     review_ids = review.get('independent_source_ids')
     if not isinstance(review_ids, list):
-        report.error(f'claims.{claim.get("claim_id")}: review.independent_source_ids must be an array')
-    claim_evidence = set(claim.get('evidence_ids', []))
-    for evidence_id in review.get('independent_evidence_ids', []) if isinstance(review.get('independent_evidence_ids'), list) else []:
-        if evidence_id not in claim_evidence:
-            report.error(f'claims.{claim.get("claim_id")}: review cites evidence not in claim')
+        report.error(f'{label}: review.independent_source_ids must be an array')
+    raw_claim_evidence = claim.get('evidence_ids')
+    claim_evidence = {value for value in raw_claim_evidence if isinstance(value, str)} if isinstance(raw_claim_evidence, list) else set()
+    independent_evidence_ids = review.get('independent_evidence_ids')
+    if isinstance(independent_evidence_ids, list):
+        for evidence_id in independent_evidence_ids:
+            if not isinstance(evidence_id, str) or evidence_id not in claim_evidence:
+                report.error(f'{label}: review cites evidence not in claim')
+    if schema_version == SCHEMA_VERSION:
+        validate_schema_2_1_claim_review(claim, review, checks, label, report)
+
+
+def validate_schema_2_1_claim_review(claim: dict, review: dict, checks, label: str, report: Report):
+    """Schema 2.1 requires exact six-check review evidence linked to its Claim."""
+    verification = claim.get('verification') if isinstance(claim.get('verification'), dict) else {}
+    claim_checks = verification.get('checks')
+
+    def check_required_checks(value, field: str):
+        if not isinstance(value, dict) or not value:
+            report.error(f'{label}: {field} is required')
+            return
+        for name in REQUIRED_REVIEW_CHECKS:
+            if name not in value:
+                report.error(f'{label}: {field}.{name} is required')
+            elif value.get(name) is not True:
+                report.error(f'{label}: {field}.{name} must be boolean true')
+
+    check_required_checks(checks, 'review.checks')
+    check_required_checks(claim_checks, 'verification.checks')
+    if not is_text(review.get('reviewer_id')):
+        report.error(f'{label}: review.reviewer_id is required')
+    if not is_text(review.get('reviewer_session_id')):
+        report.error(f'{label}: review.reviewer_session_id is required')
+    if not is_text(verification.get('reviewer_id')):
+        report.error(f'{label}: verification.reviewer_id is required')
+    if not is_text(verification.get('review_session_id')):
+        report.error(f'{label}: verification.review_session_id is required')
+    if verification.get('mode') != 'internal_reviewer':
+        report.error(f'{label}: VERIFIED requires verification.mode=internal_reviewer')
+    if review.get('reviewer_relationship') != 'internal':
+        report.error(f'{label}: VERIFIED requires reviewer_relationship=internal')
+    if verification.get('reviewer_relationship') != 'internal':
+        report.error(f'{label}: VERIFIED requires verification.reviewer_relationship=internal')
+    if not is_iso(review.get('checked_at')):
+        report.error(f'{label}: review.checked_at must be ISO-8601')
+    if not is_iso(verification.get('checked_at')):
+        report.error(f'{label}: verification.checked_at must be ISO-8601')
+    expected = {
+        'claim_statement': claim.get('statement'),
+        'claim_scope': claim.get('scope'),
+        'evidence_ids': claim.get('evidence_ids'),
+        'reviewer_id': verification.get('reviewer_id'),
+        'reviewer_session_id': verification.get('review_session_id'),
+        'reviewer_mode': verification.get('mode'),
+        'reviewer_relationship': verification.get('reviewer_relationship'),
+        'execution_mode': verification.get('execution_mode'),
+        'checked_at': verification.get('checked_at'),
+    }
+    for field, expected_value in expected.items():
+        if review.get(field) != expected_value:
+            report.error(f'{label}: internal review artifact field {field} does not match verification record')
+    if isinstance(checks, dict) and isinstance(claim_checks, dict):
+        for name in sorted(set(checks) | set(claim_checks)):
+            if type(checks.get(name)) is not type(claim_checks.get(name)) or checks.get(name) != claim_checks.get(name):
+                report.error(f'{label}: internal review artifact check {name} does not match verification record')
 
 
 def validate_claims(root: Path, claims, evidence_by_id, sources_by_id, inputs_by_id, manifest: dict, report: Report, regime: str):
@@ -578,7 +647,7 @@ def validate_claims(root: Path, claims, evidence_by_id, sources_by_id, inputs_by
             if not is_text(review_path):
                 report.error(f'{label}: VERIFIED requires verification.review_artifact_path')
             else:
-                validate_claim_review(root, claim, review_path, manifest.get('researcher_id', 'researcher'), regime, report)
+                validate_claim_review(root, claim, review_path, manifest.get('researcher_id', 'researcher'), regime, report, manifest.get('schema_version', SCHEMA_VERSION))
         if claim.get('status') in {'CONFLICTED', 'REJECTED'} and claim.get('decision_relevant') is True:
             report.error(f'{label}: a decision-relevant {claim.get("status")} claim cannot support a decision')
         if claim.get('decision_relevant') is True and claim.get('status') not in {'VERIFIED', 'ACCEPTED'}:

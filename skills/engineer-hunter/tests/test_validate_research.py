@@ -134,6 +134,21 @@ class ResearchValidatorTests(unittest.TestCase):
         self.assertEqual(result["structural_status"], "PASS")
         self.assertEqual(result["semantic_verification_status"], "PASS")
 
+    def test_legacy_schema_1_0_keeps_its_prior_check_contract(self):
+        claims = [json.loads(x) for x in (self.root / "claims.jsonl").read_text().splitlines()]
+        verification = claims[0]["verification"]
+        verification["checks"].pop("counter_evidence_search")
+        verification["checks"].pop("numbers_units_rechecked")
+        dump_jsonl(self.root / "claims.jsonl", claims)
+        review = json.loads((self.root / "reviews" / "C-001.json").read_text())
+        review["checks"].pop("counter_evidence_search")
+        review["checks"].pop("numbers_units_rechecked")
+        dump_json(self.root / "reviews" / "C-001.json", review)
+        refresh_manifest(self.root)
+        result = validate_archive(self.root)
+        self.assertEqual(result["final_gate"], "PASS", result["errors"])
+        self.assertEqual(result["errors"], [])
+
     def test_artifact_hash_change_blocks_gate(self):
         (self.root / "raw" / "source-1.txt").write_text("tampered", encoding="utf-8")
         result = validate_archive(self.root)

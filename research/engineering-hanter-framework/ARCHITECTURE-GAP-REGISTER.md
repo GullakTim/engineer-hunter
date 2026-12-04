@@ -68,18 +68,19 @@
 ## 7. Текущие пробелы
 
 ### EH-GAP-001 — Валидатор Review допускает пустой checks
-- **Статус:** `CONFIRMED / READY_FOR_CODER`; **приоритет:** P1.
+- **Статус:** `IMPLEMENTED / READY_FOR_INDEPENDENT_REVIEW`; **приоритет:** P1.
 - **Слой:** validator/schema contract.
 - **Доказательство:** `skills/engineer-hunter/scripts/protocol_v2.py`, `validate_claim_review`; пустой `checks: {}` был воспроизведён на одноразовой копии EH-LIVE-003 по отчёту владельца. Код проверяет лишь тип dict; schema 2.1 идёт через `validate_v2`, старый строгий путь schema 1.0 не защищает.
 - **Root cause:** подтверждён кодом; воспроизведение передано владельцем.
 - **Последствие:** VERIFIED Claim может содержать формально существующий, но пустой Review.
 - **Ответственные:** Coder — исправление; Architect — постановка/независимая проверка.
-- **Следующий шаг:** отдельная узкая задача после EH-TASK-001; не выполнять параллельно.
+- **Следующий шаг:** EH-TASK-002 реализован в `protocol_v2.py`; независимый архитектурный review должен проверить diff, targeted/full evidence и сохранение legacy 1.0/2.0. До приёмки EH-GAP-001 не закрыт.
 - **Acceptance:** обязательные ключи определены контрактом; отсутствующий ключ, пустой dict, false/null/не boolean и mismatch между Claim/review artifact блокируются; валидный набор проходит; регрессия подтверждает закрытие прежнего обхода. Legacy не менять без обоснования.
 - **Уже проверено:** наличие обхода и слой. Не повторять его доказательство; проверить исправление.
+- **Реализация EH-TASK-002 (04.12.2026):** для schema 2.1 обязательны шесть canonical checks, каждый ровно `true`; пустой/non-dict `review.checks` и `verification.checks`, отсутствие ключа, `false`/`null`/строки/числа, а также mismatch Claim ↔ review блокируются. Targeted regressions: 9 tests, exit 0; legacy 1.0 regression: 1 test, exit 0. Schema 2.0 сохраняет прежнее поведение. Независимый review ещё не выполнен.
 
 ### EH-GAP-002 — Происхождение и применимость количественных инженерных критериев
-- **Статус:** `CANDIDATE / READY_FOR_INDEPENDENT_REVIEW`; **приоритет:** P1 для инженерной достоверности; перенос в Core не принят.
+- **Статус:** `CANDIDATE`; **приоритет:** P1 для инженерной достоверности; перенос в Core не принят.
 - **Источник:** EH-LIVE-004; числа d_h/d_s, 3 мм, 2d/3d, 0,2 мм, 4 винта, 0,1/0,5 мм, 60%, 2 мм, а также новые параметры proposed test plan.
 - **Наблюдение:** в сводке Кодера от 03.12.2026 все старые значения классифицированы; ряд отнесён к SCREENING_HEURISTIC/PROPOSED_TEST_TARGET/UNKNOWN_OR_UNSUPPORTED, а источник нормативной прочности восстановленного узла не найден. Это owner-reported результат, архив пока не проверен.
 - **Root cause:** `UNKNOWN`; требуется независимая проверка того, позволяют ли текущие схемы/Skill/validator представить происхождение, условия, метод и область применимости количественного значения.
@@ -98,14 +99,15 @@
 - **Reopen:** только при новых доказательствах, меняющих класс задачи или исходный референс.
 
 ### EH-GAP-004 — Независимая квалификация EH-LIVE-004
-- **Статус:** `INDEPENDENT_REVIEW_COMPLETED / EH-TASK-001 REWORK_REQUIRED`; **приоритет:** P1, gate перед Stage 5.
+- **Статус:** `INDEPENDENT_REVIEW_COMPLETED / ARCHIVE_CORRECTION_ACCEPTED`; **приоритет:** P1, gate перед Stage 5.
 - **Источник:** отчёт Кодера от 03.12.2026 и фактический ZIP, полученный архитектором 04.12.2026; SHA-256 и внутренние контрольные суммы перепроверены.
 - **Заявлено:** bounded reference-first способность локализовать визуально наблюдаемый отказ и построить диагностику. Итог пилота — structural PASS, final PARTIAL, decision PRELIMINARY, action blocked, D0, chosen_option_id=null; 0 VERIFIED, 40 PARTIALLY_VERIFIED, 3 UNVERIFIED. 28 claims, по сообщению Кодера, имели только same-agent adversarial_second_pass; независимого fresh-context/external review нет.
 - **Решение текущей версии отчёта:** Stage 4 прямо не принят: материал, толщина, локальная прочность и применимый критерий ремонта остаются критическими неизвестными; физического эксперимента и независимого review нет. Это уточняет/заменяет более раннюю формулировку `QUALIFIED (bounded)`: она относится к ограниченной визуальной способности, а не к прохождению Stage 4.
 - **Результат независимой проверки 04.12.2026:** ZIP SHA-256 совпал, CRC PASS, 107 записей SHA256SUMS проверены без mismatch; 99 manifest artifacts совпали по пути/размеру/hash. Обнаружены несоответствия U-008…U-012 и duplicate U-015 между report.md и unknowns.jsonl, cross-reference mismatch в coverage.json (прямой пример Q-009 → E-038…E-041/S-010 при source_ids S-005/S-006/S-007), неверный FPL PDF locator, несогласованные README/manifest schema labels и замечания к experiment plan. Полный список и rework criteria — в EH-TASK-001.
 - **Ответственные:** Architect — независимый аудит; Coder — предоставить полный ZIP/исходный пакет и ответить на замечания.
-- **Следующий шаг:** Coder выполняет только перечисленный в EH-TASK-001 artifact rework без повторного пилота; Architect повторно проверяет ZIP и содержание.
-- **Gate:** Stage 4 остаётся NOT_QUALIFIED. Исправление отчётной трассировки и плана эксперимента само по себе не квалифицирует физическое решение; Stage 5 остаётся PENDING/BLOCKED до отдельного решения владельца.
+- **Следующий шаг:** Архивная correction/integrity закрыта; независимый architect review EH-TASK-002 и отдельное решение по EH-GAP-002. Содержательная приёмка EH-LIVE-004 и Stage 4 остаются открыты.
+- **Gate:** Stage 4 остаётся NOT_QUALIFIED; EH-LIVE-004 остаётся `PARTIAL / PRELIMINARY / D0 / action_gate=blocked`, `chosen_option_id=null`, ни один option не выбран. Исправление отчётной трассировки и плана эксперимента само по себе не квалифицирует физическое решение; Stage 5 остаётся PENDING/BLOCKED до отдельного решения владельца.
+- **Повторная проверка 04.12.2026:** исправленный пакет `EH-LIVE-004-review-package-2026-12-04-r2.zip` (size `28,394,828`, SHA-256 `A628C2C2222EC0AD8D85DF00CDEE65C16427823C51C9410CF335ABEB63B2FC17`, Git blob `3f58841e7f04dade956b3d420dc23b4a75d1720a`) независимо проверен. `EH-TASK-001 = ACCEPTED` только в части archive correction/integrity; это не содержательная приёмка и не Stage 4 pass.
 
 ### EH-GAP-005 — Неоднозначность критерия квалификации Stage 4
 
@@ -127,16 +129,16 @@
 - **Последствие:** архив может получить `structural_status=PASS` при неверной межартефактной трассировке; стабильный ID может указывать на разные вопросы в разных файлах.
 - **Root cause:** подтверждённая неполнота cross-artifact validation contract; точные правила полного соответствия Coverage ↔ Claim ↔ Evidence ↔ Source требуют отдельной фиксации.
 - **Ответственные:** Architect — определить contract и acceptance; Coder — исправление только после отдельного task ID. Не включать в EH-TASK-001 rework.
-- **Порядок:** не запускать параллельно с EH-TASK-001; EH-GAP-001 / EH-TASK-002 остаётся ранее поставленной следующей узкой задачей. После него решить приоритет отдельного validator task.
+- **Порядок:** EH-TASK-001/архивная correction закрыта; EH-TASK-002 реализован и ожидает независимого review. EH-GAP-002 остаётся `CANDIDATE`; не запускать Stage 5.
 
 ## 8. Задания и очередь
 
 | ID | Task file | Gap IDs | Ответственный | Статус | Порядок |
 |---|---|---|---|---|---|
-| EH-TASK-001 | [EH-LIVE-004-TECHNICAL-REVISION.md](tasks/EH-LIVE-004-TECHNICAL-REVISION.md) | EH-GAP-002, EH-GAP-004 | Coder | REWORK_REQUIRED — audit completed 04.12.2026 | Current |
-| EH-TASK-002 | Будет создан после EH-TASK-001 | EH-GAP-001 | Coder | QUEUED — не запускать параллельно | Next |
+| EH-TASK-001 | [EH-LIVE-004-TECHNICAL-REVISION.md](tasks/EH-LIVE-004-TECHNICAL-REVISION.md) | EH-GAP-002, EH-GAP-004 | Coder | ACCEPTED — archive correction/integrity only, 04.12.2026; content/Stage 4 not accepted | Closed for integrity |
+| EH-TASK-002 | [EH-TASK-002-REVIEW-CHECKS.md](tasks/EH-TASK-002-REVIEW-CHECKS.md) | EH-GAP-001 | Coder | IMPLEMENTED / READY_FOR_INDEPENDENT_REVIEW — targeted 9 tests exit 0; full suite 114 tests has 3 pre-existing failures | Next |
 
-EH-TASK-001: ZIP получен и независимо проверен 04.12.2026. Целостность PASS; содержательная приёмка REWORK_REQUIRED из-за U-ID mismatch, Coverage source/evidence mismatch, locator/metadata errors и незавершённой механической спецификации экспериментального плана. Подробности и критерии исправления находятся в task-файле. Stage 4 остаётся NOT_QUALIFIED; Stage 5 заблокирован.
+EH-TASK-001: corrected package `EH-LIVE-004-review-package-2026-12-04-r2.zip` независимо проверен 04.12.2026; `EH-TASK-001 = ACCEPTED` только в части archive correction/integrity. Содержательная приёмка EH-LIVE-004 не выполнена: U-ID, Coverage source/evidence, locators/metadata и experiment plan остаются в границах task-файла; физические unknowns не разрешены. Stage 4 остаётся NOT_QUALIFIED; EH-LIVE-004 — `PARTIAL / PRELIMINARY / D0 / action_gate=blocked`, `chosen_option_id=null`; Stage 5 заблокирован.
 
 ## 9. История решений
 
