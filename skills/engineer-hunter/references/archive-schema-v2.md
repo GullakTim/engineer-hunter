@@ -8,6 +8,16 @@ Schema 2.1 is opt-in: `manifest.json.schema_version = "2.1"`. The validator also
 
 `raw/inputs/` contains immutable owner inputs. `reviews/` contains one JSON review per VERIFIED claim. `brief/revisions/`, `impacts/`, `analysis/`, and `logs/` are optional unless referenced.
 
+## Claim Review (schema 2.1)
+
+For every `VERIFIED` claim, `reviews/<claim-id>.json` and `claims.jsonl.verification` must each contain a non-empty `checks` object whose key set is exactly:
+
+`source_reopened`, `exact_locator_checked`, `scope_version_checked`, `quote_or_observation_matches`, `counter_evidence_search`, `numbers_units_rechecked`.
+
+Every value must be the JSON boolean `true`. A missing key, any extra key, `false`, `null`, a string, number, array or object is rejected.
+
+`review.checks` and `verification.checks` must agree key-for-key and value-for-value. The review must also identify the same `claim_id`, `claim_statement`, `claim_scope` and `evidence_ids`; the same `reviewer_id`; `reviewer_session_id` must equal `review_session_id`; and `reviewer_mode=internal_reviewer`, `reviewer_relationship=internal`, `execution_mode` and `checked_at` must agree with the verification record. These exact-set rules apply to schema 2.1; legacy schema 1.0 and 2.0 archive shapes continue through their prior validation paths.
+
 ## Brief v2
 
 Required top-level fields: `schema_version`, `brief_version`, `research_id`, `created_at`, `updated_at`, `story_raw`, `owner_inputs`, `need_statement`, `target`, `objective`, `fields`, `constraints`, `success_criteria`, `risk`, `thresholds`, `status`.

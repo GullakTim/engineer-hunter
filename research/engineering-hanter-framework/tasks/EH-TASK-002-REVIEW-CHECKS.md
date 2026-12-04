@@ -36,22 +36,24 @@
 
 ## Реализация
 
-- `skills/engineer-hunter/scripts/protocol_v2.py`: добавлен `REQUIRED_REVIEW_CHECKS`; `validate_claim_review` принимает `schema_version`; для schema 2.1 вызывается `validate_schema_2_1_claim_review`, который проверяет оба набора checks, их идентичность и согласованность Claim ↔ review artifact. `validate_claims` передаёт версию схемы из manifest.
+- `skills/engineer-hunter/scripts/protocol_v2.py`: добавлен `REQUIRED_REVIEW_CHECKS`; `validate_claim_review` принимает `schema_version`; для schema 2.1 вызывается `validate_schema_2_1_claim_review`, который требует точного равенства множества ключей каждого checks-объекта и `REQUIRED_REVIEW_CHECKS`, проверяет boolean `true`, идентичность checks и согласованность Claim ↔ review artifact. `validate_claims` передаёт версию схемы из manifest.
 - `skills/engineer-hunter/tests/_v2_fixture.py`: synthetic schema 2.1 archive приведён к валидному контракту — шесть boolean checks в Claim verification и review, а также согласованные поля review.
 - `skills/engineer-hunter/tests/test_review_checks.py`: новые регрессии EH-GAP-001.
 - `skills/engineer-hunter/tests/test_validate_research.py`: явная регрессия неизменности legacy schema 1.0: при удалении двух новых canonical checks старый контракт по-прежнему даёт PASS.
 - `skills/engineer-hunter/tests/test_review_checks.py`: отдельная регрессия schema 2.0 — старые структурированные checks и отсутствие `verification.checks` по-прежнему дают PASS, то есть canonical-контракт не применяется задним числом.
+- `skills/engineer-hunter/references/archive-schema-v2.md`: нормативный раздел Claim Review для schema 2.1.
 
 ## Регрессионное покрытие
 
 1. Валидный набор из шести `true` принимается для всех VERIFIED claims synthetic fixture.
 2. Пустой `{}`, `[]`, `null` и отсутствующий `checks` блокируются с обеих сторон — review artifact и Claim verification.
 3. Каждый из шести ключей обязателен; удаление любого ключа блокирует gate.
-4. `false`, `null`, строка, число, `0`, список и объект вместо `true` блокируются; проверяется и несовпадение с Claim.
-5. Проверяются mismatch для claim ID, statement, scope, evidence IDs, reviewer ID/session, relationship, execution mode, timestamp и checks, причём в обе стороны Claim/review.
-6. Существующие валидные VERIFIED claims synthetic fixture продолжают проходить.
-7. Legacy schema 1.0 с прежними четырьмя checks остаётся поведенчески неизменной.
-8. Schema 2.0 со старым структурированным review и без `verification.checks` остаётся поведенчески неизменной.
+4. `false`, `null`, строка, число, `0`, `{}` и непустой JSON-объект вместо `true` блокируются; проверяется и несовпадение с Claim.
+5. Одинаковый лишний ключ в обоих checks-объектах блокируется; лишний ключ только с одной стороны также блокируется; набор ключей должен быть ровно шесть canonical.
+6. Проверяются mismatch для claim ID, statement, scope, evidence IDs, reviewer ID/session, relationship, execution mode, timestamp и checks, причём в обе стороны Claim/review.
+7. Существующие валидные VERIFIED claims synthetic fixture продолжают проходить.
+8. Legacy schema 1.0 с прежними четырьмя checks остаётся поведенчески неизменной.
+9. Schema 2.0 со старым структурированным review и без `verification.checks` остаётся поведенчески неизменной.
 
 ## Фактические проверки
 
@@ -59,13 +61,16 @@
 
 ```text
 python -m unittest -v skills/engineer-hunter/tests/test_review_checks.py
-# exit 0; Ran 9 tests; OK
+# exit 0; Ran 11 tests; OK
 
 python skills/engineer-hunter/tests/test_validate_research.py ResearchValidatorTests.test_legacy_schema_1_0_keeps_its_prior_check_contract
 # exit 0; Ran 1 test; OK
 
+python skills/engineer-hunter/tests/test_review_checks.py ClaimReviewChecksTests.test_schema_2_0_legacy_review_checks_are_unchanged
+# exit 0; Ran 1 test; OK
+
 python -m unittest discover -s skills/engineer-hunter/tests -v
-# exit 1; Ran 114 tests; FAILED (failures=3)
+# exit 1; Ran 116 tests; FAILED (failures=3)
 
 python -m py_compile skills/engineer-hunter/scripts/protocol_v2.py skills/engineer-hunter/tests/_v2_fixture.py skills/engineer-hunter/tests/test_review_checks.py skills/engineer-hunter/tests/test_validate_research.py
 # exit 0

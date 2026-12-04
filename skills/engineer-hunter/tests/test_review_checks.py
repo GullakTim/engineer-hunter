@@ -110,9 +110,42 @@ class ClaimReviewChecksTests(unittest.TestCase):
                 self.assertTrue(any(f"review.checks.{name} is required" in error for error in result["errors"]), (name, result["errors"]))
                 self.assertTrue(any(f"verification.checks.{name} is required" in error for error in result["errors"]), (name, result["errors"]))
 
+    def test_extra_check_blocks_when_present_on_both_sides(self):
+        root = self.make_archive()
+        claims = load_claims(root)
+        review = load_json(self.review_path(root))
+        claims[0]["verification"]["checks"]["extra_check"] = True
+        review["checks"]["extra_check"] = True
+        dump_claims(root, claims)
+        dump_json(self.review_path(root), review)
+        refresh_manifest(root)
+        result = validate_archive(root)
+        self.assertEqual(result["final_gate"], "BLOCKED", result["errors"])
+        for field in ("review.checks", "verification.checks"):
+            self.assertTrue(any(f"{field}.extra_check is not a canonical check" in error for error in result["errors"]), (field, result["errors"]))
+            self.assertTrue(any(f"{field} must contain exactly the six canonical checks" in error for error in result["errors"]), (field, result["errors"]))
+
+    def test_extra_check_blocks_when_present_on_one_side(self):
+        for side in ("review", "claim"):
+            with self.subTest(side=side):
+                root = self.make_archive()
+                claims = load_claims(root)
+                review = load_json(self.review_path(root))
+                if side == "review":
+                    review["checks"]["extra_check"] = True
+                    dump_json(self.review_path(root), review)
+                else:
+                    claims[0]["verification"]["checks"]["extra_check"] = True
+                    dump_claims(root, claims)
+                refresh_manifest(root)
+                result = validate_archive(root)
+                self.assertEqual(result["final_gate"], "BLOCKED", (side, result["errors"]))
+                misplaced = "review.checks" if side == "review" else "verification.checks"
+                self.assertTrue(any(f"{misplaced}.extra_check is not a canonical check" in error for error in result["errors"]), (side, result["errors"]))
+
     def test_each_check_must_be_exactly_boolean_true(self):
         for name in CANONICAL_CHECKS:
-            for value in (False, None, "true", 1, 0, []):
+            for value in (False, None, "true", 1, 0, [], {}, {"checked": True}):
                 with self.subTest(check=name, value=value):
                     root = self.make_archive()
                     review = load_json(self.review_path(root))

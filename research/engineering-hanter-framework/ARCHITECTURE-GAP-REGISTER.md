@@ -77,7 +77,7 @@
 - **Следующий шаг:** EH-TASK-002 реализован в `protocol_v2.py`; независимый архитектурный review должен проверить diff, targeted/full evidence и сохранение legacy 1.0/2.0. До приёмки EH-GAP-001 не закрыт.
 - **Acceptance:** обязательные ключи определены контрактом; отсутствующий ключ, пустой dict, false/null/не boolean и mismatch между Claim/review artifact блокируются; валидный набор проходит; регрессия подтверждает закрытие прежнего обхода. Legacy не менять без обоснования.
 - **Уже проверено:** наличие обхода и слой. Не повторять его доказательство; проверить исправление.
-- **Реализация EH-TASK-002 (04.12.2026):** для schema 2.1 обязательны шесть canonical checks, каждый ровно `true`; пустой/non-dict `review.checks` и `verification.checks`, отсутствие ключа, `false`/`null`/строки/числа, а также mismatch Claim ↔ review блокируются. Targeted regressions: 9 tests, exit 0; legacy 1.0 regression: 1 test, exit 0. Schema 2.0 сохраняет прежнее поведение. Независимый review ещё не выполнен.
+- **Реализация EH-TASK-002 (04.12.2026):** для schema 2.1 множество ключей каждого checks-объекта должно быть ровно равно шести canonical checks, каждый ровно `true`; пустой/non-dict `review.checks` и `verification.checks`, отсутствующие и лишние ключи, `false`/`null`/строки/числа/объекты, а также mismatch Claim ↔ review блокируются. Targeted regressions: 11 tests, exit 0; legacy 1.0 regression: 1 test, exit 0. Schema 2.0 сохраняет прежнее поведение. Независимый review ещё не выполнен.
 
 ### EH-GAP-002 — Происхождение и применимость количественных инженерных критериев
 - **Статус:** `CANDIDATE`; **приоритет:** P1 для инженерной достоверности; перенос в Core не принят.
@@ -136,7 +136,7 @@
 | ID | Task file | Gap IDs | Ответственный | Статус | Порядок |
 |---|---|---|---|---|---|
 | EH-TASK-001 | [EH-LIVE-004-TECHNICAL-REVISION.md](tasks/EH-LIVE-004-TECHNICAL-REVISION.md) | EH-GAP-002, EH-GAP-004 | Coder | ACCEPTED — archive correction/integrity only, 04.12.2026; content/Stage 4 not accepted | Closed for integrity |
-| EH-TASK-002 | [EH-TASK-002-REVIEW-CHECKS.md](tasks/EH-TASK-002-REVIEW-CHECKS.md) | EH-GAP-001 | Coder | IMPLEMENTED / READY_FOR_INDEPENDENT_REVIEW — targeted 9 tests exit 0; full suite 114 tests has 3 pre-existing failures | Next |
+| EH-TASK-002 | [EH-TASK-002-REVIEW-CHECKS.md](tasks/EH-TASK-002-REVIEW-CHECKS.md) | EH-GAP-001 | Coder | IMPLEMENTED / READY_FOR_INDEPENDENT_REVIEW — targeted 11 tests exit 0; full suite 116 tests has 3 pre-existing failures | Next |
 
 EH-TASK-001: corrected package `EH-LIVE-004-review-package-2026-12-04-r2.zip` независимо проверен 04.12.2026; `EH-TASK-001 = ACCEPTED` только в части archive correction/integrity. Содержательная приёмка EH-LIVE-004 не выполнена: U-ID, Coverage source/evidence, locators/metadata и experiment plan остаются в границах task-файла; физические unknowns не разрешены. Stage 4 остаётся NOT_QUALIFIED; EH-LIVE-004 — `PARTIAL / PRELIMINARY / D0 / action_gate=blocked`, `chosen_option_id=null`; Stage 5 заблокирован.
 

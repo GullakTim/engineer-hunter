@@ -554,11 +554,17 @@ def validate_schema_2_1_claim_review(claim: dict, review: dict, checks, label: s
         if not isinstance(value, dict) or not value:
             report.error(f'{label}: {field} is required')
             return
+        expected = set(REQUIRED_REVIEW_CHECKS)
+        actual = set(value)
+        if actual != expected:
+            report.error(f'{label}: {field} must contain exactly the six canonical checks')
         for name in REQUIRED_REVIEW_CHECKS:
             if name not in value:
                 report.error(f'{label}: {field}.{name} is required')
             elif value.get(name) is not True:
                 report.error(f'{label}: {field}.{name} must be boolean true')
+        for name in sorted(actual - expected):
+            report.error(f'{label}: {field}.{name} is not a canonical check')
 
     check_required_checks(checks, 'review.checks')
     check_required_checks(claim_checks, 'verification.checks')
