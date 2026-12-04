@@ -87,7 +87,8 @@
 - **Ответственные:** Architect — внешняя/архитектурная проверка; Coder — ревизия пилота.
 - **Текущий результат Кодера:** создан пакет `EH-LIVE-004-review-package-2026-12-03.zip`, SHA-256 `B85E78D384DEB9095E5F3D6711BF2A7884E204DCEAA63769F08AE98942EEB56B`; сообщается CRC OK, 107 записей SHA256SUMS, 0 mismatches. Эти свойства не проверены без самого ZIP.
 - **Ограничение diff:** исходный baseline payload не сохранён; `DIFF.patch` заявлен как структурированный diff по SHA-256 и содержательным изменениям, не byte-exact patch.
-- **Следующий шаг:** получить ZIP и независимо проверить его; затем открыть `technical-criteria-review.md` и `framework-gap-quantitative-criteria.md`.
+- **Независимый аудит 04.12.2026:** фактический архив целостен; технические источники и количественная классификация в основном ограничены корректно, но experiment plan имеет незакрытые вопросы по P_control, механике Series B, контролям, load cell и статистическим триггерам. Эти замечания требуют rework EH-TASK-001; они не доказывают автоматически Core gap.
+- **Следующий шаг:** завершить rework EH-TASK-001, затем отдельно определить, является ли provenance/applicability numeric criteria Core contract, domain method или модельной ошибкой. Не менять Architecture/Skill/validator в EH-TASK-001.
 - **Acceptance:** каждое число классифицировано и ограничено по применимости; unsupported значения не выглядят нормами; axial withdrawal и hinge durability разделены; схемы не меняются без отдельного решения; root cause определяется только после чтения фактических файлов.
 
 ### EH-GAP-003 — EH-LIVE-003 ошибочно считался cross-domain Stage 4
@@ -97,14 +98,14 @@
 - **Reopen:** только при новых доказательствах, меняющих класс задачи или исходный референс.
 
 ### EH-GAP-004 — Независимая квалификация EH-LIVE-004
-- **Статус:** `REPORTED_NOT_QUALIFIED_FOR_STAGE4 / READY_FOR_INDEPENDENT_REVIEW`; **приоритет:** P1, gate перед Stage 5.
-- **Источник:** итоговая сводка Кодера/владельца от 03.12.2026; ZIP заявлен, но его байты не приложены в текущий чат и не присутствуют в remote branch.
+- **Статус:** `INDEPENDENT_REVIEW_COMPLETED / EH-TASK-001 REWORK_REQUIRED`; **приоритет:** P1, gate перед Stage 5.
+- **Источник:** отчёт Кодера от 03.12.2026 и фактический ZIP, полученный архитектором 04.12.2026; SHA-256 и внутренние контрольные суммы перепроверены.
 - **Заявлено:** bounded reference-first способность локализовать визуально наблюдаемый отказ и построить диагностику. Итог пилота — structural PASS, final PARTIAL, decision PRELIMINARY, action blocked, D0, chosen_option_id=null; 0 VERIFIED, 40 PARTIALLY_VERIFIED, 3 UNVERIFIED. 28 claims, по сообщению Кодера, имели только same-agent adversarial_second_pass; независимого fresh-context/external review нет.
 - **Решение текущей версии отчёта:** Stage 4 прямо не принят: материал, толщина, локальная прочность и применимый критерий ремонта остаются критическими неизвестными; физического эксперимента и независимого review нет. Это уточняет/заменяет более раннюю формулировку `QUALIFIED (bounded)`: она относится к ограниченной визуальной способности, а не к прохождению Stage 4.
-- **Ограничение аудита:** отчёт и SHA ZIP сообщены владельцем; фактический архив, checksum list, DIFF.patch и manifest ещё не проверены архитектором.
+- **Результат независимой проверки 04.12.2026:** ZIP SHA-256 совпал, CRC PASS, 107 записей SHA256SUMS проверены без mismatch; 99 manifest artifacts совпали по пути/размеру/hash. Обнаружены несоответствия U-008…U-012 и duplicate U-015 между report.md и unknowns.jsonl, cross-reference mismatch в coverage.json (прямой пример Q-009 → E-038…E-041/S-010 при source_ids S-005/S-006/S-007), неверный FPL PDF locator, несогласованные README/manifest schema labels и замечания к experiment plan. Полный список и rework criteria — в EH-TASK-001.
 - **Ответственные:** Architect — независимый аудит; Coder — предоставить полный ZIP/исходный пакет и ответить на замечания.
-- **Следующий шаг:** получить архив в чат/доступное рабочее пространство и провести независимый аудит содержимого и численных критериев.
-- **Gate:** Stage 4 = NOT_QUALIFIED по отчёту Кодера; Stage 5 остаётся PENDING до отдельного решения владельца после независимой проверки.
+- **Следующий шаг:** Coder выполняет только перечисленный в EH-TASK-001 artifact rework без повторного пилота; Architect повторно проверяет ZIP и содержание.
+- **Gate:** Stage 4 остаётся NOT_QUALIFIED. Исправление отчётной трассировки и плана эксперимента само по себе не квалифицирует физическое решение; Stage 5 остаётся PENDING/BLOCKED до отдельного решения владельца.
 
 ### EH-GAP-005 — Неоднозначность критерия квалификации Stage 4
 
@@ -118,14 +119,24 @@
 - **Решение до уточнения:** сохранять текущую оценку EH-LIVE-004 `NOT_QUALIFIED` как заявленную итоговым отчётом; Stage 5 не начинать.
 - **Coder task:** пока не назначать — это сначала вопрос Roadmap/owner decision, а не подтверждённый кодовый дефект.
 
+### EH-GAP-006 — Валидатор не гарантирует межреестровую трассировку Coverage
+- **Статус:** `CONFIRMED / UNDER_REVIEW`; **приоритет:** P1 для доказательной целостности.
+- **Слой:** Core validator / cross-artifact integrity.
+- **Наблюдение:** в архиве EH-LIVE-004 Q-009 связывает E-038…E-041, каждый из которых относится к S-010, но `coverage.questions[Q-009].source_ids` содержит S-005/S-006/S-007 и не содержит S-010. Аналогично выявлены другие неполные/лишние связи в Q-006/Q-008/Q-011/Q-012. Отдельно report.md присваивает U-008…U-012 смыслы, отличающиеся от canonical unknowns.jsonl.
+- **Кодовое подтверждение:** актуальный `skills/engineer-hunter/scripts/protocol_v2.py::validate_coverage` проверяет формат/префикс ID через `require_ids`, но не разрешает coverage source/evidence/claim IDs против фактических реестров и не сверяет source_ids с источниками перечисленных evidence. `validate_unknowns` также не обеспечивает синхронизацию canonical Unknown IDs с их представлением в Markdown report.
+- **Последствие:** архив может получить `structural_status=PASS` при неверной межартефактной трассировке; стабильный ID может указывать на разные вопросы в разных файлах.
+- **Root cause:** подтверждённая неполнота cross-artifact validation contract; точные правила полного соответствия Coverage ↔ Claim ↔ Evidence ↔ Source требуют отдельной фиксации.
+- **Ответственные:** Architect — определить contract и acceptance; Coder — исправление только после отдельного task ID. Не включать в EH-TASK-001 rework.
+- **Порядок:** не запускать параллельно с EH-TASK-001; EH-GAP-001 / EH-TASK-002 остаётся ранее поставленной следующей узкой задачей. После него решить приоритет отдельного validator task.
+
 ## 8. Задания и очередь
 
 | ID | Task file | Gap IDs | Ответственный | Статус | Порядок |
 |---|---|---|---|---|---|
-| EH-TASK-001 | [EH-LIVE-004-TECHNICAL-REVISION.md](tasks/EH-LIVE-004-TECHNICAL-REVISION.md) | EH-GAP-002, EH-GAP-004 | Coder | READY_FOR_INDEPENDENT_REVIEW / PARTIAL | Current |
+| EH-TASK-001 | [EH-LIVE-004-TECHNICAL-REVISION.md](tasks/EH-LIVE-004-TECHNICAL-REVISION.md) | EH-GAP-002, EH-GAP-004 | Coder | REWORK_REQUIRED — audit completed 04.12.2026 | Current |
 | EH-TASK-002 | Будет создан после EH-TASK-001 | EH-GAP-001 | Coder | QUEUED — не запускать параллельно | Next |
 
-EH-TASK-001: Кодер сообщил о завершении ревизии и подготовке пакета; независимая проверка не выполнена, поэтому задача не ACCEPTED. ZIP SHA-256 и checksum results — пока только сообщённые значения.
+EH-TASK-001: ZIP получен и независимо проверен 04.12.2026. Целостность PASS; содержательная приёмка REWORK_REQUIRED из-за U-ID mismatch, Coverage source/evidence mismatch, locator/metadata errors и незавершённой механической спецификации экспериментального плана. Подробности и критерии исправления находятся в task-файле. Stage 4 остаётся NOT_QUALIFIED; Stage 5 заблокирован.
 
 ## 9. История решений
 
