@@ -87,7 +87,7 @@ Only `delegation.level=D1` with `scope=choose_model` can justify `chosen_option_
 
 For schema 2.1, schema 2.2, and legacy 2.0 archives, a `decision_relevant` claim in regime E2 may be `VERIFIED` only after a genuinely fresh-context or subagent review (`reviews/<claim-id>.json`). An ordinary adversarial second pass is not enough for this stricter gate; if that review is unavailable, keep the claim `PARTIALLY_VERIFIED` and keep the decision `PRELIMINARY`.
 
-Schema 2.2 additionally requires exactly six canonical checks in both `claims.jsonl.verification.checks` and `reviews/<claim-id>.json.checks`: `source_reopened`, `exact_locator_checked`, `scope_version_checked`, `quote_or_observation_matches`, `counter_evidence_search`, `numbers_units_rechecked`. Every value must be JSON boolean `true`; missing, extra, false, null, string, number, array or object values block the gate. Schema 2.1 keeps its prior review path and is not migrated to this stricter shape.
+Schema 2.2 additionally requires exactly six canonical checks in both `claims.jsonl.verification.checks` and `reviews/<claim-id>.json.checks`: `source_reopened`, `exact_locator_checked`, `scope_version_checked`, `quote_or_observation_matches`, `counter_evidence_search`, `numbers_units_rechecked`. Every value must be JSON boolean `true`; missing, extra, false, null, string, number, array or object values block the gate. Schema 2.1 keeps its prior review path and is not migrated to this stricter shape. Independently of the review contract, `manifest.json`, `brief.json`, `coverage.json`, `options.json`, and `decision.json` must all declare the same `schema_version`; mixed labels are rejected and `BLOCKED`.
 
 ## Decision and action gate
 

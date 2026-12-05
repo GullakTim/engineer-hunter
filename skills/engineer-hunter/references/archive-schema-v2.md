@@ -1,6 +1,6 @@
 # Archive schema 2.2 (P2 pilot)
 
-Schema 2.2 is current: new archives set `schema_version = "2.2"` in `manifest.json`, `brief.json`, `coverage.json`, `options.json`, and `decision.json`. The validator also accepts historical schema 2.1 and legacy 2.0 archives without migration; both route to `scripts/protocol_v2.py`. Legacy schema 1.0 remains read-only under `references/archive-schema.md`. Historical archives are not rewritten to 2.2.
+Schema 2.2 is current: new archives set `schema_version = "2.2"` in `manifest.json`, `brief.json`, `coverage.json`, `options.json`, and `decision.json`. Those five values must match exactly for schema 2.0, 2.1 and 2.2; a mixed-label archive is `BLOCKED` before any gate. The validator also accepts historical schema 2.1 and legacy 2.0 archives without migration; both route to `scripts/protocol_v2.py`. Legacy schema 1.0 remains read-only under `references/archive-schema.md`. Historical archives are not rewritten to 2.2.
 
 ## Required root files
 

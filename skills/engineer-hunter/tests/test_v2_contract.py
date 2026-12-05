@@ -511,11 +511,7 @@ class V2ContractTests(unittest.TestCase):
             )
 
     def test_owner_input_accepts_legacy_schema_2_0(self):
-        for name in ('brief.json', 'manifest.json'):
-            path = self.root / name
-            value = load(path)
-            value['schema_version'] = '2.0'
-            dump(path, value)
+        self.set_schema("2.0")
         result = owner_input.record_owner_input(self.root, input_id='IN-002', kind='owner_answer', raw_text='Legacy schema remains writable.')
         self.assertEqual(result['status'], 'appended')
 

@@ -23,6 +23,13 @@ CANONICAL_CHECKS = (
     "numbers_units_rechecked",
 )
 MISSING = "<missing>"
+ARCHIVE_SCHEMA_FILES = (
+    "manifest.json",
+    "brief.json",
+    "coverage.json",
+    "options.json",
+    "decision.json",
+)
 
 
 def load_json(path):
@@ -51,6 +58,13 @@ class ClaimReviewChecksTests(unittest.TestCase):
 
     def review_path(self, root, claim_id="C-001"):
         return root / "reviews" / (claim_id + ".json")
+
+    def set_versions(self, root, schema_version):
+        for name in ARCHIVE_SCHEMA_FILES:
+            path = root / name
+            value = load_json(path)
+            value["schema_version"] = schema_version
+            dump_json(path, value)
 
     def test_valid_six_true_checks_pass_for_all_verified_claims(self):
         root = self.make_archive()
@@ -248,9 +262,7 @@ class ClaimReviewChecksTests(unittest.TestCase):
 
     def test_schema_2_0_legacy_review_checks_are_unchanged(self):
         root = self.make_archive()
-        manifest = load_json(root / "manifest.json")
-        manifest["schema_version"] = "2.0"
-        dump_json(root / "manifest.json", manifest)
+        self.set_versions(root, "2.0")
         claims = load_claims(root)
         claims[0]["verification"].pop("checks", None)
         dump_claims(root, claims)
@@ -269,9 +281,7 @@ class ClaimReviewChecksTests(unittest.TestCase):
 
     def test_schema_2_1_legacy_review_shape_is_unchanged(self):
         root = self.make_archive()
-        manifest = load_json(root / "manifest.json")
-        manifest["schema_version"] = "2.1"
-        dump_json(root / "manifest.json", manifest)
+        self.set_versions(root, "2.1")
         claims = load_claims(root)
         claims[0]["verification"].pop("checks", None)
         claims[0]["verification"].pop("review_session_id", None)
@@ -324,6 +334,81 @@ class ClaimReviewChecksTests(unittest.TestCase):
         self.assertTrue(any("verification.checks is required" in error for error in result["errors"]), result["errors"])
         self.assertTrue(any("review.checks.locator_matches is not a canonical check" in error for error in result["errors"]), result["errors"])
 
+    def test_manifest_2_1_with_2_2_artifacts_is_blocked(self):
+        root = self.make_archive()
+        manifest = load_json(root / "manifest.json")
+        manifest["schema_version"] = "2.1"
+        dump_json(root / "manifest.json", manifest)
+        refresh_manifest(root)
+        result = validate_archive(root)
+        self.assertEqual(result["schema_version"], "2.1")
+        self.assertEqual(result["final_gate"], "BLOCKED", result["errors"])
+        for name in ARCHIVE_SCHEMA_FILES[1:]:
+            expected = f"{name}.schema_version must match manifest.schema_version '2.1' (got '2.2')"
+            self.assertTrue(any(expected in error for error in result["errors"]), (name, result["errors"]))
+
+    def test_manifest_2_0_with_2_2_artifacts_is_blocked(self):
+        root = self.make_archive()
+        manifest = load_json(root / "manifest.json")
+        manifest["schema_version"] = "2.0"
+        dump_json(root / "manifest.json", manifest)
+        refresh_manifest(root)
+        result = validate_archive(root)
+        self.assertEqual(result["schema_version"], "2.0")
+        self.assertEqual(result["final_gate"], "BLOCKED", result["errors"])
+        for name in ARCHIVE_SCHEMA_FILES[1:]:
+            expected = f"{name}.schema_version must match manifest.schema_version '2.0' (got '2.2')"
+            self.assertTrue(any(expected in error for error in result["errors"]), (name, result["errors"]))
+
+    def test_each_root_artifact_must_match_manifest_2_2(self):
+        for name in ARCHIVE_SCHEMA_FILES[1:]:
+            with self.subTest(artifact=name):
+                root = self.make_archive()
+                artifact = load_json(root / name)
+                artifact["schema_version"] = "2.1"
+                dump_json(root / name, artifact)
+                refresh_manifest(root)
+                result = validate_archive(root)
+                self.assertEqual(result["schema_version"], "2.2")
+                self.assertEqual(result["final_gate"], "BLOCKED", (name, result["errors"]))
+                expected = f"{name}.schema_version must match manifest.schema_version '2.2' (got '2.1')"
+                version_errors = [
+                    error for error in result["errors"]
+                    if ".schema_version must match manifest.schema_version " in error
+                ]
+                self.assertEqual(version_errors, [expected], (name, result["errors"]))
+
+    def test_manifest_2_1_cannot_disable_strict_review_with_legacy_shape(self):
+        root = self.make_archive()
+        claims = load_claims(root)
+        claims[0]["verification"].pop("checks", None)
+        claims[0]["verification"].pop("review_session_id", None)
+        claims[0]["verification"].pop("checked_at", None)
+        dump_claims(root, claims)
+        review = load_json(self.review_path(root))
+        review.pop("reviewer_session_id", None)
+        review.pop("checked_at", None)
+        review["checks"] = {
+            "source_reopened": True,
+            "locator_matches": True,
+            "quote_accurate": True,
+            "numbers_units_rechecked": False,
+            "scope_checked": True,
+            "counter_evidence_searched": True,
+            "claim_strength_preserved": True,
+        }
+        dump_json(self.review_path(root), review)
+        manifest = load_json(root / "manifest.json")
+        manifest["schema_version"] = "2.1"
+        dump_json(root / "manifest.json", manifest)
+        refresh_manifest(root)
+        result = validate_archive(root)
+        self.assertEqual(result["schema_version"], "2.1")
+        self.assertEqual(result["final_gate"], "BLOCKED", result["errors"])
+        for name in ARCHIVE_SCHEMA_FILES[1:]:
+            expected = f"{name}.schema_version must match manifest.schema_version '2.1' (got '2.2')"
+            self.assertTrue(any(expected in error for error in result["errors"]), (name, result["errors"]))
+
     def test_real_schema_2_1_archives_keep_their_prior_results(self):
         expected = {
             "EH-LIVE-002": {
@@ -360,6 +445,8 @@ class ClaimReviewChecksTests(unittest.TestCase):
         }
         for archive, fields in expected.items():
             with self.subTest(archive=archive):
+                for name in ARCHIVE_SCHEMA_FILES:
+                    self.assertEqual(load_json(ROOT / "pilots" / archive / name)["schema_version"], "2.1", (archive, name))
                 result = validate_archive(ROOT / "pilots" / archive)
                 self.assertEqual(result["schema_version"], "2.1")
                 for field, value in fields.items():

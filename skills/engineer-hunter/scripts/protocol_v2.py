@@ -829,6 +829,31 @@ def validate_manifest_timeline(manifest, sources, report):
                 report.error(f'sources.{source_id}.captured_at is outside the reconnaissance window')
 
 
+def validate_schema_versions(manifest, brief, coverage, options, decision, report):
+    """Require every root artifact to declare the manifest's schema version.
+
+    The manifest selects the contract, but a mixed archive must not be able to
+    downgrade the contract by relabelling only the manifest. Schema identity is
+    therefore checked across all five root P2 objects before any gate runs.
+    """
+    manifest_version = manifest.get('schema_version')
+    if manifest_version not in SUPPORTED_SCHEMA_VERSIONS:
+        return
+    documents = (
+        ('brief.json', brief),
+        ('coverage.json', coverage),
+        ('options.json', options),
+        ('decision.json', decision),
+    )
+    for name, document in documents:
+        declared = document.get('schema_version')
+        if declared != manifest_version:
+            report.error(
+                f'{name}.schema_version must match manifest.schema_version '
+                f'{manifest_version!r} (got {declared!r})'
+            )
+
+
 def validate_v2(root: Path):
     report = Report()
     if not root.is_dir():
@@ -846,6 +871,7 @@ def validate_v2(root: Path):
     tool_preflight = read_json(root, 'tool-preflight.json', report)
     if not all(isinstance(x, dict) for x in (manifest, brief, coverage, options, decision, tool_preflight)):
         return _result(report, 'BLOCKED', manifest=manifest or {})
+    validate_schema_versions(manifest, brief, coverage, options, decision, report)
     sources = read_jsonl(root, 'sources.jsonl', report)
     evidence = read_jsonl(root, 'evidence.jsonl', report)
     claims = read_jsonl(root, 'claims.jsonl', report)
