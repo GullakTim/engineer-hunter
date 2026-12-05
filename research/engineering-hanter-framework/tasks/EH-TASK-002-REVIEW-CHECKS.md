@@ -127,7 +127,7 @@ git diff --check
 # exit 0
 ```
 
-Три failures полного suite — pre-existing относительно EH-TASK-002; на baseline `ae707a8` до изменений было `Ran 104 tests`, `FAILED (failures=3)` с теми же именами:
+Три failures полного suite: по отчёту Кодера, на baseline `ae707a8` до изменений было `Ran 104 tests`, `FAILED (failures=3)` с теми же именами. Сырые baseline stdout/stderr/tracebacks к задаче не приложены, поэтому статус этих отказов как pre-existing здесь не считается независимо воспроизведённым:
 
 - `test_live_run_is_structurally_valid_but_not_verified`;
 - `test_migrated_canonical_copy_keeps_original_recommendation`;
