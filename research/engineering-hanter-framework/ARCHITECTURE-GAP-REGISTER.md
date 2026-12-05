@@ -1,8 +1,8 @@
 # Engineering-Hanter-Framework — единый реестр пробелов, решений и заданий
 
-**Версия:** 1.0 · **Обновлено:** 4 декабря 2026 года
+**Версия:** 1.1 · **Обновлено:** 5 декабря 2026 года
 **Статус:** обязательная долговременная память об открытых/закрытых пробелах, решениях, ответственных, заданиях и доказательствах.
-**База:** `b865ff0a60dba9bdecc04abea67806c2977f34fa` · **Ветка:** `feature/p2-first-vertical-slice`.
+**Последняя проверенная кодовая точка:** `b9cbd310eab1ac78f3a6b8503f707c18276ffd1b` · **Ветка:** `feature/p2-first-vertical-slice`. Эта ревизия реестра — documentation sync после принятого кодового commit.
 
 ## 1. GitHub — канонический источник истины
 
@@ -68,16 +68,15 @@
 ## 7. Текущие пробелы
 
 ### EH-GAP-001 — Валидатор Review допускает пустой checks
-- **Статус:** `IMPLEMENTED / INTERNAL_REVIEW_PASS / READY_FOR_INDEPENDENT_REVIEW`; **приоритет:** P1.
+- **Статус:** `CLOSED_VERIFIED`; **приоритет:** P1 (закрыт 05.12.2026).
 - **Слой:** validator/schema contract.
-- **Доказательство:** `skills/engineer-hunter/scripts/protocol_v2.py`, `validate_claim_review`; пустой `checks: {}` был воспроизведён на одноразовой копии EH-LIVE-003 по отчёту владельца. Код проверяет лишь тип dict; schema 2.1 идёт через `validate_v2`, старый строгий путь schema 1.0 не защищает. Дополнительно подтверждён mixed-label обход: manifest 2.1 при brief/coverage/options/decision 2.2 проходил, потому что версии корневых файлов не сверялись.
-- **Root cause:** подтверждён кодом; воспроизведение передано владельцем; mixed-label bypass воспроизведён и закреплён регрессией.
-- **Последствие:** VERIFIED Claim может содержать формально существующий, но пустой Review.
-- **Ответственные:** Coder — исправление; Architect — постановка/независимая проверка.
-- **Следующий шаг:** EH-TASK-002 переработан: строгий контракт перенесён в schema 2.2, а mixed schema labels блокируются. Внутренний review этого rework — PASS, материальных замечаний нет. Внешний архитектурный review должен проверить diff, targeted/full evidence, блокировку mixed labels, сохранение schema 2.1 на реальных EH-LIVE-002/003 и неизменность legacy 1.0/2.0. До внешней приёмки EH-GAP-001 не закрыт.
-- **Acceptance:** обязательные ключи определены контрактом; отсутствующий ключ, пустой dict, false/null/не boolean и mismatch между Claim/review artifact блокируются; валидный набор проходит; регрессия подтверждает закрытие прежнего обхода. Пять корневых `schema_version` обязаны совпадать с manifest; mixed labels блокируются и не могут отключить strict 2.2. Legacy не менять без обоснования.
-- **Уже проверено:** наличие обхода и слой. Не повторять его доказательство; проверить исправление.
-- **Реализация EH-TASK-002 (04.12.2026, schema 2.2):** для schema 2.2 множество ключей каждого checks-объекта должно быть ровно равно шести canonical checks, каждый ровно `true`; пустой/non-dict `review.checks` и `verification.checks`, отсутствующие и лишние ключи, `false`/`null`/строки/числа/объекты, а также mismatch Claim ↔ review блокируются. Schema 2.1 возвращена к прежнему контракту и принимает исторические структурированные checks; реальные EH-LIVE-002/003 валидируются с прежними gate/counts/warnings/partial reasons (меняется только `validator_version`). Schema 2.0 и 1.0 сохраняют прежнее поведение. Mixed-label защита: `validate_schema_versions` требует точного совпадения `schema_version` в пяти корневых объектах для 2.0/2.1/2.2; расхождение даёт явную ошибку и `BLOCKED`. Targeted regressions: 18 tests, exit 0; contract suite: 65 tests, exit 0; full suite: 126 tests, 3 pre-existing failures. Внутренний review этого rework — PASS, материальных замечаний нет; внешний review ещё не выполнен.
+- **Первоначальный дефект:** для `VERIFIED` Claim существовала возможность формально принять пустой/неполный Review. Дополнительный mixed-label обход позволял заменить только `manifest.schema_version` на 2.1 при четырёх корневых артефактах 2.2 и тем самым отключить strict 2.2 path.
+- **Реализация:** commit [`b9cbd310eab1ac78f3a6b8503f707c18276ffd1b`](https://github.com/GullakTim/engineer-hunter/commit/b9cbd310eab1ac78f3a6b8503f707c18276ffd1b), parent `76d536f6a08393f8cdcd09431e078a7e3a896a50`. Strict Review contract применяется только к schema 2.2: ровно шесть canonical checks в Claim и review artifact, каждое значение — JSON boolean `true`, обе стороны и связанные поля синхронизированы. Schema 2.1 сохраняет исторический Review path.
+- **Версионная целостность:** `validate_schema_versions` требует одинаковую `schema_version` во всех пяти корневых объектах (`manifest`, `brief`, `coverage`, `options`, `decision`) для 2.0/2.1/2.2; любое mixed label блокирует архив до дальнейших gate-проверок. Schema 1.0 остаётся на прежнем read-only пути.
+- **Независимая архитектурная проверка 05.12.2026:** PASS, материальных замечаний нет. Проверены GitHub diff/branch ancestry, функция версии, порядок вызова валидатора, тесты согласованных 2.0/2.1/2.2 и mixed-label регрессии, отсутствие изменений pilot archives и `main`. Branch HEAD на момент проверки — принятый commit b9cbd31.
+- **Проверки по отчёту Кодера:** targeted `test_review_checks.py` 18/18; `test_v2_contract.py` 65/65; `test_validate_research.py` 30/30; `py_compile`, Markdown links и `git diff --check` — exit 0. Полный suite — 126 tests, 3 failures, exit 1. Кодер сообщил о тех же именах отказов на baseline `ae707a8` (104 tests), но сырые baseline tracebacks/run artifacts не приложены; независимое повторное воспроизведение baseline здесь не выполнялось. Полный suite **не** объявляется зелёным.
+- **Совместимость:** EH-LIVE-002/003 schema 2.1 сохраняют прежние gate/counts/warnings/partial reasons, кроме `validator_version`; исторические 2.0/1.0 не мигрируются. По отчёту сравнение остальных 2.0 архивов сохраняет gate/counts/errors/warnings/partial reasons, при этом отчёт теперь указывает schema 2.0 честно. Архивы `pilots/` не менялись в EH-TASK-002.
+- **Результат приёмки:** `EH-TASK-002 = ACCEPTED`; `EH-GAP-001 = CLOSED_VERIFIED`. Reopen — только при новой воспроизводимой регрессии, несовместимости исторического архива или новом доказательстве нарушения принятого контракта.
 
 ### EH-GAP-002 — Происхождение и применимость количественных инженерных критериев
 - **Статус:** `CANDIDATE`; **приоритет:** P1 для инженерной достоверности; перенос в Core не принят.
@@ -89,7 +88,7 @@
 - **Текущий результат Кодера:** создан пакет `EH-LIVE-004-review-package-2026-12-03.zip`, SHA-256 `B85E78D384DEB9095E5F3D6711BF2A7884E204DCEAA63769F08AE98942EEB56B`; сообщается CRC OK, 107 записей SHA256SUMS, 0 mismatches. Эти свойства не проверены без самого ZIP.
 - **Ограничение diff:** исходный baseline payload не сохранён; `DIFF.patch` заявлен как структурированный diff по SHA-256 и содержательным изменениям, не byte-exact patch.
 - **Независимый аудит 04.12.2026:** фактический архив целостен; технические источники и количественная классификация в основном ограничены корректно, но experiment plan имеет незакрытые вопросы по P_control, механике Series B, контролям, load cell и статистическим триггерам. Эти замечания требуют rework EH-TASK-001; они не доказывают автоматически Core gap.
-- **Следующий шаг:** завершить rework EH-TASK-001, затем отдельно определить, является ли provenance/applicability numeric criteria Core contract, domain method или модельной ошибкой. Не менять Architecture/Skill/validator в EH-TASK-001.
+- **Следующий шаг:** EH-TASK-001 принят только в части archive correction/integrity; содержательный инженерный результат и Stage 4 остаются NOT_QUALIFIED. Отдельно классифицировать provenance/applicability numeric criteria как Core contract, domain method или model-execution issue. Не менять Architecture/Skill/validator без отдельного обоснования и решения владельца.
 - **Acceptance:** каждое число классифицировано и ограничено по применимости; unsupported значения не выглядят нормами; axial withdrawal и hinge durability разделены; схемы не меняются без отдельного решения; root cause определяется только после чтения фактических файлов.
 
 ### EH-GAP-003 — EH-LIVE-003 ошибочно считался cross-domain Stage 4
@@ -129,16 +128,25 @@
 - **Последствие:** архив может получить `structural_status=PASS` при неверной межартефактной трассировке; стабильный ID может указывать на разные вопросы в разных файлах.
 - **Root cause:** подтверждённая неполнота cross-artifact validation contract; точные правила полного соответствия Coverage ↔ Claim ↔ Evidence ↔ Source требуют отдельной фиксации.
 - **Ответственные:** Architect — определить contract и acceptance; Coder — исправление только после отдельного task ID. Не включать в EH-TASK-001 rework.
-- **Порядок:** EH-TASK-001/архивная correction закрыта; EH-TASK-002 реализован; внутренний review — PASS, ожидается внешний независимый review. EH-GAP-002 остаётся `CANDIDATE`; не запускать Stage 5.
+- **Порядок:** EH-TASK-001 принят только как archive correction/integrity; EH-TASK-002 принят 05.12.2026 и EH-GAP-001 закрыт. EH-GAP-006 остаётся подтверждённым техническим кандидатом для следующего обсуждения; перед созданием task нужно согласовать точный contract и приоритет. EH-GAP-002 остаётся `CANDIDATE`; Stage 5 не запускать.
+
+### EH-GAP-007 — Нулевые значения стоимости в шаблоне options.json выглядят как завершённый TCO
+- **Статус:** `CANDIDATE`; **приоритет:** P2, требует оценки.
+- **Слой:** template / исследовательский UX / защита от ошибочного заполнения.
+- **Наблюдение:** `skills/engineer-hunter/templates/options.json` задаёт для двух покупных вариантов `price_uah=0`, `upfront_action_cost=0`, `tco_1y=0`, `tco_3y=0`, `tco_completeness="complete"` и purchase component `amount=0`. Рядом есть текстовые `REPLACE`, но сами числовые значения не помечены как placeholders. `purchase_readiness.purchase_ready=false` не устраняет риск неверной интерпретации стоимости.
+- **Последствие:** при копировании шаблона и неполном заполнении нули могут выглядеть как подтверждённая бесплатная покупка и завершённый TCO, что противоречит принятому правилу «Unknown не равен 0».
+- **Граница доказательства:** это подтверждённая особенность шаблона, но пока не доказанная ошибка валидатора или уже существующего pilot archive. В рамках EH-TASK-002 шаблоны и архивы не менялись; данный пункт не блокирует принятие EH-TASK-002.
+- **Следующий шаг:** в архитектурном обсуждении определить безопасное представление неизвестной цены/TCO в стартовом шаблоне и поведение при незаполненном scaffold. Не создавать task и не менять шаблон до выбора владельца.
+- **Статус решения:** не принято; варианты реализации и совместимость с текущей схемой не исследованы.
 
 ## 8. Задания и очередь
 
 | ID | Task file | Gap IDs | Ответственный | Статус | Порядок |
 |---|---|---|---|---|---|
 | EH-TASK-001 | [EH-LIVE-004-TECHNICAL-REVISION.md](tasks/EH-LIVE-004-TECHNICAL-REVISION.md) | EH-GAP-002, EH-GAP-004 | Coder | ACCEPTED — archive correction/integrity only, 04.12.2026; content/Stage 4 not accepted | Closed for integrity |
-| EH-TASK-002 | [EH-TASK-002-REVIEW-CHECKS.md](tasks/EH-TASK-002-REVIEW-CHECKS.md) | EH-GAP-001 | Coder | IMPLEMENTED / INTERNAL_REVIEW_PASS / READY_FOR_INDEPENDENT_REVIEW — schema 2.2 + mixed-label BLOCKED; targeted 18 tests exit 0; full suite 126 tests has 3 pre-existing failures | Next |
+| EH-TASK-002 | [EH-TASK-002-REVIEW-CHECKS.md](tasks/EH-TASK-002-REVIEW-CHECKS.md) | EH-GAP-001 | Coder / Architect | ACCEPTED 05.12.2026 — independent architectural review PASS; commit b9cbd31; schema 2.2 strict Review + mixed-label BLOCKED; full suite 126 tests / 3 failures (not green) | Closed |
 
-EH-TASK-001: corrected package `EH-LIVE-004-review-package-2026-12-04-r2.zip` независимо проверен 04.12.2026; `EH-TASK-001 = ACCEPTED` только в части archive correction/integrity. Содержательная приёмка EH-LIVE-004 не выполнена: U-ID, Coverage source/evidence, locators/metadata и experiment plan остаются в границах task-файла; физические unknowns не разрешены. Stage 4 остаётся NOT_QUALIFIED; EH-LIVE-004 — `PARTIAL / PRELIMINARY / D0 / action_gate=blocked`, `chosen_option_id=null`; Stage 5 заблокирован.
+EH-TASK-001: corrected package `EH-LIVE-004-review-package-2026-12-04-r2.zip` независимо проверен 04.12.2026; `EH-TASK-001 = ACCEPTED` только в части archive correction/integrity. Содержательная приёмка EH-LIVE-004 не выполнена: физические unknowns не разрешены, эксперимент не выполнен, Stage 4 остаётся NOT_QUALIFIED. EH-LIVE-004 — `PARTIAL / PRELIMINARY / D0 / action_gate=blocked`, `chosen_option_id=null`; Stage 5 заблокирован. EH-TASK-002 отдельно принят 05.12.2026; это не меняет содержательный статус EH-LIVE-004.
 
 ## 9. История решений
 
@@ -156,5 +164,7 @@ EH-TASK-001: corrected package `EH-LIVE-004-review-package-2026-12-04-r2.zip` н
 ## 10. Обязательное обновление
 
 После каждой работы обновить затронутые gap/task/decision IDs, доказательства, статусы, ограничения, изменённые файлы и diff, branch/HEAD/commit (если разрешено), команды/exit codes, типы проверок и следующий шаг с ответственным. Не закрывать проблему словами «исправлено» без diff и независимой проверки.
+
+**Следующая точка входа после sync 05.12.2026:** обсуждение с владельцем приоритетов EH-GAP-006, EH-GAP-002 и EH-GAP-005; EH-GAP-007 — отдельный кандидат по шаблону стоимости. Ни одно новое ТЗ Кодеру пока не утверждено.
 
 **Перед каждым новым ТЗ читать существующие IDs и продолжать их историю. Этот реестр предотвращает потерю контекста и повторение уже выполненной работы.**
