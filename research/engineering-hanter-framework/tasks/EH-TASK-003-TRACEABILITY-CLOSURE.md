@@ -1,10 +1,10 @@
 # EH-TASK-003 — Сквозная целостность Evidence / Claim / Coverage / Unknowns для schema 2.2
 
-**Статус:** `READY_FOR_CODER`; задание утверждено владельцем 05.12.2026.  
-**Связанный пробел:** EH-GAP-006.  
-**База задания:** `6b21f5d3af6b470ff0771051fcc1f3dec3e038b8`.  
-**Ветка:** `feature/p2-first-vertical-slice` — продолжать только в этой существующей ветке.  
-**Текущая база реализации:** Skill 1.7.0, Validator 2.4.0, schema 2.2.  
+**Статус:** `CODE_DONE / LIVE_PHASE_PENDING`; задание утверждено владельцем 05.12.2026, кодовая часть выполнена 05.12.2026.
+**Связанный пробел:** EH-GAP-006.
+**База задания:** `6b21f5d3af6b470ff0771051fcc1f3dec3e038b8`.
+**Ветка:** `feature/p2-first-vertical-slice` — продолжать только в этой существующей ветке.
+**Текущая база реализации:** Skill 1.8.0, Validator 2.5.0, schema 2.2.
 **Назначение:** устранить возможность получить `structural_status=PASS` при формально существующих, но противоречивых связях между вопросом исследования, источниками, доказательствами и Claims; синхронизировать канонические Unknowns с таблицей отчёта; затем показать результат на новой живой задаче пользователя.
 
 ---
@@ -233,3 +233,61 @@ Framework уже умеет проверять, что многие ID суще�
 - Не ограничиваться тестами: практический EH-AUDIO-002 — обязательная часть результата, если среда позволяет провести его честно.
 
 **Критерий завершения:** новые schema 2.2 архивы не могут пройти структурную проверку с несогласованными ссылками или расходящимся Unknown table; старые schema 2.0/2.1 сохраняют прежнее поведение; создан новый полезный EH-AUDIO-002 first-pass result с прозрачными статусами и конкретными дальнейшими проверками.
+
+## 10. Отчёт о выполнении кодовой части (05.12.2026)
+
+**Branch:** `feature/p2-first-vertical-slice`; исходный HEAD `3c15330`; task commit `46431eb`; merge commit `5101c89` (push в `origin`).
+
+**Версии:** Skill `1.8.0`, Validator `2.5.0`, schema `2.2`; `STRICT_TRACEABILITY_SCHEMA_VERSIONS` включает только `2.2`.
+
+**Изменённые пути:**
+
+| Файл | Что изменилось |
+|---|---|
+| `skills/engineer-hunter/scripts/protocol_v2.py` | `validate_coverage_closure`, `validate_owner_question_links`, `validate_report_unknowns`, `hash_matches`, `list_or_empty`; unique-IDs в coverage для 2.2 |
+| `skills/engineer-hunter/scripts/validate_research.py` | `CONTRACT_VERSION = "2.5.0"`, `hash_matches` для v1-проверки артефактов |
+| `skills/engineer-hunter/tests/test_traceability_closure.py` | новый файл, 35 сценариев |
+| `skills/engineer-hunter/tests/_v2_fixture.py` | `unknowns_table`, версии 2.5.0/1.8.0, coverage S-003/E-003 |
+| `skills/engineer-hunter/tests/test_review_checks.py` | версии в фикстуре |
+| `skills/engineer-hunter/SKILL.md`, `references/archive-schema-v2.md`, `references/p2-first-slice.md`, `references/validation-protocol.md`, `templates/report.md` | контракт и шаблон |
+
+**Сценарии 1–14 покрыты**; дополнительно закрыты четыре дефекта, найденные при независимом review раунда 1: таблица вне раздела Unknowns, таблица без внешних пайпов, столбец `Source ID` не перекрывает `Unknown ID`, `null`-коллекции дают BLOCKED, а не исключение. Отдельно добавлена проверка уникальности `source_ids`/`evidence_ids` внутри вопроса (spec §4.2.1), действующая только для 2.2.
+
+**Точные команды и exit codes:**
+
+| Команда | Результат |
+|---|---|
+| `python -m unittest skills/engineer-hunter/tests/test_traceability_closure.py` | `Ran 35 tests ... OK`, exit 0 |
+| `python -m unittest discover -s skills/engineer-hunter/tests` | `Ran 162 tests ... OK`, exit 0 |
+| `python skills/engineer-hunter/tests/test_validate_research.py` | `Ran 31 tests ... OK`, exit 0 |
+| `python scripts/check_markdown_links.py` | `OK: checked 18 Markdown file(s) and 6 local link(s).`, exit 0 |
+| `python -m py_compile` (изменённые скрипты и тесты) | exit 0 |
+| `git diff --check` | без вывода, exit 0 |
+
+**Историческая совместимость.** До правки EH-LIVE-002, EH-LIVE-003, EH-AUDIO-001, EH-LIVE-001-M2 и два schema 2.0 архива давали одинаковый результат до/после. Эталон до/после зафиксирован прогоном обеих реализаций на всех девяти архивах в `pilots/`.
+
+**Изменение, требующее внимания архитектора.** Повторная проверка архивов выявила системный дефект: `manifest.artifacts` и `sources.artifact_sha256` многих пилотов записаны над CRLF-байтами, а в репозитории файлы хранятся с LF. Из-за этого часть архивов блокировалась не по существу, а по переносу строк. Введена проверка `hash_matches`: она принимает хэш, записанный над тем же текстом с CRLF, и по-прежнему отклоняет любое изменение содержимого. Затронуты `manifest.artifacts`, `sources.artifact_sha256` и `brief.owner_inputs` (`raw_sha256`/`bytes`).
+
+Результат на реальных архивах после правки:
+
+| Архив | gate | structural | errors |
+|---|---|---|---|
+| EH-LIVE-001 (2.0) | PARTIAL | PASS | 0 |
+| EH-LIVE-001-M2 (2.1) | PARTIAL | PASS | 0 |
+| EH-LIVE-002 (2.1) | PARTIAL | PASS | 0 |
+| EH-LIVE-003 (2.1) | PARTIAL | PASS | 0 |
+| EH-AUDIO-001 (2.1) | PARTIAL | PASS | 0 (read-only, не изменялся) |
+| EH-PILOT-001-M2 (2.0) | BLOCKED | FAIL | 4 |
+| EH-CLEAN-E2E-M2 (2.0) | BLOCKED | FAIL | 12 |
+| EH-PILOT-001 (2.0) | BLOCKED | FAIL | 43 |
+| EH-CLEAN-E2E (2.0) | BLOCKED | FAIL | 44 |
+
+Остаточные ошибки в M2 — это **реальная порча raw-артефактов**, а не перенос строк: записанные размеры отличаются от файлов на 89–167 байт (EH-PILOT-001-M2, S-001/S-002) и на 13–3058 байт (EH-CLEAN-E2E-M2, S-003/S-011/S-012/S-014/S-016/S-019). Эти тесты теперь фиксируют ровно этот список ошибок, чтобы дефект не потерялся.
+
+**Остаточные дефекты:**
+
+1. `live-фаза EH-AUDIO-002` не выполнена — владелец не подтвердил объём; без неё задача не считается полностью принятой.
+2. Raw HTML в двух M2-архивах не совпадает с записанными хэшами; требуется повторный захват или явная фиксация расхождения владельцем.
+3. Уникальность ID проверяется только для `source_ids`/`evidence_ids`; `claim_ids` формально не нужен в вопросе и в 2.2-фикстуре пуст.
+
+**Следующий рекомендуемый шаг:** создать `EH-AUDIO-002` на schema 2.2 и прогнать валидатор 2.5.0 на живом архиве.

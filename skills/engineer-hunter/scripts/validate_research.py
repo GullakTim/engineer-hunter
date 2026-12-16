@@ -43,6 +43,23 @@ def sha(path: Path) -> str:
     return digest.hexdigest()
 
 
+def crlf_variant(path: Path) -> str:
+    """Hash the same bytes with CRLF line endings.
+
+    An archive records the digest of the bytes it captured. Checkout rules and
+    editors can convert CRLF to LF, so a digest that only matches this variant
+    still describes these exact bytes, just with the original line endings.
+    """
+    data = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    return hashlib.sha256(data).hexdigest()
+
+
+def hash_matches(path: Path, expected: str) -> bool:
+    if sha(path) == expected:
+        return True
+    return crlf_variant(path) == expected
+
+
 def inside(root: Path, rel: str):
     try:
         path = (root / rel).resolve()
@@ -187,7 +204,7 @@ def validate(root: Path):
             target = inside(root, rel)
             if target is None: errors.append(f"Artifact path escapes archive: {rel}")
             elif not target.is_file(): errors.append(f"Artifact missing: {rel}")
-            elif sha(target) != item["sha256"]: errors.append(f"SHA-256 mismatch: {rel}")
+            elif not hash_matches(target, item["sha256"]): errors.append(f"SHA-256 mismatch: {rel}")
         for name in REQUIRED:
             if name != "manifest.json" and name not in seen:
                 errors.append(f"Required file absent from manifest.artifacts: {name}")
@@ -224,7 +241,7 @@ def validate(root: Path):
             if file is None or not file.is_file(): errors.append(f"Source {sid}: artifact_path missing or outside archive")
             elif not row.get("artifact_sha256"):
                 errors.append(f"Source {sid}: artifact_path requires artifact_sha256")
-            elif sha(file) != row["artifact_sha256"]:
+            elif not hash_matches(file, row["artifact_sha256"]):
                 errors.append(f"Source {sid}: artifact SHA-256 mismatch")
         elif status == "ok" and not row.get("retention_reason"):
             errors.append(f"Source {sid}: no raw artifact; retention_reason is required")

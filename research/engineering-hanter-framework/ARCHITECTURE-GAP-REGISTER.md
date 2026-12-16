@@ -121,7 +121,7 @@
 - **Coder task:** пока не назначать — это сначала вопрос Roadmap/owner decision, а не подтверждённый кодовый дефект.
 
 ### EH-GAP-006 — Валидатор не гарантирует сквозное замыкание связей Coverage / Evidence / Claim / Source и Unknowns / report
-- **Статус:** `CONFIRMED / READY_FOR_CODER`; **приоритет:** P1 для доказательной целостности.
+- **Статус:** `CLOSED_IN_CODE / LIVE_PHASE_PENDING`; **приоритет:** P1 для доказательной целостности.
 - **Слой:** Core validator / cross-artifact integrity.
 - **Наблюдение:** в EH-LIVE-004 Q-009 связывал Evidence E-038–E-041, каждый из которых относился к Source S-010, но Coverage указывал S-005/S-006/S-007 и пропускал S-010. В том же пакете строки U-008…U-012 в report.md имели другие значения, чем canonical unknowns.jsonl; U-015 был продублирован. Эти дефекты исправлены в последующем пакете EH-LIVE-004, но они не должны повторяться в новых архивах.
 - **Точное текущее поведение кода на базе задания:** валидатор уже проверяет существование ссылок Coverage → Source/Evidence/Claim через `validate_coverage_links`; Evidence → Source через `validate_evidence`; Claim → Evidence через `validate_claims`; Options → Claim/Unknown — в `validate_options`. Однако он не замыкает связи между этими существующими записями: не сверяет Source list вопроса с источниками его Evidence, не требует, чтобы вопрос содержал Evidence всех связанных Claim, и не проверяет таблицу Unknowns в report.md на совпадение ID/вопроса/статуса с unknowns.jsonl. `validate_report` сейчас проверяет заголовки и Decision-поля, но не каноническую таблицу Unknowns.
@@ -135,6 +135,10 @@
 - **Задание:** [EH-TASK-003 — Traceability Closure](tasks/EH-TASK-003-TRACEABILITY-CLOSURE.md), база `6b21f5d3af6b470ff0771051fcc1f3dec3e038b8`, task commit `a0d202c9686f48376c21a2f09216f278005ee60a`.
 - **Практическая проверка:** точный Q-009 mismatch EH-LIVE-004 используется как регрессионная модель. После исправления создаётся новый живой архив EH-AUDIO-002 по продолжению radio receiver / digital player; EH-AUDIO-001 остаётся read-only. Первый отчёт должен дать широкий охват и честные статусы, причины непроверенности и реальные способы проверки.
 - **Порядок:** EH-TASK-003 — ближайшая задача Кодеру; после кодовой части обязательна live-фаза EH-AUDIO-002. EH-GAP-002 и EH-GAP-007 остаются отдельными отложенными кандидатами; EH-GAP-005 не блокирует живые прогоны. Stage 5 не начинать без отдельного gate.
+- **Выполнение кодовой части 05.12.2026:** Validator `2.5.0`, Skill `1.8.0`; task commit `46431eb`, merge `5101c89` в `feature/p2-first-vertical-slice`. Реализованы: сквозная цепочка Q → Claim → Evidence → Source с обратной проверкой `source_ids`; обязательное Evidence для `ok`/`empty` источника; целостность ссылок owner-вопросов; каноническая таблица Unknowns в `report.md` с точной сверкой вопроса и статуса; уникальность `source_ids`/`evidence_ids` внутри вопроса. Все правила действуют только для schema 2.2. Расширенный отчёт и таблица команд — в разделе 10 EH-TASK-003.
+- **Найден и устранён сопутствующий дефект:** хэши артефактов в исторических архивах записаны над CRLF-байтами, а checkout хранит LF, поэтому структурная проверка срабатывала на перенос строк. Введён `hash_matches`, принимающий CRLF-вариант того же текста и отклоняющий любое изменение содержимого; покрыт тестом на обоих валидаторах.
+- **Остаточный дефект (новый, требует решения):** raw HTML в `EH-PILOT-001-M2` (S-001, S-002) и `EH-CLEAN-E2E-M2` (S-003, S-011, S-012, S-014, S-016, S-019) не совпадает с записанными хэшами — размеры расходятся на 89–167 и 13–3058 байт. Это не перенос строк; архив либо требовал повторного захвата, либо фиксация сделана над другой версией файла. Тесты фиксируют ровно этот список ошибок.
+- **Не сделано:** live-фаза EH-AUDIO-002 не выполнена — объём не подтверждён владельцем.
 
 ### EH-GAP-007 — Нулевые значения стоимости в шаблоне options.json выглядят как завершённый TCO
 - **Статус:** `CANDIDATE`; **приоритет:** P2, требует оценки.
@@ -150,8 +154,8 @@
 | ID | Task file | Gap IDs | Ответственный | Статус | Порядок |
 |---|---|---|---|---|---|
 | EH-TASK-001 | [EH-LIVE-004-TECHNICAL-REVISION.md](tasks/EH-LIVE-004-TECHNICAL-REVISION.md) | EH-GAP-002, EH-GAP-004 | Coder | ACCEPTED — archive correction/integrity only, 04.12.2026; content/Stage 4 not accepted | Closed for integrity |
-| EH-TASK-002 | [EH-TASK-002-REVIEW-CHECKS.md](tasks/EH-TASK-002-REVIEW-CHECKS.md) | EH-GAP-001 | Coder / Architect | ACCEPTED 05.12.2026 — independent architectural review PASS; commit b9cbd31; schema 2.2 strict Review + mixed-label BLOCKED; full suite 126 tests / 3 failures (not green) | Closed |
-| EH-TASK-003 | [EH-TASK-003-TRACEABILITY-CLOSURE.md](tasks/EH-TASK-003-TRACEABILITY-CLOSURE.md) | EH-GAP-006 | Coder / Architect | READY_FOR_CODER 05.12.2026 — strict schema 2.2 graph closure + canonical Unknown/report sync; preserve 2.0/2.1; then live EH-AUDIO-002 | Next |
+| EH-TASK-002 | [EH-TASK-002-REVIEW-CHECKS.md](tasks/EH-TASK-002-REVIEW-CHECKS.md) | EH-GAP-001 | Coder / Architect | ACCEPTED 05.12.2026 — независимая архитектурная проверка PASS; commit b9cbd31; schema 2.2 strict Review + mixed-label BLOCKED | Closed |
+| EH-TASK-003 | [EH-TASK-003-TRACEABILITY-CLOSURE.md](tasks/EH-TASK-003-TRACEABILITY-CLOSURE.md) | EH-GAP-006 | Coder / Architect | CODE_DONE 05.12.2026 — strict schema 2.2 graph closure + canonical Unknown/report sync; commits 46431eb, 5101c89; full suite 162 tests OK | Ждёт live EH-AUDIO-002 |
 
 EH-TASK-001: corrected package `EH-LIVE-004-review-package-2026-12-04-r2.zip` независимо проверен 04.12.2026; `EH-TASK-001 = ACCEPTED` только в части archive correction/integrity. Содержательная приёмка EH-LIVE-004 не выполнена: физические unknowns не разрешены, эксперимент не выполнен, Stage 4 остаётся NOT_QUALIFIED. EH-LIVE-004 — `PARTIAL / PRELIMINARY / D0 / action_gate=blocked`, `chosen_option_id=null`; Stage 5 заблокирован. EH-TASK-002 отдельно принят 05.12.2026; это не меняет содержательный статус EH-LIVE-004.
 
@@ -178,6 +182,6 @@ EH-TASK-001: corrected package `EH-LIVE-004-review-package-2026-12-04-r2.zip` н
 
 После каждой работы обновить затронутые gap/task/decision IDs, доказательства, статусы, ограничения, изменённые файлы и diff, branch/HEAD/commit (если разрешено), команды/exit codes, типы проверок и следующий шаг с ответственным. Не закрывать проблему словами «исправлено» без diff и независимой проверки.
 
-**Следующая точка входа после sync 05.12.2026:** Кодер выполняет EH-TASK-003 на базе `6b21f5d3af6b470ff0771051fcc1f3dec3e038b8` в существующей ветке. После точечной коррекции валидатора создаётся новый живой архив EH-AUDIO-002; исходный EH-AUDIO-001 остаётся read-only. EH-GAP-002 и EH-GAP-007 отложены; EH-GAP-005 не блокирует практические прогоны.
+**Следующая точка входа после 05.12.2026:** кодовая часть EH-TASK-003 сдана (`46431eb`, merge `5101c89`), но live-фаза не выполнена. Следующий шаг — создание живого архива `EH-AUDIO-002` на schema 2.2 и прогон валидатора 2.5.0; исходный EH-AUDIO-001 остаётся read-only. Отдельно архитектору нужно решить, что делать с двумя M2-архивами, чьи raw HTML не совпадают с записанными хэшами (повторный захват или явное принятие расхождения). EH-GAP-002 и EH-GAP-007 отложены; EH-GAP-005 не блокирует практические прогоны.
 
 **Перед каждым новым ТЗ читать существующие IDs и продолжать их историю. Этот реестр предотвращает потерю контекста и повторение уже выполненной работы.**

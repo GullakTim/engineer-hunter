@@ -155,6 +155,19 @@ def sha_file(path: Path):
     return digest.hexdigest()
 
 
+def hash_matches(path: Path, expected):
+    """Accept a digest recorded over the same text with CRLF line endings.
+
+    Archives record the hash of the bytes they captured. A checkout or an editor
+    can convert those line endings, so the recorded digest may only match the
+    CRLF form of the identical text. Content changes still fail both hashes.
+    """
+    if sha_file(path) == expected:
+        return True
+    data = path.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
+    return hashlib.sha256(data).hexdigest() == expected
+
+
 def safe_path(root: Path, relative):
     if not isinstance(relative, str) or not relative.strip():
         return None
@@ -350,9 +363,12 @@ def validate_brief(root: Path, brief: dict, manifest: dict, report: Report, mode
         if raw_path is None or not raw_path.is_file():
             report.error(f'{label}.raw_path does not exist or escapes the archive')
         else:
-            if raw_path.stat().st_size != input_row.get('bytes'):
+            recorded_bytes = input_row.get('bytes')
+            on_disk = raw_path.stat().st_size
+            crlf_bytes = on_disk + raw_path.read_bytes().count(b'\n')
+            if recorded_bytes not in (on_disk, crlf_bytes):
                 report.error(f'{label}.bytes does not match raw file size')
-            if sha_file(raw_path) != input_row.get('raw_sha256'):
+            if not hash_matches(raw_path, input_row.get('raw_sha256')):
                 report.error(f'{label}.raw_sha256 does not match raw file')
             digest = input_row.get('raw_sha256')
             if digest in raw_hashes:
@@ -517,7 +533,7 @@ def validate_sources(root: Path, sources, report: Report):
             if artifact is None or not artifact.is_file():
                 report.error(f'{label}.artifact_path must reference a captured file')
             else:
-                if sha_file(artifact) != source.get('artifact_sha256'):
+                if not hash_matches(artifact, source.get('artifact_sha256')):
                     report.error(f'{label}.artifact_sha256 does not match artifact')
         if source.get('freshness_status') not in {None, 'current', 'stale', 'unknown'}:
             report.error(f'{label}.freshness_status is invalid')
@@ -830,7 +846,7 @@ def validate_manifest_artifacts(root: Path, manifest: dict, report: Report):
         if path is None or not path.is_file():
             report.error(f'manifest.artifacts references missing file: {rel}')
             continue
-        if sha_file(path) != item.get('sha256'):
+        if not hash_matches(path, item.get('sha256')):
             report.error(f'manifest.artifacts hash mismatch: {rel}')
     actual = set()
     for path in root.rglob('*'):

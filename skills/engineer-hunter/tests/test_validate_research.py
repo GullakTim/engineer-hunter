@@ -1,9 +1,19 @@
 from __future__ import annotations
-import hashlib, json, subprocess, sys, tempfile, unittest
+import contextlib, hashlib, io, json, subprocess, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from validate_research import refresh_manifest, validate_archive
 from _test_support import cleanup_test_root, make_test_root
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+
+
+def script_validator(root: Path):
+    """Run the legacy checker as its own process so its v1 rules keep their code."""
+    return subprocess.run(
+        [sys.executable, str(SCRIPTS / "validate_research.py"), str(root), "--output", str(root / "validation-report.json")],
+        capture_output=True, text=True, encoding="utf-8",
+    )
 
 NOW = "2026-11-27T12:00:00Z"
 HEADINGS = [
@@ -154,6 +164,32 @@ class ResearchValidatorTests(unittest.TestCase):
         result = validate_archive(self.root)
         self.assertEqual(result["final_gate"], "BLOCKED")
         self.assertTrue(any("SHA-256 mismatch" in e for e in result["errors"]))
+
+    def test_checked_out_line_endings_do_not_break_recorded_hashes(self):
+        """A CRLF record must survive a checkout that writes LF, without hiding edits."""
+        source = self.root / "raw" / "source-1.txt"
+        source.write_bytes(source.read_bytes().replace(b"\n", b"\r\n"))
+        refresh_manifest(self.root)
+        recorded_source_rows = (self.root / "sources.jsonl").read_bytes()
+        recorded_manifest = (self.root / "manifest.json").read_bytes()
+        source.write_bytes(source.read_bytes().replace(b"\r\n", b"\n"))
+        result = validate_archive(self.root)
+        self.assertEqual(result["errors"], [], result["errors"])
+        self.assertEqual(result["final_gate"], "PASS", result["errors"])
+
+        legacy = script_validator(self.root)
+        self.assertEqual(legacy.returncode, 0, legacy.stdout + legacy.stderr)
+
+        source.write_bytes(source.read_bytes() + b"edited\n")
+        (self.root / "sources.jsonl").write_bytes(recorded_source_rows)
+        (self.root / "manifest.json").write_bytes(recorded_manifest)
+        edited = validate_archive(self.root)
+        self.assertEqual(edited["final_gate"], "BLOCKED")
+        self.assertTrue(any("SHA-256 mismatch" in e for e in edited["errors"]), edited["errors"])
+        self.assertTrue(any("artifact SHA-256 mismatch" in e for e in edited["errors"]), edited["errors"])
+
+        legacy = script_validator(self.root)
+        self.assertNotEqual(legacy.returncode, 0, legacy.stdout)
 
     def test_error_source_cannot_support_fact(self):
         rows = [json.loads(x) for x in (self.root / "sources.jsonl").read_text().splitlines()]
