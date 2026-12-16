@@ -90,9 +90,27 @@ A decision may include `review` with `review_artifact_path`; the artifact must c
 
 Every source/evidence/claim ID referenced by a coverage question must exist. A PASS question must cite at least one `VERIFIED` or `ACCEPTED` claim.
 
+### Traceability closure (schema 2.2)
+
+For schema 2.2 the links of each `coverage.questions[]` entry must form one consistent trace **question → Claim → Evidence → Source**. Existence checks stay as they are; these additional agreements are enforced:
+
+- every `evidence_id` of every Claim listed in `claim_ids` must also be listed in the question's `evidence_ids`;
+- every Evidence listed in the question must have a `source_id` present in that question's `source_ids`;
+- every Source in `source_ids` with `retrieval_status` `ok` or `empty` must have at least one Evidence in that same question; an `empty` Source additionally needs an Evidence with `kind=empty_result`; a Source with `retrieval_status` `error` or `skipped` may stay without Evidence as a record of the failed attempt (its required `reason` still applies).
+
+Not required: that every Evidence of the archive belongs to a question (standalone observations are legitimate) or that every Claim appears in Coverage (Claims used only by the decision are legitimate). Evidence that is relevant but not yet used by a Claim stays listed in the question.
+
+`schema 2.2 coverage.owner_questions[]` typed links must resolve: `linked_unknown_ids` → `unknowns.jsonl.unknown_id`, `linked_decision_question_ids` → `coverage.questions[].question_id`, `linked_option_ids` → `options.json.options[].option_id`, `answer_input_ids` → `brief.json.owner_inputs[].input_id`. `linked_field_ids`, `basis_event_ids` and `blocks_ids` have no typed contract yet and are not checked. Errors name the path plus Q-/C-/E-/S-/U-ID. Schema 2.0 and 2.1 keep their previous behaviour and are not retro-blocked.
+
+### Canonical Unknowns table (schema 2.2)
+
+`report.md` must contain one canonical Unknowns table. It is the first pipe table under a Markdown heading whose text mentions Unknowns (case-insensitive `unknown` or `неизвест`); the section number is irrelevant. The header must contain a column whose name contains `id`, a column whose name contains `вопрос`/`unknown`/`неизвестность`, and a column whose name contains `статус`/`status`; matching tolerates surrounding spaces and `**bold**`, and extra columns are allowed.
+
+Each `unknowns.jsonl` entry must appear in exactly one data row with the same `question` (after removing Markdown emphasis/code marks, collapsing whitespace and case-insensitive comparison — no paraphrase, no stemming) and the same `status` (case-insensitive; the value is still the canonical enum). A duplicated row, a missing row, an unregistered `U-...` ID, or a mismatched question/status is a structural error. An empty registry still requires the heading and header with no data rows. Repeated mentions of a registered `U-...` in ordinary report prose are allowed; an unregistered `U-...` anywhere in `report.md` is an error. The parser does not judge the surrounding prose.
+
 ## Manifest
 
-`manifest.json` requires `schema_version`, `validator_version`, `skill_version`, `research_id`, `researcher_id`, `target`, timestamps, `research_status`, `profile`, `support_scope`, `progress`, `pipeline`, `artifacts`.
+`manifest.json` requires `schema_version`, `validator_version`, `skill_version`, `research_id`, `researcher_id`, `target`, timestamps, `research_status`, `profile`, `support_scope`, `progress`, `pipeline`, `artifacts`. New archives record `validator_version = "2.5.0"` and `skill_version = "1.8.0"` (schema 2.2 traceability closure); historical archives keep their recorded versions.
 
 `progress` is the sole progress truth. `pipeline` is a journal/projection. Before validation run `--refresh-manifest` to record path/SHA-256/size for every file except `manifest.json` and `validation-report.json`.
 

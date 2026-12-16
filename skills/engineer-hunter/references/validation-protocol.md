@@ -151,6 +151,17 @@ Review artifact должен содержать `claim_id`, точные `claim_
 - Оценки, допущения и гипотезы явно отделяются от фактов.
 - Числа, на которых основан вывод/рекомендация, привязаны к проверяемому Claim или вычислению с исходными данными.
 
+Для schema `2.2` ссылочная целостность проверяется строже, чем существование ID:
+
+- каждый Evidence связанного с вопросом Claim входит в `coverage.questions[].evidence_ids` этого вопроса;
+- каждый Evidence вопроса указывает на Source из `source_ids` того же вопроса;
+- каждый Source со статусом `ok`/`empty` в `source_ids` вопроса подкреплён Evidence в этом вопросе (`empty` — обязательно `kind=empty_result`); `error`/`skipped` могут остаться как запись неудачной попытки;
+- Evidence без вопроса и Claims, использованные только решением, допустимы;
+- `coverage.owner_questions[]` использует типизированные ссылки `linked_unknown_ids`, `linked_decision_question_ids`, `linked_option_ids`, `answer_input_ids`; они обязаны существовать;
+- каноническая таблица Unknowns в отчёте совпадает с `unknowns.jsonl` по ID, тексту вопроса и статусу; дубли и незарегистрированные `U-...` — ошибка.
+
+Эта проверка доказывает только целостность ссылок и согласованность записей. Она не подтверждает, что источник по смыслу подтверждает Claim, что источник авторитетен или что инженерный вывод истинен, и не повышает Claim status. Schema `2.0`/`2.1` сохраняют прежний путь без ретроактивных правил.
+
 ## Analysis mode (P2_ENGINEERING_ANALYSIS)
 
 This narrow profile explains electronics/radio. It does not authorize purchase, build or deployment, and it does not claim universal engineering coverage or R3 competence.

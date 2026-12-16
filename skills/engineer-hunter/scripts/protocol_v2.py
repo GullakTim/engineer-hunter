@@ -27,7 +27,19 @@ AVAILABILITY_FRESHNESS_SCHEMA_VERSIONS = frozenset({SCHEMA_VERSION_2_1, SCHEMA_V
 # The strict canonical Claim Review contract applies only to new schema 2.2
 # archives, not retroactively to historical 2.1 archives.
 STRICT_REVIEW_SCHEMA_VERSIONS = frozenset({SCHEMA_VERSION})
-VALIDATOR_VERSION = '2.4.0'
+# The strict traceability closure (Coverage question -> Claim -> Evidence ->
+# Source) and the canonical Unknowns/report.md table sync also apply only to
+# new schema 2.2 archives. Historical 2.0/2.1 archives keep their prior path.
+STRICT_TRACEABILITY_SCHEMA_VERSIONS = frozenset({SCHEMA_VERSION})
+# Source retrieval states that must be explained by at least one Evidence
+# listed in the same Coverage question; failed attempts may stay bare.
+TRACEABLE_RETRIEVAL_STATUSES = frozenset({'ok', 'empty'})
+UNKNOWN_ID_RE = re.compile(r'\bU-[A-Za-z0-9_-]+')
+UNKNOWN_HEADING_RE = re.compile(r'unknown|неизвест', re.IGNORECASE)
+UNKNOWN_ID_HEADER_RE = re.compile(r'\bid\b', re.IGNORECASE)
+UNKNOWN_QUESTION_HEADER_RE = re.compile(r'вопрос|unknown|неизвест', re.IGNORECASE)
+UNKNOWN_STATUS_HEADER_RE = re.compile(r'статус|status', re.IGNORECASE)
+VALIDATOR_VERSION = '2.5.0'
 READY_SUPPORT_SCOPE = 'P2_READY_DEVICE_PILOT'
 ANALYSIS_SUPPORT_SCOPE = 'P2_ENGINEERING_ANALYSIS'
 SUPPORT_SCOPES = {READY_SUPPORT_SCOPE, ANALYSIS_SUPPORT_SCOPE}
@@ -125,6 +137,16 @@ def is_id(value, prefix):
     return isinstance(value, str) and re.fullmatch(prefix + r'-[A-Za-z0-9_-]+', value) is not None
 
 
+def list_or_empty(value):
+    """Return ``value`` if it is a list, else an empty list.
+
+    Malformed archives reach the cross-registry checks before their own shape errors
+    are reported; iterating defensively keeps the validator fail-closed with a
+    structured BLOCKED result instead of raising a TypeError.
+    """
+    return value if isinstance(value, list) else []
+
+
 def sha_file(path: Path):
     digest = hashlib.sha256()
     with path.open('rb') as stream:
@@ -194,11 +216,14 @@ def require_time(obj, key, label, report):
     return True
 
 
-def require_ids(obj, key, label, report, prefixes=None):
+def require_ids(obj, key, label, report, prefixes=None, require_unique=False):
     value = obj.get(key)
     if not isinstance(value, list) or not all(isinstance(x, str) for x in value):
         report.error(f'{label}.{key} must be an array of strings')
         return []
+    if require_unique and len(value) != len(set(value)):
+        duplicates = sorted({item for item in value if value.count(item) > 1})
+        report.error(f'{label}.{key} must list each ID once; duplicated: {", ".join(duplicates)}')
     if prefixes:
         for item in value:
             if not any(is_id(item, prefix) for prefix in prefixes):
@@ -352,7 +377,7 @@ def validate_brief(root: Path, brief: dict, manifest: dict, report: Report, mode
         report.error('brief.story_raw.input_id must reference owner_inputs')
 
 
-def validate_coverage(coverage: dict, brief: dict, manifest: dict, report: Report):
+def validate_coverage(coverage: dict, brief: dict, manifest: dict, report: Report, strict_unique=False):
     if coverage.get('schema_version') not in SUPPORTED_SCHEMA_VERSIONS:
         report.error(f'coverage.schema_version must be one of {sorted(SUPPORTED_SCHEMA_VERSIONS)!r}')
     questions = coverage.get('questions')
@@ -371,7 +396,7 @@ def validate_coverage(coverage: dict, brief: dict, manifest: dict, report: Repor
         if q.get('status') not in {'PASS', 'PARTIAL', 'BLOCKED', 'NOT_APPLICABLE'}:
             report.error(f'{label}.status is invalid')
         for key, prefix in (('source_ids', 'S'), ('evidence_ids', 'E'), ('claim_ids', 'C')):
-            require_ids(q, key, label, report, (prefix,))
+            require_ids(q, key, label, report, (prefix,), require_unique=strict_unique)
         if q.get('status') == 'PASS' and not (q.get('claim_ids') or q.get('evidence_ids')):
             report.error(f'{label}: PASS requires evidence_ids or claim_ids')
         if q.get('status') == 'PASS' and not q.get('claim_ids'):
@@ -428,6 +453,43 @@ def validate_coverage(coverage: dict, brief: dict, manifest: dict, report: Repor
             pass
 
 
+def validate_owner_question_links(coverage: dict, unknowns, options: dict, brief: dict, report: Report):
+    """Schema 2.2: typed owner_question links must resolve to real records.
+
+    Only the four links with an unambiguous registry are checked. ``linked_field_ids``,
+    ``basis_event_ids`` and ``blocks_ids`` have no typed contract yet and are left alone.
+    """
+    owner_questions = coverage.get('owner_questions', [])
+    if not isinstance(owner_questions, list):
+        return
+    # Every registry is read defensively: a malformed 2.2 archive must return BLOCKED
+    # through the normal report path, never raise TypeError out of the validator.
+    unknown_ids = {row.get('unknown_id') for row in list_or_empty(unknowns) if isinstance(row, dict)}
+    questions = list_or_empty(coverage.get('questions'))
+    question_ids = {q.get('question_id') for q in questions if isinstance(q, dict)}
+    option_rows = list_or_empty(options.get('options'))
+    option_ids = {o.get('option_id') for o in option_rows if isinstance(o, dict)}
+    inputs = list_or_empty(brief.get('owner_inputs'))
+    input_ids = {i.get('input_id') for i in inputs if isinstance(i, dict)}
+    links = (
+        ('linked_unknown_ids', {value for value in unknown_ids if isinstance(value, str)}, 'unknowns.unknown_id'),
+        ('linked_decision_question_ids', {value for value in question_ids if isinstance(value, str)}, 'coverage.questions[].question_id'),
+        ('linked_option_ids', {value for value in option_ids if isinstance(value, str)}, 'options.options[].option_id'),
+        ('answer_input_ids', {value for value in input_ids if isinstance(value, str)}, 'brief.owner_inputs[].input_id'),
+    )
+    for entry in owner_questions:
+        if not isinstance(entry, dict):
+            continue
+        label = 'coverage.owner_questions.' + str(entry.get('question_id'))
+        for key, known, target in links:
+            values = entry.get(key)
+            if not isinstance(values, list):
+                continue
+            for value in values:
+                if not isinstance(value, str) or value not in known:
+                    report.error(f'{label}.{key} references unknown {value!r} (not in {target})')
+
+
 def validate_sources(root: Path, sources, report: Report):
     ids = unique_ids(sources, 'source_id', 'sources', report)
     for source in sources:
@@ -480,6 +542,67 @@ def validate_coverage_links(coverage, sources_by_id, evidence_by_id, claims_by_i
                 report.error(f'{label}.claim_ids references unknown {cid}')
             elif q.get('status') == 'PASS' and claim.get('status') not in {'VERIFIED', 'ACCEPTED'}:
                 report.error(f'{label}: PASS cannot rely on {cid} with status={claim.get("status")}')
+
+
+def validate_coverage_closure(coverage, sources_by_id, evidence_by_id, claims_by_id, report: Report):
+    """Schema 2.2: each Coverage question must close Claim -> Evidence -> Source.
+
+    Existence checks are already done by ``validate_coverage_links``; this function only
+    checks that the links that exist agree with each other. It is not required that every
+    archive-local Evidence or Claim belongs to a question: standalone observations and
+    Claims used only by the decision stay legitimate.
+    """
+    questions = coverage.get('questions', []) if isinstance(coverage.get('questions'), list) else []
+    for q in questions:
+        if not isinstance(q, dict):
+            continue
+        label = 'coverage.questions.' + str(q.get('question_id'))
+        question_sources = {sid for sid in q.get('source_ids', []) if isinstance(sid, str)}
+        question_evidence = {eid for eid in q.get('evidence_ids', []) if isinstance(eid, str)}
+        for cid in q.get('claim_ids', []):
+            claim = claims_by_id.get(cid) if isinstance(cid, str) else None
+            if claim is None:
+                continue
+            evidence_ids = claim.get('evidence_ids')
+            for eid in evidence_ids if isinstance(evidence_ids, list) else []:
+                if isinstance(eid, str) and eid in evidence_by_id and eid not in question_evidence:
+                    report.error(
+                        f'{label}.evidence_ids omits {eid}, Evidence of linked claim {cid}: '
+                        f'add {eid} to the question evidence or remove {cid}'
+                    )
+        for eid in sorted(question_evidence):
+            item = evidence_by_id.get(eid)
+            if item is None:
+                continue
+            sid = item.get('source_id')
+            if sid not in question_sources:
+                report.error(
+                    f'{label}.source_ids omits {sid}, Source of Evidence {eid}: '
+                    f'add {sid} to the question sources or remove {eid}'
+                )
+        for sid in sorted(question_sources):
+            source = sources_by_id.get(sid)
+            if source is None:
+                continue
+            status = source.get('retrieval_status')
+            if status not in TRACEABLE_RETRIEVAL_STATUSES:
+                # error/skipped records a failed or skipped attempt and may stay bare.
+                continue
+            linked = [
+                eid for eid in sorted(question_evidence)
+                if eid in evidence_by_id and evidence_by_id[eid].get('source_id') == sid
+            ]
+            if not linked:
+                report.error(
+                    f'{label}.source_ids lists {sid} with retrieval_status={status} '
+                    f'but no Evidence in this question refers to it'
+                )
+                continue
+            if status == 'empty' and not any(evidence_by_id[eid].get('kind') == 'empty_result' for eid in linked):
+                report.error(
+                    f'{label}.source_ids lists empty Source {sid} '
+                    f'but none of its Evidence in this question ({", ".join(linked)}) has kind=empty_result'
+                )
 
 
 def validate_evidence(evidence, sources_by_id, report: Report):
@@ -917,7 +1040,7 @@ def validate_v2(root: Path):
     if manifest.get('support_scope') != expected_scope:
         report.error(f'manifest.support_scope must be {expected_scope!r} for decision.mode={mode!r}')
     validate_brief(root, brief, manifest, report, mode=mode)
-    validate_coverage(coverage, brief, manifest, report)
+    validate_coverage(coverage, brief, manifest, report, strict_unique=manifest.get('schema_version') == SCHEMA_VERSION)
     source_ids = validate_sources(root, sources, report)
     sources_by_id = index_by(sources, 'source_id')
     evidence_ids = validate_evidence(evidence, sources_by_id, report)
@@ -927,16 +1050,22 @@ def validate_v2(root: Path):
     claims_by_id = index_by(claims, 'claim_id')
     validate_coverage_links(coverage, sources_by_id, evidence_by_id, claims_by_id, report)
     unknowns_ids = validate_unknowns(unknowns, report)
+    strict_traceability = manifest.get('schema_version') in STRICT_TRACEABILITY_SCHEMA_VERSIONS
+    if strict_traceability:
+        validate_coverage_closure(coverage, sources_by_id, evidence_by_id, claims_by_id, report)
+        validate_owner_question_links(coverage, unknowns, options, brief, report)
     validate_options(options, brief, claims, unknowns, report, mode=mode,
                      sources_by_id=sources_by_id, evidence_by_id=evidence_by_id)
     validate_decision(decision, brief, options, claims, unknowns, progress, report, root=root, researcher_id=manifest.get('researcher_id'))
     validate_tool_preflight(tool_preflight, root, report)
     validate_report(root, decision, report)
+    if strict_traceability:
+        validate_report_unknowns(root, unknowns, report)
     validate_manifest_artifacts(root, manifest, report)
     gate = 'BLOCKED' if report.errors else ('PARTIAL' if report.partial else 'PASS')
     return _result(report, gate, manifest=manifest, brief=brief, decision=decision, counts={
         'sources': len(sources), 'evidence': len(evidence), 'claims': len(claims),
-        'unknowns': len(unknowns), 'options': len(options.get('options', [])),
+        'unknowns': len(unknowns), 'options': len(list_or_empty(options.get('options'))),
     })
 
 
@@ -996,6 +1125,268 @@ def validate_report(root, decision, report):
         leading = decision.get('leading_option_id')
         if isinstance(leading, str) and leading not in text:
             report.error(f'report.md must mention leading option {leading}')
+
+
+def normalise_report_cell(value):
+    """Normalise formatting-only Markdown so a table cell can be compared safely.
+
+    Removes Markdown emphasis/code marks, converts non-breaking spaces, collapses any
+    whitespace run to one space and strips the ends. It does not stem, paraphrase or
+    fuzzy-match: a re-worded question is still a mismatch.
+    """
+    text = value.replace('\u00a0', ' ')
+    text = text.replace('**', '').replace('__', '').replace('`', '')
+    return ' '.join(text.split()).strip()
+
+
+def split_markdown_row(line):
+    """Split one Markdown pipe-table row into raw cells (outer pipes optional)."""
+    body = line.strip()
+    if body.startswith('|'):
+        body = body[1:]
+    if body.endswith('|'):
+        body = body[:-1]
+    return [cell.strip() for cell in body.split('|')]
+
+
+def is_markdown_separator_row(cells):
+    if not cells:
+        return False
+    for cell in cells:
+        if not re.fullmatch(r':?-{1,}:?', cell.replace(' ', '')):
+            return False
+    return True
+
+
+def markdown_sections(text):
+    """Yield ``(title, start, body)`` for every heading and the text up to the next one.
+
+    Splitting on headings is what bounds the canonical-table search to the Unknowns
+    section; without it a table belonging to a later section would be accepted.
+    """
+    lines = text.splitlines()
+    heading = None
+    start = 0
+    body = []
+    for index, line in enumerate(lines):
+        if line.strip().startswith('#'):
+            if heading is not None:
+                yield heading, start, '\n'.join(body)
+            heading = line.strip().lstrip('#').strip()
+            start = index
+            body = []
+            continue
+        if heading is not None:
+            body.append(line)
+    if heading is not None:
+        yield heading, start, '\n'.join(body)
+
+
+def find_markdown_table(body, offset=0):
+    """Return ``(start_line, table)`` for the first pipe table in ``body``, or ``None``.
+
+    A table starts at a header line whose next non-blank line is a separator row with
+    the same cell count. Outer pipes are optional, so a bare GFM table is found. The
+    header must look like a column header rather than a data row: its first cell must
+    not be a registry ID, so a table copied from another section cannot satisfy the
+    canonical requirement. ``offset`` is the first line number of ``body``.
+    """
+    lines = [line.strip() for line in body.splitlines()]
+    for index, line in enumerate(lines):
+        if '|' not in line:
+            continue
+        header = split_markdown_row(line)
+        if row_id_prefix(normalise_report_cell(header[0])):
+            continue
+        following = next((item for item in lines[index + 1:] if item), '')
+        if not following:
+            continue
+        separator = split_markdown_row(following)
+        if len(separator) != len(header) or not is_markdown_separator_row(separator):
+            continue
+        table = [header]
+        for row in lines[index + 2:]:
+            if not row:
+                break
+            table.append(split_markdown_row(row))
+        return offset + index + 1, table
+    return None
+
+
+def unknown_sections(text):
+    """Return the Markdown sections whose heading mentions Unknowns."""
+    return [
+        (title, start, body)
+        for title, start, body in markdown_sections(text)
+        if UNKNOWN_HEADING_RE.search(title)
+    ]
+
+
+ID_PREFIX_RE = re.compile(r'\b([A-Za-z]{1,3})-[A-Za-z0-9_-]+')
+
+
+def row_id_prefix(value):
+    """Return the registry prefix of an ID cell such as ``U-001`` -> ``U``."""
+    match = ID_PREFIX_RE.fullmatch(value.strip())
+    return match.group(1).upper() if match else None
+
+
+def id_header_preference(name, preferred='U'):
+    """Rank an ID-looking header against the expected registry prefix.
+
+    ``Unknown ID`` / ``Uncertainty ID`` and a bare ``ID`` are the canonical names; a
+    header that explicitly names another registry (``Source ID``) ranks last. This
+    keeps column resolution independent of column order and of extra columns.
+    """
+    lowered = name.lower()
+    if lowered == 'id':
+        return 0
+    if 'unknown' in lowered or 'неизвест' in lowered:
+        return 1
+    prefix = row_id_prefix(name.replace(' id', '-x').replace(' ID', '-x'))
+    if prefix is None:
+        return 2
+    return 4 if prefix == preferred.upper() else 5
+
+
+def resolve_unknown_columns(header):
+    """Map the canonical columns to their index by header name, tolerant to formatting.
+
+    Matching must not depend on column order: a legitimate table may carry extra
+    columns such as ``Source ID`` next to ``Unknown ID``.
+    """
+    names = [normalise_report_cell(cell) for cell in header]
+    columns = {}
+    id_candidates = [index for index, name in enumerate(names) if UNKNOWN_ID_HEADER_RE.search(name)]
+    if id_candidates:
+        columns['id'] = min(id_candidates, key=lambda index: (id_header_preference(names[index]), index))
+    taken = set(columns.values())
+    for index, name in enumerate(names):
+        if index in taken or 'question' in columns:
+            continue
+        if UNKNOWN_QUESTION_HEADER_RE.search(name):
+            columns['question'] = index
+    taken = set(columns.values())
+    for index, name in enumerate(names):
+        if index in taken or 'status' in columns:
+            continue
+        if UNKNOWN_STATUS_HEADER_RE.search(name):
+            columns['status'] = index
+    return columns
+
+
+def validate_report_unknowns(root: Path, unknowns, report: Report):
+    """Schema 2.2: report.md must carry one canonical Unknowns table row per U-ID.
+
+    The check is structural: it proves that every canonical Unknown is shown once with
+    the same question text and status, in the Unknowns section of the report. It does
+    not judge whether the prose around it is a good explanation.
+    """
+    try:
+        text = (root / 'report.md').read_text(encoding='utf-8')
+    except OSError as exc:
+        report.error(f'report.md: cannot read: {exc}')
+        return
+    registry = {}
+    for row in list_or_empty(unknowns):
+        if not isinstance(row, dict):
+            continue
+        uid = row.get('unknown_id')
+        if isinstance(uid, str) and uid not in registry:
+            registry[uid] = row
+
+    sections = unknown_sections(text)
+    if not sections:
+        report.error(
+            'report.md: missing canonical Unknowns table; add a heading that names Unknowns '
+            '(for example "Неизвестное, противоречия и ограничения") with a pipe table '
+            'containing ID, question and status columns'
+        )
+        return
+    title, start, body = sections[0]
+    found = find_markdown_table(body, offset=start + 1)
+    if found is None:
+        report.error(
+            f'report.md: heading "{title}" must be followed by the canonical Unknowns pipe table '
+            f'(an empty registry still needs the header row)'
+        )
+        return
+    line_no, table = found
+    declared = validate_unknowns_table_rows(table, registry, report, line_no=line_no)
+
+    if len(sections) > 1:
+        other = sections[1][0]
+        report.error(
+            f'report.md: a second heading "{other}" also names Unknowns; '
+            f'keep exactly one canonical Unknowns table so the report has one source of truth'
+        )
+
+    registered = set(registry) | set(declared)
+    for uid in sorted(set(UNKNOWN_ID_RE.findall(text))):
+        if uid in registered:
+            continue
+        line = next((number for number, item in enumerate(text.splitlines(), 1) if uid in item), 1)
+        report.error(f'report.md:{line}: mentions {uid}, which does not exist in unknowns.jsonl')
+
+def validate_unknowns_table_rows(table, registry, report, line_no=None):
+    """Check one canonical table against the registry; return the U-IDs it declares."""
+    header, body = table[0], table[1:]
+    if body and is_markdown_separator_row(body[0]):
+        body = body[1:]
+    body = [row for row in body if not is_markdown_separator_row(row)]
+    columns = resolve_unknown_columns(header)
+    location = f'report.md:{line_no}' if line_no else 'report.md'
+    label = f'{location}: canonical Unknowns table'
+    missing = [name for name in ('id', 'question', 'status') if name not in columns]
+    if missing:
+        report.error(
+            f'{label}: header row {" | ".join(header)!r} lacks the required column(s): '
+            f'{", ".join(missing)} (need an ID column, a question column and a status column)'
+        )
+    declared = set()
+    seen = {}
+    for row in body:
+        if 'id' not in columns or columns['id'] >= len(row):
+            continue
+        raw_id = normalise_report_cell(row[columns['id']])
+        uid = raw_id.strip('[]` ')
+        if uid in {'', '---'}:
+            continue
+        if not UNKNOWN_ID_RE.fullmatch(uid):
+            report.error(f'{label}: row ID {raw_id!r} is not a canonical U-... ID')
+            continue
+        declared.add(uid)
+        if uid in seen:
+            report.error(
+                f'{label}: duplicate row for {uid}; the canonical table must list each Unknown exactly once'
+            )
+            continue
+        seen[uid] = row
+        row_label = f'{label} row {uid}'
+        entry = registry.get(uid)
+        if entry is None:
+            report.error(f'{row_label}: {uid} is not registered in unknowns.jsonl')
+            continue
+        if 'question' in columns:
+            cell = row[columns['question']] if columns['question'] < len(row) else ''
+            expected = entry.get('question')
+            if normalise_report_cell(cell) != normalise_report_cell(expected if isinstance(expected, str) else ''):
+                report.error(
+                    f'{row_label}: question text does not match unknowns.jsonl.question; '
+                    f'copy the canonical question (got {normalise_report_cell(cell)!r})'
+                )
+        if 'status' in columns:
+            cell = row[columns['status']] if columns['status'] < len(row) else ''
+            expected = entry.get('status')
+            if normalise_report_cell(cell).lower() != normalise_report_cell(str(expected or '')).lower():
+                report.error(
+                    f'{row_label}: status {normalise_report_cell(cell)!r} does not match '
+                    f'unknowns.jsonl.status {expected!r}'
+                )
+    for uid in sorted(registry):
+        if uid not in declared:
+            report.error(f'{label}: missing canonical row for {uid}; every unknowns.jsonl entry needs exactly one row')
+    return declared
 
 
 def validate_attributes(option, label, report):
@@ -1567,9 +1958,9 @@ def validate_decision(decision, brief, options, claims, unknowns, progress, repo
     outcome = decision.get('outcome')
     if outcome not in DECISION_OUTCOMES:
         report.error('decision.outcome is invalid')
-    option_by_id = {o.get('option_id'): o for o in options.get('options', []) if isinstance(o, dict)}
+    option_by_id = {o.get('option_id'): o for o in list_or_empty(options.get('options')) if isinstance(o, dict)}
     option_ids = set(option_by_id)
-    active_ids = {o.get('option_id') for o in options.get('options', []) if isinstance(o, dict) and o.get('status') in {'candidate', 'shortlisted'}}
+    active_ids = {o.get('option_id') for o in list_or_empty(options.get('options')) if isinstance(o, dict) and o.get('status') in {'candidate', 'shortlisted'}}
     chosen = decision.get('chosen_option_id')
     leading = decision.get('leading_option_id')
     if chosen is not None and (chosen not in option_ids or chosen not in active_ids):
