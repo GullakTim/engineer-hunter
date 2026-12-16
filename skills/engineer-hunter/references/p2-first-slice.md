@@ -89,6 +89,8 @@ For schema 2.1, schema 2.2, and legacy 2.0 archives, a `decision_relevant` claim
 
 Schema 2.2 additionally requires exactly six canonical checks in both `claims.jsonl.verification.checks` and `reviews/<claim-id>.json.checks`: `source_reopened`, `exact_locator_checked`, `scope_version_checked`, `quote_or_observation_matches`, `counter_evidence_search`, `numbers_units_rechecked`. Every value must be JSON boolean `true`; missing, extra, false, null, string, number, array or object values block the gate. Schema 2.1 keeps its prior review path and is not migrated to this stricter shape. Independently of the review contract, `manifest.json`, `brief.json`, `coverage.json`, `options.json`, and `decision.json` must all declare the same `schema_version`; mixed labels are rejected and `BLOCKED`.
 
+Schema 2.2 also requires a closed research trace per `coverage.questions[]` entry (question → Claim → Evidence → Source) and one canonical Unknowns table in `report.md`; both are described under "Traceability and Unknowns (schema 2.2)" below. Schema 2.1 and 2.0 keep their prior path.
+
 ## Decision and action gate
 
 - `chosen_option_id` means the owner explicitly delegated that choice (D1 scope covers it). It is set only for `FINAL`/`CONDITIONAL`; `leading_option_id` is the recommendation for `PENDING`/`PRELIMINARY` and is never a choice. The two fields are never both set.
@@ -121,6 +123,17 @@ Use UAH and a stated observation date. Each `tco_components[]` item has `name`, 
 Each `coverage.owner_questions[]` item has: `question_id`, `class` (`blocking` or `advisory`), `round` (`R0`–`R3`), `status`, `text`, `why_now`, `impact_if_unanswered`, `resume_action`, `basis_event_ids`, `linked_unknown_ids`, `linked_field_ids`, `linked_decision_question_ids`, `linked_option_ids`, `blocks_ids`, `answer_input_ids`, `batch_id`, `fingerprint`, `can_continue_meanwhile`, `blocking_scope` (`none`, `research`, `option`, `decision`, `action`), `information_value` (`uncertainty`, `impact_weight`, `irreversibility_weight`, `score`), `default`, `created_at`.
 
 Allowed statuses: `draft`, `queued`, `presented`, `waiting`, `answered`, `deferred`, `withdrawn`, `superseded`, `not_needed`. At most one `waiting`. If `waiting_for_user` is set, the referenced question must exist and be `waiting`. A waiting question may set `can_continue_meanwhile=true`; this is expected when research can continue.
+
+## Traceability and Unknowns (schema 2.2)
+
+Schema 2.2 makes the provenance trace provable, not only syntactically present:
+
+- For each `coverage.questions[]` entry, every Evidence of a linked Claim must appear in the question's `evidence_ids`; every Evidence in the question must point to a Source listed in its `source_ids`; every `ok`/`empty` Source in `source_ids` must have Evidence in that question, and an `empty` Source needs a `kind=empty_result` Evidence. `error`/`skipped` Sources may stay without Evidence as failed attempts.
+- Evidence that belongs to no question, and Claims used only by the decision, remain valid.
+- Owner-question links are typed: `linked_unknown_ids` (U-), `linked_decision_question_ids` (Q-), `linked_option_ids` (O-), `answer_input_ids` (IN-). `linked_field_ids`, `basis_event_ids`, `blocks_ids` are not checked yet.
+- `report.md` keeps one canonical Unknowns table under a heading mentioning Unknowns: one row per `unknowns.jsonl` entry, same question text (formatting/whitespace normalisation only) and same status (case-insensitive). Duplicates, missing rows and unregistered `U-...` IDs are structural errors.
+
+Schema 2.1 and legacy 2.0 archives are not retro-blocked by these rules.
 
 ## Validation
 

@@ -240,7 +240,7 @@ class ClaimReviewChecksTests(unittest.TestCase):
         self.assertTrue(any("internal review artifact check numbers_units_rechecked does not match" in error for error in result["errors"]), result["errors"])
 
     def test_malformed_evidence_ids_are_blocked_not_crash(self):
-        cases = ("claim_evidence_ids", "review_evidence_ids", "review_independent_evidence_ids")
+        cases = ("claim_evidence_ids", "review_evidence_ids", "review_independent_evidence_ids", "question_lists")
         for case in cases:
             with self.subTest(case=case):
                 root = self.make_archive()
@@ -253,6 +253,24 @@ class ClaimReviewChecksTests(unittest.TestCase):
                 elif case == "review_evidence_ids":
                     review["evidence_ids"] = malformed
                     dump_json(self.review_path(root), review)
+                elif case == "question_lists":
+                    path = root / "coverage.json"
+                    coverage = load_json(path)
+                    coverage["owner_questions"] = [{
+                        "question_id": "Q-101", "class": "blocking", "round": "R0", "status": "waiting",
+                        "text": "Question one?", "why_now": "Material fork.", "impact_if_unanswered": "No choice.",
+                        "resume_action": "Continue after answer.", "basis_event_ids": [], "linked_unknown_ids": malformed,
+                        "linked_field_ids": [], "linked_decision_question_ids": malformed, "linked_option_ids": malformed,
+                        "blocks_ids": [], "answer_input_ids": malformed, "batch_id": "B-002", "fingerprint": "f-101",
+                        "can_continue_meanwhile": True, "blocking_scope": "decision",
+                        "information_value": {"uncertainty": 0.8, "impact_weight": 0.8, "irreversibility_weight": 0.7, "score": 0.7},
+                        "default": {"kind": "none"}, "created_at": "2026-11-29T12:00:00Z",
+                    }]
+                    dump_json(path, coverage)
+                    manifest_path = root / "manifest.json"
+                    manifest = load_json(manifest_path)
+                    manifest["progress"]["waiting_for_user"] = {"question_id": "Q-101"}
+                    dump_json(manifest_path, manifest)
                 else:
                     review["independent_evidence_ids"] = malformed
                     dump_json(self.review_path(root), review)

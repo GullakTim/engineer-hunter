@@ -20,6 +20,21 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def unknowns_table(unknowns, heading='## 6. Неизвестное, противоречия и ограничения'):
+    """Render the canonical schema 2.2 Unknowns table from canonical registry rows."""
+    lines = [
+        heading,
+        '',
+        '| Unknown ID | Вопрос / конфликт | Влияние | Что разрешит | Статус |',
+        '|---|---|---|---|---|',
+    ]
+    for row in unknowns:
+        lines.append(
+            f'| {row["unknown_id"]} | {row["question"]} | see section 5 | owner follow-up | {row["status"]} |'
+        )
+    return '\n'.join(lines) + '\n\n'
+
+
 def build(root: Path) -> Path:
     root.mkdir(parents=True, exist_ok=True)
     (root / 'raw' / 'inputs').mkdir(parents=True, exist_ok=True)
@@ -78,11 +93,21 @@ def build(root: Path) -> Path:
     decision = {'schema_version': '2.2', 'decision_id': 'DEC-001', 'created_at': NOW, 'updated_at': NOW, 'status': 'FINAL', 'mode': 'action', 'outcome': 'buy', 'chosen_option_id': 'O-001', 'leading_option_id': None, 'price_leader_option_id': 'O-001', 'no_action_reason': None, 'action_gate': 'requires_owner_decision', 'blocking_unknown_ids': [], 'claim_ids': ['C-001', 'C-002', 'C-003'], 'conditions': [{'condition_id': 'K-001', 'text': 'Owner approves the purchase.', 'status': 'open', 'verification': 'explicit owner confirmation', 'owner_required': True}, {'condition_id': 'K-002', 'text': 'Price and stock are rechecked immediately before buying.', 'status': 'open', 'verification': 'dated retailer capture', 'owner_required': False}], 'residual_risks': ['Actual noise in the owner apartment is not measured.'], 'action': {'type': 'buy', 'option_id': 'O-001', 'currency': 'UAH', 'upfront_action_cost': 8999, 'description': 'Owner decides whether to buy.'}, 'decision_right': {'level': 'D1', 'authority': 'agent', 'rationale': 'Owner asked the agent to choose a model.', 'owner_input_id': 'IN-001'}, 'action_authority': {'level': 'D2', 'authority': 'owner', 'rationale': 'The purchase itself is owner-only.'}, 'summary': 'Test Vacuum X is the chosen value option; purchase requires owner approval.'}
     brief = {'schema_version': '2.2', 'brief_version': 1, 'research_id': 'EH-PILOT-001', 'created_at': NOW, 'updated_at': NOW, 'story_raw': {'input_id': 'IN-001'}, 'need_statement': 'Choose a quiet robot vacuum for a 60 m2 apartment with a cat.', 'target': {'name': 'Test Vacuum X'}, 'objective': 'Compare current Ukrainian offers and recommend a purchase.', 'owner_inputs': [{'input_id': 'IN-001', 'kind': 'initial_brief', 'received_at': NOW, 'language': 'en', 'raw_path': 'raw/inputs/IN-001.txt', 'raw_sha256': sha(raw), 'bytes': raw.stat().st_size, 'verbatim': True, 'extraction': None, 'question_id': None, 'answer_type': None, 'answer_value': None, 'delegation': {'level': 'D1', 'scope': 'choose_model', 'bounds': ['purchase remains D2'], 'owner_input_id': 'IN-001'}, 'risk_acceptance': None, 'directive': None, 'supersedes': None, 'batch_id': 'B-001', 'affected_ids': ['need_statement'], 'impact_id': None}], 'fields': {'budget': 15000, 'currency': 'UAH', 'region': 'UA', 'room_area_m2': 60, 'has_pets': True}, 'constraints': ['budget <= 15000 UAH', 'quiet operation'], 'success_criteria': ['compare at least three active options', 'show 1-year and 3-year TCO'], 'risk': {'class': 'R2', 'rationale': 'Ready-made consumer device; no safety or legal decision.', 'evidence_regime': 'E2', 'safety_or_legal': False, 'risk_authority': 'owner', 'confirmed_by': 'owner'}, 'thresholds': {'status': 'unconfigured', 'p0_purchase': None, 'p1_purchase': None, 'r2_financial': None, 'r3_financial': None}, 'status': 'decision_ready'}
     coverage = {'schema_version': '2.2', 'questions': [
-        {'question_id': 'Q-001', 'question': 'What does the owner need?', 'priority': 'critical', 'applicability': 'applicable', 'status': 'PASS', 'criterion': 'Need and constraints are explicit', 'bar': 'budget, room, pet and quiet requirement recorded', 'source_ids': ['S-001'], 'evidence_ids': ['E-001'], 'claim_ids': ['C-001']},
-        {'question_id': 'Q-002', 'question': 'Which option leads on value and fit?', 'priority': 'critical', 'applicability': 'applicable', 'status': 'PASS', 'criterion': 'At least three options compared', 'bar': 'two purchase options plus do_nothing', 'source_ids': ['S-001', 'S-002'], 'evidence_ids': ['E-001', 'E-002'], 'claim_ids': ['C-001', 'C-002', 'C-003']},
+        {'question_id': 'Q-001', 'question': 'What does the owner need?', 'priority': 'critical', 'applicability': 'applicable', 'status': 'PASS', 'criterion': 'Need and constraints are explicit', 'bar': 'budget, room, pet and quiet requirement recorded', 'source_ids': ['S-001', 'S-002'], 'evidence_ids': ['E-001', 'E-002'], 'claim_ids': ['C-001']},
+        {'question_id': 'Q-002', 'question': 'Which option leads on value and fit?', 'priority': 'critical', 'applicability': 'applicable', 'status': 'PASS', 'criterion': 'At least three options compared', 'bar': 'two purchase options plus do_nothing', 'source_ids': ['S-001', 'S-002', 'S-003'], 'evidence_ids': ['E-001', 'E-002', 'E-003'], 'claim_ids': ['C-001', 'C-002', 'C-003']},
     ], 'owner_questions': []}
-    manifest = {'schema_version': '2.2', 'validator_version': '2.4.0', 'skill_version': '1.7.0', 'research_id': 'EH-PILOT-001', 'researcher_id': 'researcher', 'target': {'name': 'Test Vacuum X'}, 'created_at': NOW, 'updated_at': NOW, 'research_status': 'COMPLETE', 'profile': 'P2', 'support_scope': 'P2_READY_DEVICE_PILOT', 'progress': {'stage': 'S6', 'completed_steps': ['S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6'], 'remaining_steps': [], 'next_action': {'type': 'owner_decision', 'description': 'Owner decides whether to buy.'}, 'waiting_for_user': None, 'last_impact_id': None, 'stale_evidence_ids': [], 'updated_at': NOW}, 'pipeline': [], 'artifacts': []}
-    report = '# Report\n\n## 0. Краткий ответ\n\nDEC-001 is FINAL; chosen O-001; action_gate requires_owner_decision.\n\n## 1. Главный вывод\n\nO-001 leads.\n\n## 2. Паспорт объекта и границы исследования\n\nPilot.\n\n## 3. Методика и фактическое покрытие\n\nTwo offers and one manufacturer page.\n\n## 4. Подтверждённые факты и доказательства\n\nPrices and specifications.\n\n## 5. Анализ, выводы и практический результат\n\nTCO comparison.\n\n## 6. Неизвестное, противоречия и ограничения\n\nActual noise not measured.\n\n## 7. Контроль выполнения и финальная валидация\n\nPending validation.\n\n## 8. Решение\n\nChosen O-001; purchase remains D2.\n'
+    manifest = {'schema_version': '2.2', 'validator_version': '2.5.0', 'skill_version': '1.8.0', 'research_id': 'EH-PILOT-001', 'researcher_id': 'researcher', 'target': {'name': 'Test Vacuum X'}, 'created_at': NOW, 'updated_at': NOW, 'research_status': 'COMPLETE', 'profile': 'P2', 'support_scope': 'P2_READY_DEVICE_PILOT', 'progress': {'stage': 'S6', 'completed_steps': ['S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6'], 'remaining_steps': [], 'next_action': {'type': 'owner_decision', 'description': 'Owner decides whether to buy.'}, 'waiting_for_user': None, 'last_impact_id': None, 'stale_evidence_ids': [], 'updated_at': NOW}, 'pipeline': [], 'artifacts': []}
+    report = (
+        '# Report\n\n## 0. Краткий ответ\n\nDEC-001 is FINAL; chosen O-001; action_gate requires_owner_decision.\n\n'
+        '## 1. Главный вывод\n\nO-001 leads.\n\n'
+        '## 2. Паспорт объекта и границы исследования\n\nPilot.\n\n'
+        '## 3. Методика и фактическое покрытие\n\nTwo offers and one manufacturer page.\n\n'
+        '## 4. Подтверждённые факты и доказательства\n\nPrices and specifications.\n\n'
+        '## 5. Анализ, выводы и практический результат\n\nTCO comparison.\n\n'
+        + unknowns_table(unknowns) +
+        '\n## 7. Контроль выполнения и финальная валидация\n\nPending validation.\n\n'
+        '## 8. Решение\n\nChosen O-001; purchase remains D2.\n'
+    )
     dump_json(root / 'brief.json', brief)
     dump_json(root / 'coverage.json', coverage)
     dump_json(root / 'options.json', options)
@@ -153,6 +178,7 @@ def build_analysis(root: Path) -> Path:
     manifest['progress']['next_action'] = {'type': 'report', 'description': 'Deliver the engineering analysis.'}
     dump_json(root / 'manifest.json', manifest)
 
+    unknowns = [json.loads(line) for line in (root / 'unknowns.jsonl').read_text(encoding='utf-8').splitlines() if line.strip()]
     (root / 'report.md').write_text(
         '# Report\n\n## 0. Краткий ответ\n\nDEC-001 is FINAL, mode=analysis, action_gate=blocked.\n\n'
         '## 1. Главный вывод\n\nEngineering explanation only.\n\n'
@@ -160,7 +186,7 @@ def build_analysis(root: Path) -> Path:
         '## 3. Методика и фактическое покрытие\n\nPublic specifications.\n\n'
         '## 4. Подтверждённые факты и доказательства\n\nC-001 and C-002.\n\n'
         '## 5. Анализ, выводы и практический результат\n\nSubsystems and constraints.\n\n'
-        '## 6. Неизвестное, противоречия и ограничения\n\nNo physical test.\n\n'
+        + unknowns_table(unknowns) +
         '## 7. Контроль выполнения и финальная валидация\n\nAnalysis complete.\n\n'
         '## 8. Решение\n\nNo action; analysis only.\n',
         encoding='utf-8',
