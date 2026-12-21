@@ -1,0 +1,91 @@
+{
+  "schema_version": "2.2",
+  "brief_version": 2,
+  "research_id": "EH-AUDIO-002",
+  "created_at": "2026-12-16T19:36:57Z",
+  "updated_at": "2026-12-16T19:36:57Z",
+  "story_raw": {
+    "input_id": "IN-001"
+  },
+  "need_statement": "Continue investigation of a self-made high-quality radio receiver vs the retro digital audio player, using strict schema 2.2 traceability. Both branches remain unresolved pending owner choice.",
+  "target": {
+    "name": "Owner target unresolved: RF radio receiver OR file-based digital audio player (continuation)"
+  },
+  "objective": "Research both device architectures independently; compare Buy/Build/Hybrid, Ukrainian offers and realistic costs; establish technical feasibility and practical build/test paths; keep final target choice with the owner.",
+  "owner_inputs": [
+    {
+      "input_id": "IN-001",
+      "kind": "initial_brief",
+      "received_at": "2026-12-16T19:36:57Z",
+      "language": "ru",
+      "raw_path": "raw/inputs/IN-001.txt",
+      "raw_sha256": "c62b7503f60c917e2a7efeba69f1caa2c4f5063a27559f63da86039ce27cb509",
+      "bytes": 930,
+      "verbatim": false,
+      "extraction": {
+        "method": "carried_over_summary",
+        "source": "EH-AUDIO-001 IN-001",
+        "confidence": "medium",
+        "limitations": "Carried over from EH-AUDIO-001; not verbatim."
+      },
+      "question_id": null,
+      "answer_type": null,
+      "answer_value": null,
+      "delegation": null,
+      "risk_acceptance": null,
+      "directive": null,
+      "supersedes": null,
+      "batch_id": "B-001",
+      "affected_ids": [
+        "need_statement",
+        "target",
+        "fields",
+        "constraints",
+        "success_criteria"
+      ],
+      "impact_id": null
+    }
+  ],
+  "fields": {
+    "region": "UA",
+    "currency": "UAH",
+    "budget": null,
+    "owner_target_choice": null,
+    "radio_interest": "unconfirmed",
+    "digital_player_interest": "unconfirmed",
+    "video_url": "https://www.youtube.com/watch?v=fz0iIx0ydfw",
+    "creator_files_url": "https://cloud.mail.ru/public/HswB/Q9YjZcPLw"
+  },
+  "constraints": [
+    "Do not resolve radio-vs-player without owner answer.",
+    "Continue independent research of both paths while waiting.",
+    "Treat supplied ESP32-S3 pin map as provisional and distinct from evidence about the video.",
+    "No purchase, PCB fabrication, soldering, battery assembly or deployment authorized.",
+    "Prices are dated Ukrainian retail observations; checkout, delivery and stock may change.",
+    "Do not claim physical validation without bench tests."
+  ],
+  "success_criteria": [
+    "Compare ready products, DIY prior art and modules for both device types.",
+    "Compare Buy, Build and Hybrid and expose full/partial TCO with unknowns.",
+    "Audit hardware/software revisions, licences, component compatibility and limitations.",
+    "Produce an itemized practical BOM and staged assembly/test plan where evidence supports it.",
+    "Ask one material owner question and continue in parallel.",
+    "Machine-validate the archive and preserve evidence provenance."
+  ],
+  "risk": {
+    "class": "R2",
+    "rationale": "Low-voltage consumer audio/electronics analysis only. Battery pack charging, mains power, product safety certification and regulatory conclusions are excluded.",
+    "evidence_regime": "E2",
+    "safety_or_legal": false,
+    "risk_authority": "owner",
+    "confirmed_by": "scope_from_owner_request"
+  },
+  "thresholds": {
+    "status": "unconfigured",
+    "p0_purchase": null,
+    "p1_purchase": null,
+    "r2_financial": null,
+    "r3_financial": null
+  },
+  "status": "compare_ready"
+}

@@ -1,0 +1,242 @@
+{
+  "schema_version": "2.2",
+  "validator_version": "2.3.1",
+  "skill_version": "1.6.1",
+  "research_id": "EH-AUDIO-002",
+  "researcher_id": "eh-agent",
+  "target": {
+    "name": "Owner target unresolved: RF radio receiver OR file-based digital audio player (continuation)"
+  },
+  "created_at": "2026-12-16T19:36:57Z",
+  "updated_at": "2026-12-21T07:31:44Z",
+  "research_status": "PARTIAL",
+  "profile": "P2",
+  "support_scope": "P2_READY_DEVICE_PILOT",
+  "progress": {
+    "stage": "S1",
+    "completed_steps": [
+      "S0",
+      "S1"
+    ],
+    "remaining_steps": [
+      "S2",
+      "S3",
+      "S4",
+      "S5"
+    ],
+    "next_action": {
+      "type": "continue_parallel_research",
+      "description": "Continue both target branches while waiting for owner choice."
+    },
+    "waiting_for_user": {
+      "question_id": "Q-001",
+      "batch_id": "B-001",
+      "needed_since": "2026-12-16T19:36:57Z",
+      "resume_action": "Prioritize selected branch when answered."
+    },
+    "last_impact_id": null,
+    "stale_evidence_ids": [],
+    "updated_at": "2026-12-16T19:36:57Z"
+  },
+  "pipeline": [
+    {
+      "stage": "scope",
+      "status": "completed",
+      "time_precision": "unknown",
+      "started_at": null,
+      "finished_at": null,
+      "notes": "Both target branches preserved; owner fork recorded."
+    },
+    {
+      "stage": "plan",
+      "status": "completed",
+      "time_precision": "unknown",
+      "started_at": null,
+      "finished_at": null,
+      "notes": "Parallel radio/player and Buy/Build/Hybrid plan."
+    },
+    {
+      "stage": "tool_preflight",
+      "status": "completed",
+      "time_precision": "unknown",
+      "started_at": null,
+      "finished_at": null,
+      "notes": "Local Python, Git and source connectors checked; video/cloud limitations recorded."
+    },
+    {
+      "stage": "reconnaissance",
+      "status": "partial",
+      "time_precision": "unknown",
+      "started_at": null,
+      "finished_at": null,
+      "notes": "Selected manufacturer/project/retailer sources; no video transcript or cloud archive."
+    },
+    {
+      "stage": "normalization",
+      "status": "completed",
+      "time_precision": "unknown",
+      "started_at": null,
+      "finished_at": null,
+      "notes": "Owner input vs external facts vs unknowns separated."
+    },
+    {
+      "stage": "analysis",
+      "status": "partial",
+      "time_precision": "unknown",
+      "started_at": null,
+      "finished_at": null,
+      "notes": "Architecture and partial cost models built; physical and final target unresolved."
+    },
+    {
+      "stage": "claim_verification",
+      "status": "partial",
+      "time_precision": "unknown",
+      "started_at": null,
+      "finished_at": null,
+      "notes": "Claims kept PARTIALLY_VERIFIED unless owner-accepted; legacy reviewer artifacts not treated as valid."
+    },
+    {
+      "stage": "archive",
+      "status": "completed",
+      "time_precision": "unknown",
+      "started_at": null,
+      "finished_at": null,
+      "notes": "Required archive created; hashes refreshed by validator."
+    },
+    {
+      "stage": "report",
+      "status": "partial",
+      "time_precision": "unknown",
+      "started_at": null,
+      "finished_at": null,
+      "notes": "PENDING report records next actions and blockers."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "brief.json",
+      "sha256": "c1d02f5945558a7348c3f88290b7e80223d3de391ccdfc81c7629a7c5f99b8f0",
+      "size_bytes": 3703
+    },
+    {
+      "path": "claims.jsonl",
+      "sha256": "b88b66a3bf00b73499e2a290b0a9f62f0f5244133854e267eab2c0e09a5e2e9e",
+      "size_bytes": 6218
+    },
+    {
+      "path": "coverage.json",
+      "sha256": "48a0c464123ec56b37c9892daf6b02adeaef5311ea706be57608fd98b57abf3e",
+      "size_bytes": 2070
+    },
+    {
+      "path": "decision.json",
+      "sha256": "50f5d22bcd1457e1d69d18e1dec694f196af1ce8aa87aef0727b0b08c476d299",
+      "size_bytes": 1115
+    },
+    {
+      "path": "evidence.jsonl",
+      "sha256": "432557419138f0219461c4a045db1aa05d87a249bbee955da6b898d333bc6ea3",
+      "size_bytes": 4989
+    },
+    {
+      "path": "logs/tool-preflight/git.txt",
+      "sha256": "4f0b05053b2ba1e1f4c2be41cd0b1be35a796ec98fcd50d2d7a2e7b91db71028",
+      "size_bytes": 41
+    },
+    {
+      "path": "logs/tool-preflight/python3.txt",
+      "sha256": "e55cc531440b2fc2f0cb402829c0ffd3a4729acd95a238badab9b8be261070c6",
+      "size_bytes": 14
+    },
+    {
+      "path": "options.json",
+      "sha256": "2c09add8e4f2e9ef6ce9790605d2cda9f6eb5e6382332c31f8601e420c4cf2b5",
+      "size_bytes": 4818
+    },
+    {
+      "path": "plan.md",
+      "sha256": "025d0bd98136f1b6d35aec28f4ca3209af8f0b10a064e487dd344411cf7ce81d",
+      "size_bytes": 1733
+    },
+    {
+      "path": "raw/inputs/IN-001.txt",
+      "sha256": "c62b7503f60c917e2a7efeba69f1caa2c4f5063a27559f63da86039ce27cb509",
+      "size_bytes": 930
+    },
+    {
+      "path": "raw/sources/S-001-youtube-oembed.json",
+      "sha256": "89b48c2745d50edb16dead02cb31af6d00b4d3174058056299d1dc7591f2c117",
+      "size_bytes": 1268
+    },
+    {
+      "path": "raw/sources/S-002-ats-mini-github.md",
+      "sha256": "fd03ab9c45ea1e902f35e19eaff3196b5e9d761c7279c6e25d2115c2f97468fb",
+      "size_bytes": 949
+    },
+    {
+      "path": "raw/sources/S-003-lyra-readme.md",
+      "sha256": "f32a2288a19f8ef7b91c20e826df73fedae6f3cab88360c045421907974028fc",
+      "size_bytes": 11234
+    },
+    {
+      "path": "raw/sources/S-006-neven7-ats4732.html",
+      "sha256": "3ed057de374c826e705edaa54118431fa1f037537f0865472dae5b5f7808fc60",
+      "size_bytes": 226245
+    },
+    {
+      "path": "raw/sources/S-007-rcs-tembed.html",
+      "sha256": "a9e5f5953010d04f3d0fcfa2e99ba23fff29ce46e1bcbc1a1d9357dd411b1835",
+      "size_bytes": 27580
+    },
+    {
+      "path": "raw/sources/S-008-teremok-ats-mini.html",
+      "sha256": "02204a243ef1a9b1b7ba11137c2e521548ec0041b466faadac7e94cbb10a95d0",
+      "size_bytes": 99489
+    },
+    {
+      "path": "raw/sources/S-009-daw-readme.md",
+      "sha256": "aa1aa4b664438dfa1ec0935f0c0e19d3844c4da2dc71aec822cf617b1a70c70b",
+      "size_bytes": 10534
+    },
+    {
+      "path": "raw/sources/S-010-daw-hardware.md",
+      "sha256": "bdff35f224373d63c32658631da5a554d6818d9683a0336654920d6d26cb2c4d",
+      "size_bytes": 7091
+    },
+    {
+      "path": "raw/sources/S-011-lyra-porting.md",
+      "sha256": "2ddca22ee706d9b1b1533dae40af70d1531155075efb7cb8916c231f49b8deb3",
+      "size_bytes": 7221
+    },
+    {
+      "path": "raw/sources/S-012-esp32-audio-player.md",
+      "sha256": "d6f4fd3e938b35edf4744ede0a7f84598d5825fd9b71947ba0729f7d523728ed",
+      "size_bytes": 11468
+    },
+    {
+      "path": "README.md",
+      "sha256": "9a4cf24470c282088a33d5b50aa69bac2c400f7ae06bc30d173ef599dc5e544e",
+      "size_bytes": 264
+    },
+    {
+      "path": "report.md",
+      "sha256": "959610eb548c8c61b9f8ef8be31a592eee918ab4b37ceae101e91db1200e88e2",
+      "size_bytes": 3753
+    },
+    {
+      "path": "sources.jsonl",
+      "sha256": "f4178d1af27ae51bc8f2b511d3c157ab76004435ab3f8d12c618fcbf241002bc",
+      "size_bytes": 8342
+    },
+    {
+      "path": "tool-preflight.json",
+      "sha256": "3ce41d484d836a97383aab3ac9c9e5f82da9f188fb6ea04f1a81c2fd609c384b",
+      "size_bytes": 1712
+    },
+    {
+      "path": "unknowns.jsonl",
+      "sha256": "90b220c48a79b115ba60a86ccd45a19c198eaeb97af5649248e7957f48b369f5",
+      "size_bytes": 1887
+    }
+  ]
+}

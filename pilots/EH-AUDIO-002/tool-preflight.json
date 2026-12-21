@@ -1,0 +1,46 @@
+{
+  "platform": "Windows PowerShell via DeepSeek Harness (DSH) on Windows",
+  "checked_at": "2026-12-16T19:36:57Z",
+  "capabilities": [
+    {
+      "capability": "python3",
+      "required": true,
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "python --version",
+      "observed_result": "Python 3.12.8; validator 2.5.0 executed locally.",
+      "verification_artifact_path": "logs/tool-preflight/python3.txt"
+    },
+    {
+      "capability": "git",
+      "required": true,
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "git rev-parse HEAD",
+      "observed_result": "Archive built on branch feature/p2-first-vertical-slice at 24b47f0.",
+      "verification_artifact_path": "logs/tool-preflight/git.txt"
+    },
+    {
+      "capability": "web_fetch",
+      "required": true,
+      "status": "AVAILABLE_NOT_TESTED",
+      "reason": "Page bodies are saved under raw/sources with their real status; several seller pages are expected to be blocked or unavailable from this environment."
+    },
+    {
+      "capability": "video_transcription",
+      "required": false,
+      "status": "UNAVAILABLE",
+      "reason": "The linked YouTube video was not transcribed; only its public oEmbed metadata is retrievable."
+    },
+    {
+      "capability": "mail_cloud_archive",
+      "required": false,
+      "status": "UNAVAILABLE",
+      "reason": "The owner's Cloud.Mail archive link was not retrieved in EH-AUDIO-001 and was not retried here."
+    },
+    {
+      "capability": "hardware_bench",
+      "required": false,
+      "status": "UNAVAILABLE",
+      "reason": "No physical board, instrument or measurement is connected; no claim in this archive is a measurement."
+    }
+  ]
+}

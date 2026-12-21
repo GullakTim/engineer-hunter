@@ -1,0 +1,65 @@
+{
+  "schema_version": "2.2",
+  "questions": [
+    {
+      "question_id": "Q-001",
+      "question": "Identify owner target: radio receiver or digital audio player.",
+      "priority": "critical",
+      "applicability": "applicable",
+      "status": "PARTIAL",
+      "criterion": "Identify owner target: radio receiver or digital audio player.",
+      "bar": "Evidence-backed comparison with unresolved unknowns explicit.",
+      "source_ids": [
+        "S-013"
+      ],
+      "evidence_ids": [
+        "E-001"
+      ],
+      "claim_ids": [
+        "C-001"
+      ],
+      "reason": "Owner answer required for final target choice."
+    }
+  ],
+  "owner_questions": [
+    {
+      "question_id": "Q-001",
+      "class": "blocking",
+      "round": "R0",
+      "status": "waiting",
+      "text": "Owner target choice: radio receiver (FM/AM/SW, SSB) or digital audio player from the linked video?",
+      "why_now": "Target choice affects architecture, BOM, software stack and cost.",
+      "impact_if_unanswered": "Both branches stay parallel; final recommendation blocked.",
+      "resume_action": "Prioritize selected branch; retain the other as secondary.",
+      "basis_event_ids": [],
+      "linked_unknown_ids": [
+        "U-001"
+      ],
+      "linked_field_ids": [
+        "target"
+      ],
+      "linked_decision_question_ids": [],
+      "linked_option_ids": [],
+      "blocks_ids": [
+        "target_decision",
+        "final_recommendation"
+      ],
+      "answer_input_ids": [],
+      "batch_id": "B-001",
+      "fingerprint": "owner-target-radio-or-player-20261216",
+      "can_continue_meanwhile": true,
+      "blocking_scope": "decision",
+      "information_value": {
+        "uncertainty": 1.0,
+        "impact_weight": 1.0,
+        "irreversibility_weight": 0.8,
+        "score": 0.93
+      },
+      "default": {
+        "kind": "none",
+        "rationale": "Owner preference cannot be inferred from video title or component notes."
+      },
+      "created_at": "2026-12-16T19:36:57Z"
+    }
+  ]
+}

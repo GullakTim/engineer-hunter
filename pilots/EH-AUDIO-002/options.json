@@ -1,0 +1,168 @@
+{
+  "schema_version": "2.2",
+  "currency": "UAH",
+  "comparison_not_applicable_reason": null,
+  "options": [
+    {
+      "option_id": "O-001",
+      "class": "buy",
+      "status": "shortlisted",
+      "label": "Buy: ATS Mini V4 pocket radio",
+      "summary": "Ready-made SI4732 + ESP32-S3 pocket receiver; EU listing 40.30 EUR, UA listing 3148 UAH.",
+      "key_claim_ids": [
+        "C-004",
+        "C-005"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-003",
+        "U-005",
+        "U-006"
+      ],
+      "attributes": [],
+      "purchase_readiness": {
+        "status": "unknown",
+        "availability": "unknown",
+        "availability_freshness": "unknown",
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "availability_claim_ids": [
+          "C-004",
+          "C-005"
+        ],
+        "rationale": "Continuation archive; availability not re-verified."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 0,
+        "upfront_action_cost": 0,
+        "tco_1y": null,
+        "tco_3y": null,
+        "tco_completeness": "unknown",
+        "tco_components": [
+          {
+            "name": "not assessed",
+            "kind": "purchase",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-005",
+            "basis": "continuation archive"
+          }
+        ],
+        "tco_assumptions": [
+          "Continuation archive; TCO not compiled."
+        ],
+        "tco_basis": "No cost assessment yet.",
+        "procurement_items": null,
+        "unknown_cost_ids": [
+          "U-005"
+        ]
+      }
+    },
+    {
+      "option_id": "O-002",
+      "class": "buy",
+      "status": "candidate",
+      "label": "Buy: UA classified ATS-20Plus listing",
+      "summary": "UA classified listing at 1100 UAH; revision and condition unverified.",
+      "key_claim_ids": [
+        "C-006"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-003",
+        "U-005"
+      ],
+      "attributes": [],
+      "purchase_readiness": {
+        "status": "unknown",
+        "availability": "unknown",
+        "availability_freshness": "unknown",
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "availability_claim_ids": [
+          "C-006"
+        ],
+        "rationale": "Continuation archive; availability not re-verified."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 0,
+        "upfront_action_cost": 0,
+        "tco_1y": null,
+        "tco_3y": null,
+        "tco_completeness": "unknown",
+        "tco_components": [
+          {
+            "name": "not assessed",
+            "kind": "purchase",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-005",
+            "basis": "continuation archive"
+          }
+        ],
+        "tco_assumptions": [
+          "Continuation archive; TCO not compiled."
+        ],
+        "tco_basis": "No cost assessment yet.",
+        "procurement_items": null,
+        "unknown_cost_ids": [
+          "U-005"
+        ]
+      }
+    },
+    {
+      "option_id": "O-009",
+      "class": "do_nothing",
+      "status": "shortlisted",
+      "label": "No action: wait for owner target choice",
+      "summary": "Keep both branches parallel; no purchase or build authorized.",
+      "key_claim_ids": [
+        "C-001"
+      ],
+      "unknown_ids": [
+        "U-001"
+      ],
+      "attributes": [],
+      "purchase_readiness": {
+        "status": "unknown",
+        "availability": "unknown",
+        "availability_freshness": "unknown",
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "availability_claim_ids": [],
+        "rationale": "Continuation archive; availability not re-verified."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 0,
+        "upfront_action_cost": 0,
+        "tco_1y": null,
+        "tco_3y": null,
+        "tco_completeness": "unknown",
+        "tco_components": [
+          {
+            "name": "not assessed",
+            "kind": "purchase",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-005",
+            "basis": "continuation archive"
+          }
+        ],
+        "tco_assumptions": [
+          "Continuation archive; TCO not compiled."
+        ],
+        "tco_basis": "No cost assessment yet.",
+        "procurement_items": null,
+        "unknown_cost_ids": [
+          "U-005"
+        ]
+      }
+    }
+  ]
+}

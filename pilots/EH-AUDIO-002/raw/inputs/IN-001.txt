@@ -1,0 +1,15 @@
+Owner task carried over from EH-AUDIO-001, recorded 2026-12-05 as a verbatim statement of the
+current instruction: "ДЕЛАЙ САМ ЭТО" — the owner asked the agent to complete the remaining items
+itself instead of handing them back.
+
+Remaining items at that moment:
+1. Update the research documentation (EH-TASK-003 status, EH-GAP-006, ROADMAP, ARCHITECTURE).
+2. Explain and settle the three pre-existing test failures.
+3. Continue the live audio research as a new archive EH-AUDIO-002.
+
+Carried-over research target from EH-AUDIO-001 (unchanged, still unresolved by the owner):
+a self-made high-quality radio receiver, or the retro digital audio player shown in the linked
+video https://www.youtube.com/watch?v=fz0iIx0ydfw . The owner has not chosen between the two.
+
+Budget: not stated. Currency/region: UAH, Ukraine (carried over).
+No purchase, PCB fabrication, soldering, battery assembly or deployment is authorized.
