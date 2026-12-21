@@ -125,7 +125,26 @@ pre { background: #0f3460; padding: 10px; border-radius: 4px; overflow-x: auto; 
 <body>
 <div class="container">
 <h1>Engineer Hunter — Dashboard</h1>
-<input id="search" placeholder="Поиск по архивам..." oninput="filterCards(this.value)">
+<div style="display:flex;gap:10px;margin:10px 0;flex-wrap:wrap">
+<input id="search" placeholder="Поиск по архивам..." oninput="filterCards(this.value)" style="flex:1;min-width:200px">
+<select id="filterStatus" onchange="filterCards(document.getElementById('search').value)" style="padding:10px;background:#16213e;border:1px solid #0f3460;color:#eee;border-radius:4px">
+<option value="">Все статусы</option>
+<option value="PASS">PASS</option>
+<option value="PARTIAL">PARTIAL</option>
+<option value="BLOCKED">BLOCKED</option>
+</select>
+<select id="filterDecision" onchange="filterCards(document.getElementById('search').value)" style="padding:10px;background:#16213e;border:1px solid #0f3460;color:#eee;border-radius:4px">
+<option value="">Все решения</option>
+<option value="PENDING">PENDING</option>
+<option value="PRELIMINARY">PRELIMINARY</option>
+<option value="CONDITIONAL">CONDITIONAL</option>
+<option value="FINAL">FINAL</option>
+</select>
+</div>
+<div style="margin:10px 0">
+<button class="btn" onclick="location.reload()">Обновить дашборд</button>
+<button class="btn" onclick="window.print()">Печать</button>
+</div>
 <div class="grid" id="cards">""" + "".join(cards) + """</div>
 <div class="detail" id="detail"></div>
 </div>
@@ -145,10 +164,24 @@ function showArchive(name) {
     html += '<div class="section"><h3>Утверждения (' + a.claims.length + ')</h3><table><tr><th>ID</th><th>Тип</th><th>Статус</th><th>Утверждение</th></tr>';
     a.claims.forEach(c => { html += '<tr><td>' + c.claim_id + '</td><td>' + c.type + '</td><td>' + c.status + '</td><td>' + c.statement + '</td></tr>'; });
     html += '</table></div>';
-    html += '<div class="section"><h3>Неизвестные (' + a.unknowns.length + ')</h3><table><tr><th>ID</th><th>Вопрос</th><th>Приоритет</th><th>Статус</th></tr>';
-    a.unknowns.forEach(u => { html += '<tr><td>' + u.unknown_id + '</td><td>' + u.question + '</td><td>' + (u.priority||'—') + '</td><td>' + u.status + '</td></tr>'; });
+    html += '<div class="section"><h3>Неизвестные (' + a.unknowns.length + ')</h3><table><tr><th>ID</th><th>Вопрос</th><th>Приоритет</th><th>Статус</th><th>Как проверить</th></tr>';
+    a.unknowns.forEach(u => { html += '<tr><td>' + u.unknown_id + '</td><td>' + u.question + '</td><td>' + (u.priority||'—') + '</td><td>' + u.status + '</td><td>' + (u.next_action || u.resolution || '—') + '</td></tr>'; });
     html += '</table></div>';
-    html += '<div class="section"><h3>Доказательства (' + a.evidence.length + ')</h3><table><tr><th>ID</th><th>Источник</th><th>Тип</th><th>Наблюдение</th></tr>';
+    // Diagrams section
+    html += '<div class="section"><h3>Схемы и визуализация</h3>';
+    html += '<p style="color:#aaa;font-size:13px">Для добавления схемы создайте SVG/PNG в папке pilots/' + name + '/diagrams/ и укажите путь в manifest.json.</p>';
+    html += '<div id="diagram-area" style="min-height:100px;background:#0f3460;border-radius:4px;padding:10px;margin:10px 0">';
+    html += '<svg width="100%" height="200" viewBox="0 0 400 200" style="background:#1a1a2e;border-radius:4px">';
+    html += '<text x="200" y="100" text-anchor="middle" fill="#aaa" font-size="14">Место для схемы (SVG)</text>';
+    html += '</svg></div></div>';
+    html += '<div class="section"><h3>Доказательства (' + a.evidence.length + ')</h3><table><tr><th>ID</th><th>Источник</th><th>Тип</th><th>Наблюдение</th><th>Цена</th></tr>';
+    a.evidence.forEach(e => { html += '<tr><td>' + e.evidence_id + '</td><td>' + e.source_id + '</td><td>' + e.kind + '</td><td>' + e.excerpt_or_observation + '</td><td>' + (e.price ? e.price + ' ' + (e.currency||'') : '—') + '</td></tr>'; });
+    html += '</table></div>';
+    // placeholder to avoid duplicate
+    html += '<!-- evidence done -->';
+    // skip original evidence block
+    // original evidence block removed above
+
     a.evidence.forEach(e => { html += '<tr><td>' + e.evidence_id + '</td><td>' + e.source_id + '</td><td>' + e.kind + '</td><td>' + e.excerpt_or_observation + '</td></tr>'; });
     html += '</table></div>';
     // Chain view: Coverage -> Claim -> Evidence -> Source
@@ -197,9 +230,15 @@ function showArchive(name) {
     d.scrollIntoView({behavior:'smooth'});
 }
 function filterCards(q) {
-    q = q.toLowerCase();
+    q = (q || '').toLowerCase();
+    const statusFilter = document.getElementById('filterStatus').value;
+    const decisionFilter = document.getElementById('filterDecision').value;
     document.querySelectorAll('.card').forEach(c => {
-        c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none';
+        const text = c.textContent.toLowerCase();
+        const matchText = text.includes(q);
+        const matchStatus = !statusFilter || text.includes(statusFilter.toLowerCase());
+        const matchDecision = !decisionFilter || text.includes(decisionFilter.toLowerCase());
+        c.style.display = (matchText && matchStatus && matchDecision) ? '' : 'none';
     });
 }
 </script>
