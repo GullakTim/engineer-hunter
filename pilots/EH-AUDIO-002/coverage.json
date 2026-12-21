@@ -26,7 +26,7 @@
       "question_id": "Q-001",
       "class": "blocking",
       "round": "R0",
-      "status": "waiting",
+      "status": "answered",
       "text": "Owner target choice: radio receiver (FM/AM/SW, SSB) or digital audio player from the linked video?",
       "why_now": "Target choice affects architecture, BOM, software stack and cost.",
       "impact_if_unanswered": "Both branches stay parallel; final recommendation blocked.",
@@ -44,7 +44,9 @@
         "target_decision",
         "final_recommendation"
       ],
-      "answer_input_ids": [],
+      "answer_input_ids": [
+        "IN-001"
+      ],
       "batch_id": "B-001",
       "fingerprint": "owner-target-radio-or-player-20261216",
       "can_continue_meanwhile": true,

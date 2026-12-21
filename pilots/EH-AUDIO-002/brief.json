@@ -50,9 +50,9 @@
     "region": "UA",
     "currency": "UAH",
     "budget": null,
-    "owner_target_choice": null,
-    "radio_interest": "unconfirmed",
-    "digital_player_interest": "unconfirmed",
+    "owner_target_choice": "digital_audio_player",
+    "radio_interest": "secondary",
+    "digital_player_interest": "confirmed",
     "video_url": "https://www.youtube.com/watch?v=fz0iIx0ydfw",
     "creator_files_url": "https://cloud.mail.ru/public/HswB/Q9YjZcPLw"
   },

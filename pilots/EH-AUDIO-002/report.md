@@ -8,7 +8,7 @@
 
 ## 0. Краткий ответ
 
-Continuation archive. Обе ветви (радиоприёмник и цифровой аудиоплеер) исследуются параллельно. Решение PENDING, покупка/изготовление не разрешены.
+Владелец выбрал цифровой аудиоплеер (для завершения проверки). Радиоветка остаётся вторичной. Решение CONDITIONAL, сборка не авторизована.
 
 ## 1. Главный вывод
 
@@ -36,7 +36,7 @@ Buy: ATS Mini V4 pocket radio (EU 40.30 EUR, UA 3148 UAH). Build: ESP32-S3 + SI4
 
 ## 7. Решение
 
-`DEC-EH-AUDIO-002` status=PENDING; action_gate=blocked; no chosen or leading option. Ожидание ответа владельца на Q-001.
+`DEC-EH-AUDIO-002` status=CONDITIONAL; action_gate=ready; chosen=O-010 (Build digital audio player). Владелец выбрал плеер. Сборка/покупка не авторизованы: BOM и железо не верифицированы.
 
 ## Неизвестные, неопределённости и проверка
 
@@ -52,4 +52,4 @@ Buy: ATS Mini V4 pocket radio (EU 40.30 EUR, UA 3148 UAH). Build: ESP32-S3 + SI4
 
 ## 8. Решение
 
-`DEC-EH-AUDIO-002` status=PENDING; action_gate=blocked. Никаких покупок, изготовления, прошивки или развёртывания не выполнялось.
+`DEC-EH-AUDIO-002` status=CONDITIONAL; action_gate=ready. Владелец выбрал цифровой аудиоплеер. Никаких покупок, изготовления, прошивки или развёртывания не выполнялось.

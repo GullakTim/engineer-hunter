@@ -163,6 +163,85 @@
           "U-005"
         ]
       }
+    },
+    {
+      "option_id": "O-010",
+      "class": "build",
+      "status": "candidate",
+      "label": "Build: digital audio player (Lyra/esp32-audio-player)",
+      "summary": "DIY digital audio player on ESP32-S3 using open firmware (Lyra OS or esp32-audio-player) and reference hardware (THE DAW).",
+      "key_claim_ids": [
+        "C-007",
+        "C-009",
+        "C-010",
+        "C-012"
+      ],
+      "unknown_ids": [
+        "U-002",
+        "U-004",
+        "U-007"
+      ],
+      "attributes": [],
+      "purchase_readiness": {
+        "status": "unknown",
+        "availability": "unknown",
+        "availability_freshness": "unknown",
+        "mandatory_requirements": "unknown",
+        "mandatory_requirement_claim_ids": [],
+        "purchase_ready": false,
+        "availability_claim_ids": [],
+        "rationale": "Build path; availability not applicable."
+      },
+      "cost_model": {
+        "currency": "UAH",
+        "price_uah": 0,
+        "upfront_action_cost": 0,
+        "tco_1y": null,
+        "tco_3y": null,
+        "tco_completeness": "unknown",
+        "tco_components": [
+          {
+            "name": "not assessed",
+            "kind": "purchase",
+            "amount": null,
+            "period": "once",
+            "unknown_id": "U-007",
+            "basis": "continuation archive"
+          }
+        ],
+        "tco_assumptions": [
+          "Continuation archive; TCO not compiled."
+        ],
+        "tco_basis": "No cost assessment yet.",
+        "procurement_items": [
+          {
+            "item_id": "I-001",
+            "name": "ESP32-S3 module + SD + DAC + display",
+            "unit": "set",
+            "quantity": 1,
+            "mandatory": true,
+            "seller": "TBD",
+            "offer_locator": "TBD",
+            "notes": "BOM not finalized.",
+            "source_ids": [
+              "S-009",
+              "S-010"
+            ],
+            "price_claim_ids": [],
+            "availability_claim_ids": [],
+            "unit_price_uah": null,
+            "line_total_uah": null,
+            "unknown_id": "U-007",
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null
+          }
+        ],
+        "procurement_completeness": "unknown",
+        "unknown_cost_ids": [
+          "U-007"
+        ]
+      }
     }
   ]
 }
