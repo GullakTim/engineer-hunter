@@ -49,6 +49,7 @@ Buy: ATS Mini V4 pocket radio (EU 40.30 EUR, UA 3148 UAH). Build: ESP32-S3 + SI4
 | U-005 | What is the full delivered cost (basket, shipping, customs) for the UA listings? Only page prices are captured. | open | см. sources | medium |
 | U-006 | Which board revision and battery/SD package does the T-Embed SI4732 module include, and does it need flashing for the owner's use? | open | см. sources | medium |
 | U-007 | For a DIY player: which exact MCU module, SD wiring and DAC are compatible without the GPIO conflicts seen in provisional pin maps? | open | см. sources | high |
+| U-008 | What is the full delivered cost including shipping, enclosure, speaker, amplifier and wiring for the player build? | open | см. sources | medium |
 
 ## 8. Решение
 

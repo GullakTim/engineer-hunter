@@ -10,10 +10,12 @@
       "criterion": "Identify owner target: radio receiver or digital audio player.",
       "bar": "Evidence-backed comparison with unresolved unknowns explicit.",
       "source_ids": [
-        "S-013"
+        "S-013",
+        "S-014"
       ],
       "evidence_ids": [
-        "E-001"
+        "E-001",
+        "E-012"
       ],
       "claim_ids": [
         "C-001"
