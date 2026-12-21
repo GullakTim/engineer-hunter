@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Generate a simple HTML dashboard from Engineer Hunter archives."""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PILOTS = ROOT / "pilots"
+OUT = ROOT / "out" / "dashboard.html"
+
+def load_json(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+def load_jsonl(path):
+    items = []
+    if not path.exists():
+        return items
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            try:
+                items.append(json.loads(line))
+            except Exception:
+                pass
+    return items
+
+def collect_archives():
+    archives = []
+    if not PILOTS.exists():
+        return archives
+    for d in sorted(PILOTS.iterdir()):
+        if not d.is_dir():
+            continue
+        archives.append({
+            "name": d.name,
+            "manifest": load_json(d / "manifest.json"),
+            "brief": load_json(d / "brief.json"),
+            "decision": load_json(d / "decision.json"),
+            "coverage": load_json(d / "coverage.json"),
+            "sources": load_jsonl(d / "sources.jsonl"),
+            "claims": load_jsonl(d / "claims.jsonl"),
+            "unknowns": load_jsonl(d / "unknowns.jsonl"),
+            "evidence": load_jsonl(d / "evidence.jsonl"),
+            "options": load_json(d / "options.json"),
+        })
+    return archives
+
+def esc(s):
+    return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+def main():
+    archives = collect_archives()
+    archive_data = json.dumps(archives, ensure_ascii=False, default=str)
+
+    cards = []
+    for a in archives:
+        d = a["decision"] or {}
+        b = a["brief"] or {}
+        status = d.get("status", "—")
+        cards.append(
+            '<div class="card" onclick="showArchive(\'' + esc(a["name"]) + '\')">'
+            '<h3>' + esc(a["name"]) + '</h3>'
+            '<div class="meta">'
+            '<span class="badge">' + esc(status) + '</span>'
+            '<span>Источников: ' + str(len(a["sources"])) + '</span>'
+            '<span>Утверждений: ' + str(len(a["claims"])) + '</span>'
+            '<span>Неизвестных: ' + str(len(a["unknowns"])) + '</span>'
+            '<span>Опций: ' + str(len((a["options"] or {}).get("options", []))) + '</span>'
+            '</div>'
+            '<p class="summary">' + esc((b.get("need_statement") or "")[:120]) + '</p>'
+            '</div>'
+        )
+
+    html = """<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Engineer Hunter Dashboard</title>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 20px; background: #1a1a2e; color: #eee; }
+h1 { color: #fff; background: #e94560; padding: 15px; border-radius: 8px; }
+.container { max-width: 1200px; margin: 0 auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin: 20px 0; }
+.card { background: #16213e; border: 1px solid #0f3460; border-radius: 8px; padding: 15px; cursor: pointer; transition: transform 0.2s; }
+.card:hover { transform: translateY(-3px); border-color: #e94560; }
+.card h3 { margin: 0 0 10px; color: #e94560; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #aaa; }
+.badge { background: #e94560; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+.summary { font-size: 13px; color: #ccc; margin-top: 10px; }
+.detail { background: #16213e; border: 1px solid #0f3460; border-radius: 8px; padding: 20px; margin: 20px 0; display: none; }
+.detail h2 { color: #e94560; border-bottom: 1px solid #0f3460; padding-bottom: 10px; }
+.section { margin: 15px 0; }
+.section h3 { color: #fff; background: #0f3460; padding: 5px 10px; border-radius: 4px; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+th, td { border: 1px solid #0f3460; padding: 8px; text-align: left; }
+th { background: #0f3460; }
+tr:nth-child(even) { background: #1a1a2e; }
+pre { background: #0f3460; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 12px; }
+.btn { background: #e94560; color: #fff; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin: 5px; }
+.btn:hover { background: #c73650; }
+#search { width: 100%; padding: 10px; margin: 10px 0; background: #16213e; border: 1px solid #0f3460; color: #eee; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Engineer Hunter — Dashboard</h1>
+<input id="search" placeholder="Поиск по архивам..." oninput="filterCards(this.value)">
+<div class="grid" id="cards">""" + "".join(cards) + """</div>
+<div class="detail" id="detail"></div>
+</div>
+<script>
+const archives = """ + archive_data + """;
+function showArchive(name) {
+    const a = archives.find(x => x.name === name);
+    if (!a) return;
+    const d = document.getElementById('detail');
+    d.style.display = 'block';
+    let html = '<h2>' + name + '</h2>';
+    const dec = a.decision || {};
+    html += '<div class="section"><h3>Решение</h3><p><b>Статус:</b> ' + (dec.status||'—') + ' | <b>Режим:</b> ' + (dec.mode||'—') + ' | <b>Исход:</b> ' + (dec.outcome||'—') + '</p><p><b>Ворота:</b> ' + (dec.action_gate||'—') + ' | <b>Выбрано:</b> ' + (dec.chosen_option_id||'—') + '</p><p>' + (dec.summary||'') + '</p></div>';
+    html += '<div class="section"><h3>Источники (' + a.sources.length + ')</h3><table><tr><th>ID</th><th>Название</th><th>Тип</th><th>Статус</th></tr>';
+    a.sources.forEach(s => { html += '<tr><td>' + s.source_id + '</td><td>' + s.title + '</td><td>' + s.source_type + '</td><td>' + s.retrieval_status + '</td></tr>'; });
+    html += '</table></div>';
+    html += '<div class="section"><h3>Утверждения (' + a.claims.length + ')</h3><table><tr><th>ID</th><th>Тип</th><th>Статус</th><th>Утверждение</th></tr>';
+    a.claims.forEach(c => { html += '<tr><td>' + c.claim_id + '</td><td>' + c.type + '</td><td>' + c.status + '</td><td>' + c.statement + '</td></tr>'; });
+    html += '</table></div>';
+    html += '<div class="section"><h3>Неизвестные (' + a.unknowns.length + ')</h3><table><tr><th>ID</th><th>Вопрос</th><th>Приоритет</th><th>Статус</th></tr>';
+    a.unknowns.forEach(u => { html += '<tr><td>' + u.unknown_id + '</td><td>' + u.question + '</td><td>' + (u.priority||'—') + '</td><td>' + u.status + '</td></tr>'; });
+    html += '</table></div>';
+    html += '<div class="section"><h3>Доказательства (' + a.evidence.length + ')</h3><table><tr><th>ID</th><th>Источник</th><th>Тип</th><th>Наблюдение</th></tr>';
+    a.evidence.forEach(e => { html += '<tr><td>' + e.evidence_id + '</td><td>' + e.source_id + '</td><td>' + e.kind + '</td><td>' + e.excerpt_or_observation + '</td></tr>'; });
+    html += '</table></div>';
+    const opts = (a.options || {}).options || [];
+    if (opts.length) {
+        html += '<div class="section"><h3>Опции (' + opts.length + ')</h3><table><tr><th>ID</th><th>Класс</th><th>Статус</th><th>Название</th></tr>';
+        opts.forEach(o => { html += '<tr><td>' + o.option_id + '</td><td>' + o.class + '</td><td>' + o.status + '</td><td>' + o.label + '</td></tr>'; });
+        html += '</table></div>';
+    }
+    const cov = a.coverage || {};
+    const qs = cov.questions || [];
+    if (qs.length) {
+        html += '<div class="section"><h3>Покрытие (' + qs.length + ' вопросов)</h3><table><tr><th>ID</th><th>Вопрос</th><th>Статус</th><th>Утверждения</th></tr>';
+        qs.forEach(q => { html += '<tr><td>' + q.question_id + '</td><td>' + q.question + '</td><td>' + q.status + '</td><td>' + (q.claim_ids||[]).join(', ') + '</td></tr>'; });
+        html += '</table></div>';
+    }
+    d.innerHTML = html;
+    d.scrollIntoView({behavior:'smooth'});
+}
+function filterCards(q) {
+    q = q.toLowerCase();
+    document.querySelectorAll('.card').forEach(c => {
+        c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+}
+</script>
+</body>
+</html>"""
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(html, encoding="utf-8")
+    print(f"Dashboard written to {OUT}")
+    print(f"Archives: {len(archives)}")
+
+if __name__ == "__main__":
+    main()
