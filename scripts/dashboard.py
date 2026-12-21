@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate a simple HTML dashboard from Engineer Hunter archives."""
-import json
+import json, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,6 +25,23 @@ def load_jsonl(path):
                 pass
     return items
 
+def run_validation(name):
+    try:
+        r = subprocess.run([sys.executable, "skills/engineer-hunter/scripts/validate_research.py", "pilots/" + name],
+                           capture_output=True, text=True, cwd=str(ROOT))
+        d = json.loads(r.stdout)
+        return {
+            "final_gate": d.get("final_gate"),
+            "structural_status": d.get("structural_status"),
+            "decision_status": d.get("decision_status"),
+            "action_gate": d.get("action_gate"),
+            "errors": d.get("errors", []),
+            "warnings": d.get("warnings", []),
+            "counts": d.get("counts", {}),
+        }
+    except Exception as e:
+        return {"final_gate": "ERROR", "errors": [str(e)], "warnings": []}
+
 def collect_archives():
     archives = []
     if not PILOTS.exists():
@@ -32,6 +49,7 @@ def collect_archives():
     for d in sorted(PILOTS.iterdir()):
         if not d.is_dir():
             continue
+        v = run_validation(d.name)
         archives.append({
             "name": d.name,
             "manifest": load_json(d / "manifest.json"),
@@ -43,6 +61,7 @@ def collect_archives():
             "unknowns": load_jsonl(d / "unknowns.jsonl"),
             "evidence": load_jsonl(d / "evidence.jsonl"),
             "options": load_json(d / "options.json"),
+            "validation": v,
         })
     return archives
 
@@ -58,11 +77,12 @@ def main():
         d = a["decision"] or {}
         b = a["brief"] or {}
         status = d.get("status", "—")
+        v = a.get("validation") or {}
         cards.append(
             '<div class="card" onclick="showArchive(\'' + esc(a["name"]) + '\')">'
             '<h3>' + esc(a["name"]) + '</h3>'
             '<div class="meta">'
-            '<span class="badge">' + esc(status) + '</span>'
+            '<span class="badge">' + esc(status) + '</span><span class="badge" style="background:' + ((v.get('final_gate') if v else '')=='PASS' and '#5cb85c' or '#f0ad4e') + '">' + ((v.get('final_gate') if v else '') or '—') + '</span>'
             '<span>Источников: ' + str(len(a["sources"])) + '</span>'
             '<span>Утверждений: ' + str(len(a["claims"])) + '</span>'
             '<span>Неизвестных: ' + str(len(a["unknowns"])) + '</span>'
@@ -131,6 +151,35 @@ function showArchive(name) {
     html += '<div class="section"><h3>Доказательства (' + a.evidence.length + ')</h3><table><tr><th>ID</th><th>Источник</th><th>Тип</th><th>Наблюдение</th></tr>';
     a.evidence.forEach(e => { html += '<tr><td>' + e.evidence_id + '</td><td>' + e.source_id + '</td><td>' + e.kind + '</td><td>' + e.excerpt_or_observation + '</td></tr>'; });
     html += '</table></div>';
+    // Chain view: Coverage -> Claim -> Evidence -> Source
+    const cov2 = a.coverage || {};
+    const qs2 = cov2.questions || [];
+    if (qs2.length) {
+        html += '<div class="section"><h3>Цепочка Coverage → Claim → Evidence → Source</h3>';
+        qs2.forEach(q => {
+            html += '<div style="margin:10px 0;padding:10px;background:#0f3460;border-radius:4px"><b>' + q.question_id + '</b>: ' + q.question + ' <span style="color:#aaa">(' + q.status + ')</span>';
+            const cids = q.claim_ids || [];
+            if (cids.length) {
+                html += '<ul style="margin:5px 0">';
+                cids.forEach(cid => {
+                    const cl = a.claims.find(x => x.claim_id === cid);
+                    html += '<li><b>' + cid + '</b>: ' + (cl ? cl.status + ' — ' + cl.statement : 'не найдено');
+                    if (cl && cl.evidence_ids) {
+                        html += '<ul>';
+                        cl.evidence_ids.forEach(eid => {
+                            const ev = a.evidence.find(x => x.evidence_id === eid);
+                            html += '<li>' + eid + (ev ? ' → ' + ev.source_id + ': ' + ev.excerpt_or_observation.slice(0,80) : '') + '</li>';
+                        });
+                        html += '</ul>';
+                    }
+                    html += '</li>';
+                });
+                html += '</ul>';
+            }
+            html += '</div>';
+        });
+        html += '</div>';
+    }
     const opts = (a.options || {}).options || [];
     if (opts.length) {
         html += '<div class="section"><h3>Опции (' + opts.length + ')</h3><table><tr><th>ID</th><th>Класс</th><th>Статус</th><th>Название</th></tr>';
