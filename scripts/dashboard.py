@@ -158,13 +158,13 @@ function showArchive(name) {
     let html = '<h2>' + name + '</h2>';
     const dec = a.decision || {};
     html += '<div class="section"><h3>Решение</h3><p><b>Статус:</b> ' + (dec.status||'—') + ' | <b>Режим:</b> ' + (dec.mode||'—') + ' | <b>Исход:</b> ' + (dec.outcome||'—') + '</p><p><b>Ворота:</b> ' + (dec.action_gate||'—') + ' | <b>Выбрано:</b> ' + (dec.chosen_option_id||'—') + '</p><p>' + (dec.summary||'') + '</p></div>';
-    html += '<div class="section"><h3>Источники (' + a.sources.length + ')</h3><table><tr><th>ID</th><th>Название</th><th>Тип</th><th>Статус</th></tr>';
+    html += '<div class="section"><h3>Источники (' + a.sources.length + ')</h3><p style="color:#aaa;font-size:12px">Собранные материалы: статьи, страницы, документация. Источник — откуда взята информация.</p><table><tr><th>ID</th><th>Название</th><th>Тип</th><th>Статус</th></tr>';
     a.sources.forEach(s => { html += '<tr><td>' + s.source_id + '</td><td>' + s.title + '</td><td>' + s.source_type + '</td><td>' + s.retrieval_status + '</td></tr>'; });
     html += '</table></div>';
-    html += '<div class="section"><h3>Утверждения (' + a.claims.length + ')</h3><table><tr><th>ID</th><th>Тип</th><th>Статус</th><th>Утверждение</th></tr>';
+    html += '<div class="section"><h3>Утверждения (' + a.claims.length + ')</h3><p style="color:#aaa;font-size:12px">Проверенные факты и гипотезы. Статус: VERIFIED — подтверждено, UNVERIFIED — не проверено, CONFLICTING — противоречие.</p><table><tr><th>ID</th><th>Тип</th><th>Статус</th><th>Утверждение</th></tr>';
     a.claims.forEach(c => { html += '<tr><td>' + c.claim_id + '</td><td>' + c.type + '</td><td>' + c.status + '</td><td>' + c.statement + '</td></tr>'; });
     html += '</table></div>';
-    html += '<div class="section"><h3>Неизвестные (' + a.unknowns.length + ')</h3><table><tr><th>ID</th><th>Вопрос</th><th>Приоритет</th><th>Статус</th><th>Как проверить</th></tr>';
+    html += '<div class="section"><h3>Неизвестные (' + a.unknowns.length + ')</h3><p style="color:#aaa;font-size:12px">Вопросы, на которые пока нет ответа. Приоритет: high/medium/low. Статус: open — открыто, resolved — решено.</p><table><tr><th>ID</th><th>Вопрос</th><th>Приоритет</th><th>Статус</th><th>Как проверить</th></tr>';
     a.unknowns.forEach(u => { html += '<tr><td>' + u.unknown_id + '</td><td>' + u.question + '</td><td>' + (u.priority||'—') + '</td><td>' + u.status + '</td><td>' + (u.next_action || u.resolution || '—') + '</td></tr>'; });
     html += '</table></div>';
     // Diagrams section
@@ -174,7 +174,7 @@ function showArchive(name) {
     html += '<svg width="100%" height="200" viewBox="0 0 400 200" style="background:#1a1a2e;border-radius:4px">';
     html += '<text x="200" y="100" text-anchor="middle" fill="#aaa" font-size="14">Место для схемы (SVG)</text>';
     html += '</svg></div></div>';
-    html += '<div class="section"><h3>Доказательства (' + a.evidence.length + ')</h3><table><tr><th>ID</th><th>Источник</th><th>Тип</th><th>Наблюдение</th><th>Цена</th></tr>';
+    html += '<div class="section"><h3>Доказательства (' + a.evidence.length + ')</h3><p style="color:#aaa;font-size:12px">Цитаты и наблюдения из источников, подтверждающие утверждения. Цена — если указано.</p><table><tr><th>ID</th><th>Источник</th><th>Тип</th><th>Наблюдение</th><th>Цена</th></tr>';
     a.evidence.forEach(e => { html += '<tr><td>' + e.evidence_id + '</td><td>' + e.source_id + '</td><td>' + e.kind + '</td><td>' + e.excerpt_or_observation + '</td><td>' + (e.price ? e.price + ' ' + (e.currency||'') : '—') + '</td></tr>'; });
     html += '</table></div>';
     // placeholder to avoid duplicate
@@ -215,7 +215,7 @@ function showArchive(name) {
     }
     const opts = (a.options || {}).options || [];
     if (opts.length) {
-        html += '<div class="section"><h3>Опции (' + opts.length + ')</h3><table><tr><th>ID</th><th>Класс</th><th>Статус</th><th>Название</th></tr>';
+        html += '<div class="section"><h3>Опции (' + opts.length + ')</h3><p style="color:#aaa;font-size:12px">Варианты решения: купить, сделать самому, гибрид. Статус: candidate — кандидат, selected — выбран, rejected — отклонён.</p><table><tr><th>ID</th><th>Класс</th><th>Статус</th><th>Название</th></tr>';
         opts.forEach(o => { html += '<tr><td>' + o.option_id + '</td><td>' + o.class + '</td><td>' + o.status + '</td><td>' + o.label + '</td></tr>'; });
         html += '</table></div>';
     }
