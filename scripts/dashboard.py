@@ -200,13 +200,34 @@ function showArchive(name) {
     let html = '<h2>' + esc(name) + '</h2>';
 
     // === РЕЗЮМЕ ДЛЯ ВЛАДЕЛЬЦА (первым!) ===
-    html += '<div class="section"><h3>Резюме для владельца</h3><p class="desc">Краткий ответ на ваш вопрос на понятном языке.</p>';
+    html += '<div class="section"><h3>Резюме для владельца</h3><p class="desc">Краткий ответ на ваш вопрос на понятном языке. Что нашли, что неизвестно, что делать.</p>';
     if (b.need_statement) html += '<p><b>Ваша задача:</b> ' + esc(b.need_statement) + '</p>';
     if (ref.title) html += '<p><b>Откуда взялась задача:</b> ' + esc(ref.title) + (ref.author ? ' (автор: ' + esc(ref.author) + ')' : '') + '</p>';
     html += '<p><b>Статус исследования:</b> ' + esc(v.final_gate || '—') + '</p>';
     const verified = a.claims.filter(c => c.status === 'VERIFIED').length;
     const total = a.claims.length;
-    html += '<p><b>Что известно:</b> ' + verified + ' из ' + total + ' утверждений подтверждены. ' + a.sources.length + ' источников изучено. ' + a.unknowns.length + ' вопросов без ответа.</p>';
+    html += '<p><b>Что найдено:</b> ' + verified + ' из ' + total + ' фактов подтверждены. Изучено ' + a.sources.length + ' источников. ' + a.unknowns.length + ' вопросов без ответа.</p>';
+
+    // Ключевые находки (первые 3-5 VERIFIED claims)
+    const keyFindings = a.claims.filter(c => c.status === 'VERIFIED').slice(0, 5);
+    if (keyFindings.length > 0) {
+        html += '<p><b>Ключевые находки:</b></p><ul>';
+        keyFindings.forEach(c => { html += '<li>' + esc(c.statement) + '</li>'; });
+        html += '</ul>';
+    }
+
+    // Главные неизвестные (первые 3 critical/high)
+    const mainUnknowns = a.unknowns.filter(u => u.priority === 'critical' || u.priority === 'high').slice(0, 3);
+    if (mainUnknowns.length > 0) {
+        html += '<p><b>Главные неизвестные:</b></p><ul>';
+        mainUnknowns.forEach(u => { html += '<li>' + esc(u.question || u.statement || '') + '</li>'; });
+        html += '</ul>';
+    }
+
+    // Можно ли собрать? (для железа)
+    if (name === 'EH-AUDIO-002' || name === 'EH-LIVE-003' || name === 'EH-AUDIO-001') {
+        html += '<p><b>Можно ли собрать:</b> Да, но с оговорками. Нужно получить файл скетча от создателя (ссылка в разделе "Прошивка"). Некоторые дисплеи не совпадают с видео (ILI9488 вместо ST7796, 2.0" вместо 1.9").</p>';
+    }
 
     // === ЧТО ДЕЛАТЬ ДАЛЬШЕ ===
     const openUnknowns = a.unknowns.filter(u => u.status === 'open' || u.status === 'unresolved');
