@@ -57,6 +57,7 @@
     "decision.status PRELIMINARY requires outcome=undecided",
     "decision.status PRELIMINARY requires no_action_reason=preliminary",
     "decision.outcome must match the chosen option class",
+    "manifest.artifacts hash mismatch: brief.json",
     "manifest.artifacts hash mismatch: raw/web/S-001.html",
     "manifest.artifacts hash mismatch: raw/web/S-002.html"
   ],

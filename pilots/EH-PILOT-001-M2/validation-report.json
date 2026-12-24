@@ -18,6 +18,7 @@
   "errors": [
     "sources.S-001.artifact_sha256 does not match artifact",
     "sources.S-002.artifact_sha256 does not match artifact",
+    "manifest.artifacts hash mismatch: brief.json",
     "manifest.artifacts hash mismatch: raw/web/S-001.html",
     "manifest.artifacts hash mismatch: raw/web/S-002.html"
   ],

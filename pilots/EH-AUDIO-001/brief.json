@@ -112,5 +112,13 @@
     "r2_financial": null,
     "r3_financial": null
   },
-  "status": "compare_ready"
+  "status": "compare_ready",
+  "original_reference": {
+    "type": "youtube_video",
+    "url": "https://www.youtube.com/watch?v=fz0iIx0ydfw",
+    "title": "Плеер из 80-х на современном железе! ЗЫРЬ! DIY",
+    "author": "Studio0305",
+    "creator_files": "https://cloud.mail.ru/public/HswB/Q9YjZcPLw",
+    "note": "Исходный референс. Видео не транскрибировалось, файлы создателя не проверены (ссылка не открылась)."
+  }
 }

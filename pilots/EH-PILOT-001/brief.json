@@ -83,5 +83,13 @@
       ],
       "impact_id": null
     }
-  ]
+  ],
+  "original_reference": {
+    "type": "owner_request",
+    "url": null,
+    "title": "Выбор тихого робот-пылесоса для квартиры 60 м²",
+    "author": "Владелец",
+    "creator_files": null,
+    "note": "Задание владельца: кот, бюджет до 15 000 грн, тихая работа."
+  }
 }

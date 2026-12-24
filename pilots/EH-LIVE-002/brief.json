@@ -76,5 +76,13 @@
     "r2_financial": null,
     "r3_financial": null
   },
-  "status": "decision_ready"
+  "status": "decision_ready",
+  "original_reference": {
+    "type": "owner_request",
+    "url": null,
+    "title": "Инженерия GPS/LoRa/GSM трекера для кота",
+    "author": "Владелец",
+    "creator_files": null,
+    "note": "Задание владельца: объяснить архитектуры, подсистемы, ограничения."
+  }
 }

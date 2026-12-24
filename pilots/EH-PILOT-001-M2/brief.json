@@ -83,5 +83,13 @@
       ],
       "impact_id": null
     }
-  ]
+  ],
+  "original_reference": {
+    "type": "owner_request",
+    "url": null,
+    "title": "Выбор тихого робот-пылесоса для квартиры 60 м² (повторный прогон)",
+    "author": "Владелец",
+    "creator_files": null,
+    "note": "Повторный прогон EH-PILOT-001."
+  }
 }

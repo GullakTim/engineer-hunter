@@ -83,5 +83,13 @@
     "r3_financial": null
   },
   "status": "decision_ready",
-  "timestamp_note": "Exact brief receipt time was not preserved. created_at/received_at are anchored to the archive construction time and are approximate, not an event log."
+  "timestamp_note": "Exact brief receipt time was not preserved. created_at/received_at are anchored to the archive construction time and are approximate, not an event log.",
+  "original_reference": {
+    "type": "owner_request",
+    "url": null,
+    "title": "Выбор робот-пылесоса для квартиры 48 м²",
+    "author": "Владелец",
+    "creator_files": null,
+    "note": "Задание владельца: ламинат и плитка, длинные волосы, бюджет до 12 000 грн."
+  }
 }
