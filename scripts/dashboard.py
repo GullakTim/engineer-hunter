@@ -222,10 +222,10 @@ function showArchive(name) {
     const conflicting = a.claims.filter(c => c.status === 'CONFLICTING').length;
     html += '<div class="section"><h3>Что проверено, а что нет</h3><p class="desc">Честный статус каждого утверждения.</p>';
     html += '<p><span style="color:#2d6a4f">Подтверждено: ' + verified + '</span> | <span style="color:#e94560">Не проверено: ' + unverified + '</span> | <span style="color:#c73650">Противоречие: ' + conflicting + '</span></p>';
-    html += '<table><tr><th>Утверждение</th><th>Статус</th><th>Проверено?</th></tr>';
+    html += '<table><tr><th>Утверждение</th><th>Статус</th></tr>';
     a.claims.forEach(c => {
-        const checked = c.status === 'VERIFIED' ? 'Да' : (c.status === 'CONFLICTING' ? 'Противоречие' : 'Нет');
-        html += '<tr><td>' + esc(c.statement) + '</td><td>' + esc(c.status) + '</td><td>' + checked + '</td></tr>';
+        const statusRu = c.status === 'VERIFIED' ? 'Подтверждено' : (c.status === 'CONFLICTING' ? 'Противоречие' : 'Не проверено');
+        html += '<tr><td>' + esc(c.statement) + '</td><td>' + statusRu + '</td></tr>';
     });
     html += '</table></div>';
     if (a.options && a.options.options) {
