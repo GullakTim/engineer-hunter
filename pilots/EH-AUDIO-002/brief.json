@@ -26,24 +26,8 @@
         "method": "carried_over_summary",
         "source": "EH-AUDIO-001 IN-001",
         "confidence": "medium",
-        "limitations": "Carried over from EH-AUDIO-001; not verbatim."
-      },
-      "question_id": null,
-      "answer_type": null,
-      "answer_value": null,
-      "delegation": null,
-      "risk_acceptance": null,
-      "directive": null,
-      "supersedes": null,
-      "batch_id": "B-001",
-      "affected_ids": [
-        "need_statement",
-        "target",
-        "fields",
-        "constraints",
-        "success_criteria"
-      ],
-      "impact_id": null
+        "limitations": "Перенесено из EH-AUDIO-001. Не дословно. Оригинальный референс: YouTube видео Studio0305."
+      }
     }
   ],
   "fields": {
@@ -88,5 +72,13 @@
     "r3_financial": null
   },
   "status": "compare_ready",
-  "desired_outcome": "Рабочий прототип плеера, воспроизводящий аудио с microSD, с дисплеем и управлением."
+  "desired_outcome": "Рабочий прототип плеера, воспроизводящий аудио с microSD, с дисплеем и управлением.",
+  "original_reference": {
+    "type": "youtube_video",
+    "url": "https://www.youtube.com/watch?v=fz0iIx0ydfw",
+    "title": "Плеер из 80-х на современном железе! ЗЫРЬ! DIY",
+    "author": "Studio0305",
+    "creator_files": "https://cloud.mail.ru/public/HswB/Q9YjZcPLw",
+    "note": "Исходный референс, предоставленный владельцем. Видео не транскрибировалось, файлы создателя не были проверены (ссылка не открылась)."
+  }
 }

@@ -205,6 +205,18 @@ function showArchive(name) {
     html += '<p><b>Статус:</b> ' + esc(dec.status || '—') + ' | <b>Режим:</b> ' + esc(dec.mode || '—') + ' | <b>Исход:</b> ' + esc(dec.outcome || '—') + '</p>';
     html += '<p><b>Ворота:</b> ' + esc(dec.action_gate || '—') + ' | <b>Выбрано:</b> ' + esc(dec.chosen_option_id || '—') + '</p>';
     html += '<p>' + esc(dec.summary || '') + '</p></div>';
+    // Референс
+    const ref = (a.brief || {}).original_reference;
+    if (ref) {
+        html += '<div class="section"><h3>Исходный референс</h3><p class="desc">Откуда началось исследование. Что дал владелец.</p>';
+        html += '<p><b>Тип:</b> ' + esc(ref.type || '—') + '</p>';
+        if (ref.url) html += '<p><b>Ссылка:</b> <a href="' + esc(ref.url) + '" target="_blank">' + esc(ref.url) + '</a></p>';
+        if (ref.title) html += '<p><b>Название:</b> ' + esc(ref.title) + '</p>';
+        if (ref.author) html += '<p><b>Автор:</b> ' + esc(ref.author) + '</p>';
+        if (ref.creator_files) html += '<p><b>Файлы создателя:</b> <a href="' + esc(ref.creator_files) + '" target="_blank">' + esc(ref.creator_files) + '</a></p>';
+        if (ref.note) html += '<p><b>Примечание:</b> ' + esc(ref.note) + '</p>';
+        html += '</div>';
+    }
     html += '<div class="section"><h3>Источники (' + a.sources.length + ')</h3><p class="desc">Собранные материалы: статьи, страницы, документация.</p>';
     html += '<table><tr><th>Идентификатор</th><th>Название</th><th>Тип</th><th>Статус</th></tr>';
     a.sources.forEach(s => { html += '<tr><td>' + esc(s.source_id) + '</td><td>' + esc(s.title) + '</td><td>' + esc(s.source_type) + '</td><td>' + esc(s.retrieval_status) + '</td></tr>'; });
