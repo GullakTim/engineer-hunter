@@ -6,3 +6,4 @@
 {"unknown_id": "U-006", "type": "unknown", "question": "Совместим ли PCM5102A с ESP32-S3 по напряжению и току?", "status": "open", "priority": "medium", "blocking": null, "include_in_report": true}
 {"unknown_id": "U-007", "type": "unknown", "question": "Какой формат аудио-файлов будет использоваться (MP3, WAV, FLAC)?", "status": "open", "priority": "high", "blocking": null, "include_in_report": true}
 {"unknown_id": "U-008", "type": "unknown", "question": "Какова полная стоимость с доставкой, корпусом, динамиком и проводкой?", "status": "open", "priority": "medium", "blocking": null, "include_in_report": true}
+{"unknown_id": "U-009", "type": "unknown", "question": "Какова полная стоимость сборки Плеера Зырь (все компоненты + корпус + питание)?", "status": "open", "priority": "high", "blocking": null, "include_in_report": true}

@@ -7,7 +7,7 @@
   "story_raw": {
     "input_id": "IN-001"
   },
-  "need_statement": "Сделать портативный цифровой аудио-плеер на ESP32-S3 с выводом звука через PCM5102 DAC, дисплеем ST7789 и питанием от LiPo-аккумулятора.",
+  "need_statement": "Собрать стационарный аудиоплеер 'Зырь' по проекту Studio0305: ESP32-S3, три дисплея (ST7796 + ST7789 + SSD1306), PCM5102 DAC, microSD, 5 кнопок. Корпус деревянный (лазерная резка).",
   "target": {
     "name": "Owner target unresolved: RF radio receiver OR file-based digital audio player (continuation)"
   },
@@ -27,7 +27,8 @@
         "source": "EH-AUDIO-001 IN-001",
         "confidence": "medium",
         "limitations": "Перенесено из EH-AUDIO-001. Не дословно. Оригинальный референс: YouTube видео Studio0305."
-      }
+      },
+      "affected_ids": []
     }
   ],
   "fields": {

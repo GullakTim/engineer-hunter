@@ -9,10 +9,10 @@
   "decision_status": "PENDING",
   "action_gate": "blocked",
   "counts": {
-    "sources": 12,
-    "evidence": 12,
-    "claims": 14,
-    "unknowns": 8,
+    "sources": 13,
+    "evidence": 14,
+    "claims": 15,
+    "unknowns": 9,
     "options": 4
   },
   "errors": [],
@@ -31,6 +31,7 @@
     "claims.C-012: decision claim is UNVERIFIED",
     "claims.C-013: decision claim is UNVERIFIED",
     "claims.C-014: decision claim is PARTIALLY_VERIFIED",
+    "claims.C-015: decision claim is PARTIALLY_VERIFIED",
     "unknowns.U-001: open critical unknown",
     "decision claim C-002 is PARTIALLY_VERIFIED",
     "decision claim C-003 is PARTIALLY_VERIFIED",
@@ -44,6 +45,7 @@
     "decision claim C-011 is PARTIALLY_VERIFIED",
     "decision claim C-012 is UNVERIFIED",
     "decision claim C-013 is UNVERIFIED",
-    "decision claim C-014 is PARTIALLY_VERIFIED"
+    "decision claim C-014 is PARTIALLY_VERIFIED",
+    "decision claim C-015 is PARTIALLY_VERIFIED"
   ]
 }
