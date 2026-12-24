@@ -8,7 +8,7 @@
     "name": "Owner target unresolved: RF radio receiver or digital audio player"
   },
   "created_at": "2026-11-30T20:13:29Z",
-  "updated_at": "2026-12-24T16:40:59Z",
+  "updated_at": "2026-12-24T17:29:25Z",
   "research_status": "PARTIAL",
   "profile": "P2",
   "support_scope": "P2_READY_DEVICE_PILOT",
@@ -151,8 +151,8 @@
     },
     {
       "path": "claims.jsonl",
-      "sha256": "6893949837cf14e3d4b96649d51fba830439e590f8e755e39ce7c130c0463042",
-      "size_bytes": 16109
+      "sha256": "745df831c63615d7b23cfe5f557e480fc7372ce8db0676a5dbd24b04a9af68d4",
+      "size_bytes": 20081
     },
     {
       "path": "coverage.json",
@@ -366,8 +366,8 @@
     },
     {
       "path": "unknowns.jsonl",
-      "sha256": "658d55d6f1c425f5e764372574e062712e63d2bac84105ad55923851cfbe532a",
-      "size_bytes": 3442
+      "sha256": "143bc4a42a13a258391328c08f2e31c3e59b1a28bedb356ec07ea02b9a20f8a0",
+      "size_bytes": 4521
     }
   ]
 }
