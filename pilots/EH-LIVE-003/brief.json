@@ -2,7 +2,7 @@
   "schema_version": "2.1",
   "brief_version": 2,
   "research_id": "EH-LIVE-003",
-  "need_statement": "Determine how to build the 80s-style three-display DIY audio player shown by Studio0305, what parts to buy in Ukraine, what the bench and finished builds cost, and which engineering substitutions/risks remain.",
+  "need_statement": "Определить, как собрать DIY аудиоплеер в стиле 80-х с тремя дисплеями, показанный Studio0305: какие детали, как соединить, сколько стоит.",
   "objective": "Produce a purchase-ready bench BOM with current Ukrainian offers, a lower-bound finished-build plan, an interface/GPIO audit, a staged bring-up procedure and an explicit preliminary decision for the owner.",
   "target": {
     "name": "ЗЫРЬ-style three-display DIY audio player",

@@ -7,7 +7,7 @@
   "story_raw": {
     "input_id": "IN-001"
   },
-  "need_statement": "Investigate the owner’s original idea of a self-made high-quality radio receiver, while preserving the unresolved possibility that the intended object is the retro digital audio player shown in the linked video.",
+  "need_statement": "Исследовать идею владельца: самодельный высококачественный радиоприёмник, сохраняя возможность, что объект — ретро цифровой аудиоплеер из видео.",
   "target": {
     "name": "Owner target unresolved: RF radio receiver OR file-based digital audio player"
   },

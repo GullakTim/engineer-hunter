@@ -7,7 +7,7 @@
   "story_raw": {
     "input_id": "IN-001"
   },
-  "need_statement": "Choose a robot vacuum for a 48 m2 apartment with laminate and tile, long hair, budget up to 12,000 UAH, prioritizing anti-tangle and mopping; say whether to buy now.",
+  "need_statement": "Выбрать робот-пылесос для квартиры 48 м² с ламинатом и плиткой, длинные волосы, бюджет до 12 000 грн (повторный прогон).",
   "target": {
     "name": "Robot vacuum for 48 m2 hard floors with long hair"
   },

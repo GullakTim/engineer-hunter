@@ -7,7 +7,7 @@
   "story_raw": {
     "input_id": "IN-001"
   },
-  "need_statement": "Explain the engineering of a GPS/LoRa/GSM cat tracker: architectures, subsystems, energy/link limits, prior art, and a testable prototype path, without turning the study into a purchase ranking.",
+  "need_statement": "Объяснить инженерию GPS/LoRa/GSM трекера для кота: архитектуры, подсистемы, ограничения энергии и связи.",
   "target": {
     "name": "GPS/LoRa/GSM cat tracker — engineering analysis"
   },

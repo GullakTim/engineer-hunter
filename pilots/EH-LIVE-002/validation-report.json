@@ -1,11 +1,11 @@
 {
   "validator": "Engineer Hunter P2 Pilot Validator",
-  "validator_version": "2.3.0",
+  "validator_version": "2.5.0",
   "schema_version": "2.1",
   "support_scope": "P2_ENGINEERING_ANALYSIS",
   "profile": "P2",
-  "final_gate": "PARTIAL",
-  "structural_status": "PASS",
+  "final_gate": "BLOCKED",
+  "structural_status": "FAIL",
   "decision_status": "PRELIMINARY",
   "action_gate": "blocked",
   "counts": {
@@ -15,7 +15,9 @@
     "unknowns": 9,
     "options": 0
   },
-  "errors": [],
+  "errors": [
+    "manifest.artifacts hash mismatch: brief.json"
+  ],
   "warnings": [
     "coverage.questions.Q-011: PASS without a linked claim is only evidence-level coverage"
   ],

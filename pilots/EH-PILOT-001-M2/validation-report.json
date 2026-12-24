@@ -1,11 +1,11 @@
 {
   "validator": "Engineer Hunter P2 Pilot Validator",
-  "validator_version": "2.1.0",
+  "validator_version": "2.5.0",
   "schema_version": "2.0",
   "support_scope": "P2_READY_DEVICE_PILOT",
   "profile": "P2",
-  "final_gate": "PARTIAL",
-  "structural_status": "PASS",
+  "final_gate": "BLOCKED",
+  "structural_status": "FAIL",
   "decision_status": "PRELIMINARY",
   "action_gate": "requires_owner_decision",
   "counts": {
@@ -15,7 +15,12 @@
     "unknowns": 6,
     "options": 4
   },
-  "errors": [],
+  "errors": [
+    "sources.S-001.artifact_sha256 does not match artifact",
+    "sources.S-002.artifact_sha256 does not match artifact",
+    "manifest.artifacts hash mismatch: raw/web/S-001.html",
+    "manifest.artifacts hash mismatch: raw/web/S-002.html"
+  ],
   "warnings": [],
   "partial_reasons": [
     "claims.C-010: decision claim is PARTIALLY_VERIFIED",

@@ -44,7 +44,7 @@
       "impact_id": null
     }
   ],
-  "need_statement": "Choose a robot vacuum for a 60 m² apartment with a cat, budget up to 15,000 UAH, quiet operation important, ready to buy now; explain whether it is worth buying.",
+  "need_statement": "Выбрать робот-пылесос для квартиры 60 м² с котом, бюджет до 15 000 грн, тихая работа.",
   "target": {
     "name": "Robot vacuum for a 60 m² apartment with a cat"
   },
