@@ -8,7 +8,7 @@
     "name": "GPS/LoRa/GSM cat tracker — engineering analysis"
   },
   "created_at": "2026-11-30T12:34:00Z",
-  "updated_at": "2026-12-24T16:41:03Z",
+  "updated_at": "2026-12-24T17:30:47Z",
   "research_status": "PARTIAL",
   "profile": "P2",
   "support_scope": "P2_ENGINEERING_ANALYSIS",
@@ -159,8 +159,8 @@
     },
     {
       "path": "claims.jsonl",
-      "sha256": "a4e2640fd79f0bb7338a637bbd2d3529ba15820d57eb2e168c0205b963be171f",
-      "size_bytes": 13911
+      "sha256": "36928f985ab11285b379eb92be15e348f893fd062be30428fdbc1372bb5ece9e",
+      "size_bytes": 17004
     },
     {
       "path": "coverage.json",
@@ -369,8 +369,8 @@
     },
     {
       "path": "unknowns.jsonl",
-      "sha256": "1483f1e5a73ca630247386b165d1f6828600974bdb032f22f060bda4845689ab",
-      "size_bytes": 2481
+      "sha256": "10a0d117c69ead29784e222413695fa445dbf990702b03fb6f4e7279b4784bfe",
+      "size_bytes": 3569
     }
   ]
 }
