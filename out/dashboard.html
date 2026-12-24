@@ -148,7 +148,7 @@ function showArchive(name) {
     }
 
     // === BOM (для железа) ===
-    if (name === 'EH-AUDIO-002' || name === 'EH-LIVE-003' || name === 'EH-AUDIO-001') {
+    if (name === 'EH-AUDIO-002' || name === 'EH-LIVE-003') {
         html += '<div class="section"><h3>Список деталей (BOM)</h3><p class="desc">Что нужно купить для сборки.</p>';
         html += '<table><tr><th>Компонент</th><th>Характеристики</th><th>Цена (грн)</th><th>Где купить</th></tr>';
         html += '<tr><td>ESP32-S3 Dev Module</td><td>2 ядра, 240 МГц, 16 МБ flash</td><td>384-875</td><td>ims.dp.ua, vseplus.com</td></tr>';
@@ -169,6 +169,27 @@ function showArchive(name) {
         html += '<tr><td>OLED (SSD1306)</td><td>SDA→16, SCL→17 (I2C)</td></tr>';
         html += '<tr><td>ЦАП (PCM5102)</td><td>BCLK→4, LRCK→5, DOUT→6, MCLK→15 (I2S)</td></tr>';
         html += '<tr><td>Кнопки</td><td>PLAY→21, PREV→38, NEXT→13, VOL-→34, VOL+→39</td></tr>';
+        html += '</table></div>';
+    }
+
+
+    // BOM для радиоприёмника (EH-AUDIO-001)
+    if (name === 'EH-AUDIO-001') {
+        html += '<div class="section"><h3>Список деталей (BOM) — радиоприёмник</h3><p class="desc">Что нужно для сборки радиоприёмника на базе T-Embed SI4732.</p>';
+        html += '<table><tr><th>Компонент</th><th>Характеристики</th><th>Цена (грн)</th><th>Где купить</th></tr>';
+        html += '<tr><td>LILYGO T-Embed SI4732</td><td>ESP32-S3, SI4732 радио-чип, TFT дисплей</td><td>2857-3368</td><td>RCSComponents, Prom.ua</td></tr>';
+        html += '<tr><td>PCM5102A ЦАП</td><td>I2S, линейный выход</td><td>299.99</td><td>Украинские магазины</td></tr>';
+        html += '<tr><td>microSD карта</td><td>32 ГБ, Class 10</td><td>377</td><td>rozetka.com.ua</td></tr>';
+        html += '<tr><td>Наушники</td><td>3.5 мм, стерео</td><td>—</td><td>любой магазин</td></tr>';
+        html += '<tr><td><b>Итого (минимум)</b></td><td></td><td><b>~3534-4045 грн</b></td><td>без доставки и питания</td></tr>';
+        html += '</table></div>';
+        html += '<div class="section"><h3>Альтернативы</h3><p class="desc">Готовые устройства, которые можно купить вместо DIY.</p>';
+        html += '<table><tr><th>Устройство</th><th>Цена (грн)</th><th>Особенности</th></tr>';
+        html += '<tr><td>ATS Mini V4</td><td>2099</td><td>Готовый приёмник, SI4732</td></tr>';
+        html += '<tr><td>Tecsun PL-330</td><td>3917-4494</td><td>Качественный приёмник, SSB</td></tr>';
+        html += '<tr><td>XHDATA D-808</td><td>5200-7499</td><td>Многофункциональный</td></tr>';
+        html += '<tr><td>FiiO SnowSky Echo Mini</td><td>2500-3229</td><td>MP3-плеер, dual DAC</td></tr>';
+        html += '<tr><td>HiBy R1</td><td>4928+</td><td>Android-плеер, microSD до 2 ТБ</td></tr>';
         html += '</table></div>';
     }
 
