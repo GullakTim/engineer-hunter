@@ -217,6 +217,33 @@ function showArchive(name) {
         if (ref.note) html += '<p><b>Примечание:</b> ' + esc(ref.note) + '</p>';
         html += '</div>';
     }
+    // BOM section (Bill of Materials)
+    html += '<div class="section"><h3>Список деталей (BOM)</h3><p class="desc">Что нужно для сборки этого плеера.</p>';
+    html += '<table><tr><th>Компонент</th><th>Характеристики</th><th>Цена (грн)</th><th>Где купить</th></tr>';
+    html += '<tr><td>ESP32-S3 Dev Module</td><td>2 ядра, 240 МГц, 16 МБ flash, OPI PSRAM</td><td>384-875</td><td>ims.dp.ua, vseplus.com</td></tr>';
+    html += '<tr><td>Дисплей 3.5" ST7796</td><td>480x320, SPI, для спектроанализатора</td><td>430-517</td><td>bigl.ua</td></tr>';
+    html += '<tr><td>Дисплей 1.9" ST7789</td><td>320x170, SPI, ретро-табло</td><td>365</td><td>rozetka.com.ua</td></tr>';
+    html += '<tr><td>OLED SSD1306</td><td>128x64, I2C, анимированная кассета</td><td>103-270</td><td>rozetka.com.ua</td></tr>';
+    html += '<tr><td>ЦАП PCM5102</td><td>I2S, 32 бит / 384 кГц</td><td>129-757</td><td>arduino.ua</td></tr>';
+    html += '<tr><td>microSD карта</td><td>32 ГБ, Class 10 UHS-I</td><td>377</td><td>rozetka.com.ua</td></tr>';
+    html += '<tr><td>Кнопки (5 шт)</td><td>PLAY, PREV, NEXT, VOL-, VOL+</td><td>~50-100</td><td>любой магазин электроники</td></tr>';
+    html += '<tr><td>Корпус</td><td>Деревянный, лазерная резка (самодельный)</td><td>неизвестно</td><td>заказать лазерную резку</td></tr>';
+    html += '<tr><td><b>Итого (минимум)</b></td><td></td><td><b>~1638-3243 грн</b></td><td>без корпуса, доставки и питания</td></tr>';
+    html += '</table></div>';
+    // Pin mapping
+    html += '<div class="section"><h3>Схема подключения (пин-маппинг)</h3><p class="desc">Как соединить компоненты с ESP32-S3.</p>';
+    html += '<table><tr><th>Компонент</th><th>Пин ESP32-S3</th></tr>';
+    html += '<tr><td>Большой дисплей (ST7796)</td><td>MOSI→11, SCLK→12, CS→10, DC→8, RST→9, BL→7</td></tr>';
+    html += '<tr><td>Малый дисплей (ST7789)</td><td>CS→47, DC→2, RST→1, SCK→40, MOSI→42, MISO→41</td></tr>';
+    html += '<tr><td>SD-карта</td><td>CS→14, SCK→40, MISO→41, MOSI→42 (общая шина с ST7789)</td></tr>';
+    html += '<tr><td>OLED (SSD1306)</td><td>SDA→16, SCL→17 (I2C)</td></tr>';
+    html += '<tr><td>ЦАП (PCM5102)</td><td>BCLK→4, LRCK→5, DOUT→6, MCLK→15 (I2S)</td></tr>';
+    html += '<tr><td>Кнопки</td><td>PLAY→21, PREV→38, NEXT→13, VOL-→34, VOL+→39</td></tr>';
+    html += '</table></div>';
+    // Sketch link
+    html += '<div class="section"><h3>Прошивка (скетч)</h3>';
+    html += '<p><a href="https://cloud.mail.ru/public/HswB/Q9YjZcPLw" target="_blank">Скачать скетч для Arduino IDE</a></p>';
+    html += '<p class="desc">Файл для прошивки ESP32-S3. Откройте в Arduino IDE, выберите плату ESP32-S3 Dev Module, загрузите.</p></div>';
     html += '<div class="section"><h3>Источники (' + a.sources.length + ')</h3><p class="desc">Собранные материалы: статьи, страницы, документация.</p>';
     html += '<table><tr><th>Идентификатор</th><th>Название</th><th>Тип</th><th>Статус</th></tr>';
     a.sources.forEach(s => { html += '<tr><td>' + esc(s.source_id) + '</td><td>' + esc(s.title) + '</td><td>' + esc(s.source_type) + '</td><td>' + esc(s.retrieval_status) + '</td></tr>'; });
