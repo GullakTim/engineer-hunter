@@ -8,7 +8,7 @@
     "name": "ЗЫРЬ-style three-display DIY audio player"
   },
   "created_at": "2026-12-02T06:20:00Z",
-  "updated_at": "2026-12-24T16:41:03Z",
+  "updated_at": "2026-12-24T17:19:17Z",
   "research_status": "PARTIAL",
   "profile": "P2",
   "support_scope": "P2_READY_DEVICE_PILOT",
@@ -144,8 +144,8 @@
     },
     {
       "path": "claims.jsonl",
-      "sha256": "9185b5a13c877d16e36652692a4ebb40276594d1607a5b3f8a132c8bd992e466",
-      "size_bytes": 30929
+      "sha256": "b31b87b2c9e0cac0f394cd84a445892289354279287af53a396aefe1976de4e6",
+      "size_bytes": 32272
     },
     {
       "path": "coverage.json",
@@ -494,8 +494,8 @@
     },
     {
       "path": "unknowns.jsonl",
-      "sha256": "6420965040d8fd054b1db8f0c7acdca1d772c2bb8708c2a68ff3813a51a79bb2",
-      "size_bytes": 6430
+      "sha256": "50f485a3a3b2459adf223fdd737b75da6fd30a3898acd8abe8d4d189fd51c7b3",
+      "size_bytes": 7720
     }
   ]
 }
