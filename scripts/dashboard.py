@@ -216,6 +216,18 @@ function showArchive(name) {
     html += '<p><b>Статус исследования:</b> ' + esc(v2.final_gate || '—') + ' (' + esc(v2.structural_status || '—') + ')</p>';
     html += '<p><b>Что известно:</b> ' + a.claims.length + ' утверждений, ' + a.sources.length + ' источников, ' + a.evidence.length + ' доказательств.</p>';
     html += '<p><b>Что неизвестно:</b> ' + a.unknowns.length + ' открытых вопросов.</p>';
+    // Проверено / не проверено
+    const verified = a.claims.filter(c => c.status === 'VERIFIED').length;
+    const unverified = a.claims.filter(c => c.status === 'UNVERIFIED' || c.status === 'PARTIALLY_VERIFIED').length;
+    const conflicting = a.claims.filter(c => c.status === 'CONFLICTING').length;
+    html += '<div class="section"><h3>Что проверено, а что нет</h3><p class="desc">Честный статус каждого утверждения.</p>';
+    html += '<p><span style="color:#2d6a4f">Подтверждено: ' + verified + '</span> | <span style="color:#e94560">Не проверено: ' + unverified + '</span> | <span style="color:#c73650">Противоречие: ' + conflicting + '</span></p>';
+    html += '<table><tr><th>Утверждение</th><th>Статус</th><th>Проверено?</th></tr>';
+    a.claims.forEach(c => {
+        const checked = c.status === 'VERIFIED' ? 'Да' : (c.status === 'CONFLICTING' ? 'Противоречие' : 'Нет');
+        html += '<tr><td>' + esc(c.statement) + '</td><td>' + esc(c.status) + '</td><td>' + checked + '</td></tr>';
+    });
+    html += '</table></div>';
     if (a.options && a.options.options) {
         const sel = a.options.options.find(o => o.status === 'selected');
         if (sel) html += '<p><b>Выбранный вариант:</b> ' + esc(sel.label) + '</p>';
