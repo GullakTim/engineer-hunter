@@ -46,5 +46,5 @@
     "upfront_action_cost": 0,
     "description": "Wait for target clarification; continue research meanwhile."
   },
-  "summary": "Owner expressed preference for digital audio player (for verification completion). Research continues; BOM and hardware verification open."
+  "summary": "Владелец выбрал цифровой плеер для проверки. Решение PENDING — недостаточно данных для окончательного выбора. Требуется: собрать BOM, проверить совместимость, оценить автономность."
 }

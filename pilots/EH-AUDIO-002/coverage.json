@@ -3,7 +3,7 @@
   "questions": [
     {
       "question_id": "Q-001",
-      "question": "Identify owner target: radio receiver or digital audio player.",
+      "question": "Какой тип устройства выбрать: радио или плеер?",
       "priority": "critical",
       "applicability": "applicable",
       "status": "PARTIAL",

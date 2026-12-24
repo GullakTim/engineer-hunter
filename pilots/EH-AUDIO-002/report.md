@@ -42,14 +42,14 @@ Buy: ATS Mini V4 pocket radio (EU 40.30 EUR, UA 3148 UAH). Build: ESP32-S3 + SI4
 
 | Unknown ID | Вопрос / неопределённость | Статус | Источник / следующая проверка | Владелец |
 |---|---|---|---|---|
-| U-001 | Does the owner want an RF radio receiver or the digital audio player shown in the video? | open | см. sources | critical |
-| U-002 | What exact parts, schematic and firmware does the linked video use? No transcript, frames or BOM are available from the oEmbed metadata alone. | open | см. sources | high |
-| U-003 | Is the 1100 UAH UA listing the same hardware revision as the ATS mini firmware target, and what is its real condition/stock? | open | см. sources | medium |
-| U-004 | Which player output endpoint does the owner need: headphone amp, speaker, or line out? It changes the BOM and cost. | open | см. sources | high |
-| U-005 | What is the full delivered cost (basket, shipping, customs) for the UA listings? Only page prices are captured. | open | см. sources | medium |
-| U-006 | Which board revision and battery/SD package does the T-Embed SI4732 module include, and does it need flashing for the owner's use? | open | см. sources | medium |
-| U-007 | For a DIY player: which exact MCU module, SD wiring and DAC are compatible without the GPIO conflicts seen in provisional pin maps? | open | см. sources | high |
-| U-008 | What is the full delivered cost including shipping, enclosure, speaker, amplifier and wiring for the player build? | open | см. sources | medium |
+| U-001 | Какой корпус и динамик выбрать для плеера? (размеры, материал, мощность) | open | см. sources | critical |
+| U-002 | Какова полная стоимость с доставкой, корпусом, динамиком и проводкой? | open | см. sources | high |
+| U-003 | Какой усилитель нужен для динамика (мощность, класс D/AB)? | open | см. sources | medium |
+| U-004 | Какие кнопки управления нужны (количество, тип, размещение)? | open | см. sources | high |
+| U-005 | Какова автономность при разных режимах использования (громкость, подсветка)? | open | см. sources | medium |
+| U-006 | Совместим ли PCM5102A с ESP32-S3 по напряжению и току? | open | см. sources | medium |
+| U-007 | Какой формат аудио-файлов будет использоваться (MP3, WAV, FLAC)? | open | см. sources | high |
+| U-008 | Какова полная стоимость с доставкой, корпусом, динамиком и проводкой? | open | см. sources | medium |
 
 ## 8. Решение
 

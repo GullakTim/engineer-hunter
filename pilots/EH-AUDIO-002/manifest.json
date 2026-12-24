@@ -8,7 +8,7 @@
     "name": "Owner target unresolved: RF radio receiver OR file-based digital audio player (continuation)"
   },
   "created_at": "2026-12-16T19:36:57Z",
-  "updated_at": "2026-12-21T07:48:07Z",
+  "updated_at": "2026-12-24T15:18:56Z",
   "research_status": "PARTIAL",
   "profile": "P2",
   "support_scope": "P2_READY_DEVICE_PILOT",
@@ -110,28 +110,28 @@
   "artifacts": [
     {
       "path": "brief.json",
-      "sha256": "5069b9da6124c253ccdad3263dfc90ebf8254eab18d2338f2cf73d9dba7b5763",
-      "size_bytes": 3717
+      "sha256": "ec5a41ae34ef17ef5877cb2bede1b2171d4c187b234ec870a904dfba3540e6fc",
+      "size_bytes": 3920
     },
     {
       "path": "claims.jsonl",
-      "sha256": "dc27d346762a80519d93940c847aa17c46eee571745b3560d2f689b9b1ca5a7e",
-      "size_bytes": 6733
+      "sha256": "e86f9f77185f120646225cc3e790cd782b6892c3c5dcb29859c5193e216597db",
+      "size_bytes": 6899
     },
     {
       "path": "coverage.json",
-      "sha256": "c3a240dacd11c3e05601c88caa643f1c3aff6d733384c88411014afef87ed529",
-      "size_bytes": 2133
+      "sha256": "cf11897ff23da826fe7251ea943a858a9e8323c79a96157bbe17d3c83652ab9c",
+      "size_bytes": 2155
     },
     {
       "path": "decision.json",
-      "sha256": "66fceb6a267ec69c529238480c22a6c1b957f08e69d179c04b5ada303319f274",
-      "size_bytes": 1188
+      "sha256": "453aeb84960f7dd01bf4d556ececed5ef02395c7950595661506edd389c74ee1",
+      "size_bytes": 1375
     },
     {
       "path": "evidence.jsonl",
-      "sha256": "f1ce7e4417a6bf348a1ad01740ec785ed748dae447a5204b8c8d82f3acbd40a7",
-      "size_bytes": 5545
+      "sha256": "f4ed9cbf337abb117d6a2bace468563a9562b61669ad028d2f17f6006374dff7",
+      "size_bytes": 4773
     },
     {
       "path": "logs/tool-preflight/git.txt",
@@ -145,8 +145,8 @@
     },
     {
       "path": "options.json",
-      "sha256": "65ad80c5430bc1ef09beb4415deea17d4eec26ad2f8925f42e1d66091d3ca5bd",
-      "size_bytes": 7294
+      "sha256": "38ec2aead4a979c352eeb286026721b0193af5d62acef3d9c083d5823fa6b897",
+      "size_bytes": 7381
     },
     {
       "path": "plan.md",
@@ -220,13 +220,13 @@
     },
     {
       "path": "report.md",
-      "sha256": "1e7ed02cc277ef6c0e22a623e8435aa7b6766fba5e00d2c5be6fb8e0e6754151",
-      "size_bytes": 4095
+      "sha256": "3429bb6bdfc21ebcc9fb6a19c0e64227498083e5b6549b0006734138d5e3b969",
+      "size_bytes": 4063
     },
     {
       "path": "sources.jsonl",
-      "sha256": "ab443c9bb12e2c83e0f49460f99b4f60ef2a01a693f2ecd9f16cd9da1e6a807a",
-      "size_bytes": 9169
+      "sha256": "4d68506136e900b0d998bc7a154f59257fad647d797d8cb7c2d733f028bd4d5c",
+      "size_bytes": 8685
     },
     {
       "path": "tool-preflight.json",
@@ -235,8 +235,8 @@
     },
     {
       "path": "unknowns.jsonl",
-      "sha256": "e607c37e2fb2d512db6f941234d0b09b48afb1f69bcb0d32eab21f37c6273132",
-      "size_bytes": 2146
+      "sha256": "78f8d73185e2f8d2d3f333277231d8e7e8f592d7c8930f1ea99198bd23c173b2",
+      "size_bytes": 2114
     }
   ]
 }

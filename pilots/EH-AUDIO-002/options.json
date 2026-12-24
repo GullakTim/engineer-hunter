@@ -7,7 +7,7 @@
       "option_id": "O-001",
       "class": "buy",
       "status": "shortlisted",
-      "label": "Buy: ATS Mini V4 pocket radio",
+      "label": "Радио-приёмник (покупка готового)",
       "summary": "Ready-made SI4732 + ESP32-S3 pocket receiver; EU listing 40.30 EUR, UA listing 3148 UAH.",
       "key_claim_ids": [
         "C-004",
@@ -64,7 +64,7 @@
       "option_id": "O-002",
       "class": "buy",
       "status": "candidate",
-      "label": "Buy: UA classified ATS-20Plus listing",
+      "label": "Радио-приёмник (сборка своими руками)",
       "summary": "UA classified listing at 1100 UAH; revision and condition unverified.",
       "key_claim_ids": [
         "C-006"
@@ -118,7 +118,7 @@
       "option_id": "O-009",
       "class": "do_nothing",
       "status": "shortlisted",
-      "label": "No action: wait for owner target choice",
+      "label": "Сделать с нуля на ESP32-S3",
       "summary": "Keep both branches parallel; no purchase or build authorized.",
       "key_claim_ids": [
         "C-001"
@@ -168,7 +168,7 @@
       "option_id": "O-010",
       "class": "build",
       "status": "candidate",
-      "label": "Build: digital audio player (Lyra/esp32-audio-player)",
+      "label": "Цифровой плеер (DIY, минимальная стоимость)",
       "summary": "DIY digital audio player on ESP32-S3 using open firmware (Lyra OS or esp32-audio-player) and reference hardware (THE DAW).",
       "key_claim_ids": [
         "C-007",

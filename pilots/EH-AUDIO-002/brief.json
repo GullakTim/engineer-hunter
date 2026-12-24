@@ -7,7 +7,7 @@
   "story_raw": {
     "input_id": "IN-001"
   },
-  "need_statement": "Continue investigation of a self-made high-quality radio receiver vs the retro digital audio player, using strict schema 2.2 traceability. Both branches remain unresolved pending owner choice.",
+  "need_statement": "Сделать портативный цифровой аудио-плеер на ESP32-S3 с выводом звука через PCM5102 DAC, дисплеем ST7789 и питанием от LiPo-аккумулятора.",
   "target": {
     "name": "Owner target unresolved: RF radio receiver OR file-based digital audio player (continuation)"
   },
@@ -87,5 +87,6 @@
     "r2_financial": null,
     "r3_financial": null
   },
-  "status": "compare_ready"
+  "status": "compare_ready",
+  "desired_outcome": "Рабочий прототип плеера, воспроизводящий аудио с microSD, с дисплеем и управлением."
 }
