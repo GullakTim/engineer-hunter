@@ -205,6 +205,22 @@ function showArchive(name) {
     html += '<p><b>Статус:</b> ' + esc(dec.status || '—') + ' | <b>Режим:</b> ' + esc(dec.mode || '—') + ' | <b>Исход:</b> ' + esc(dec.outcome || '—') + '</p>';
     html += '<p><b>Ворота:</b> ' + esc(dec.action_gate || '—') + ' | <b>Выбрано:</b> ' + esc(dec.chosen_option_id || '—') + '</p>';
     html += '<p>' + esc(dec.summary || '') + '</p></div>';
+    // Резюме для владельца
+    html += '<div class="section"><h3>Резюме для владельца</h3><p class="desc">Краткий ответ на ваш вопрос на понятном языке.</p>';
+    const b = a.brief || {};
+    if (b.need_statement) html += '<p><b>Задача:</b> ' + esc(b.need_statement) + '</p>';
+    if (b.original_reference) {
+        html += '<p><b>Исходный референс:</b> ' + esc(b.original_reference.title || '') + ' (' + esc(b.original_reference.author || '') + ')</p>';
+    }
+    const v2 = a.validation || {};
+    html += '<p><b>Статус исследования:</b> ' + esc(v2.final_gate || '—') + ' (' + esc(v2.structural_status || '—') + ')</p>';
+    html += '<p><b>Что известно:</b> ' + a.claims.length + ' утверждений, ' + a.sources.length + ' источников, ' + a.evidence.length + ' доказательств.</p>';
+    html += '<p><b>Что неизвестно:</b> ' + a.unknowns.length + ' открытых вопросов.</p>';
+    if (a.options && a.options.options) {
+        const sel = a.options.options.find(o => o.status === 'selected');
+        if (sel) html += '<p><b>Выбранный вариант:</b> ' + esc(sel.label) + '</p>';
+    }
+    html += '</div>';
     // Референс
     const ref = (a.brief || {}).original_reference;
     if (ref) {
