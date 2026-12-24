@@ -4,8 +4,8 @@
   "schema_version": "2.0",
   "support_scope": "P2_READY_DEVICE_PILOT",
   "profile": "P2",
-  "final_gate": "BLOCKED",
-  "structural_status": "FAIL",
+  "final_gate": "PARTIAL",
+  "structural_status": "PASS",
   "decision_status": "PRELIMINARY",
   "action_gate": "requires_owner_decision",
   "counts": {
@@ -15,9 +15,7 @@
     "unknowns": 4,
     "options": 3
   },
-  "errors": [
-    "manifest.artifacts hash mismatch: brief.json"
-  ],
+  "errors": [],
   "warnings": [],
   "partial_reasons": [
     "claims.C-010: decision claim is PARTIALLY_VERIFIED",

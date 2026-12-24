@@ -8,7 +8,7 @@
     "name": "Roborock Q7 Pro Max / MOVA E20s Pro / MOVA E20s Pro Plus"
   },
   "created_at": "2026-11-29T19:15:00+02:00",
-  "updated_at": "2026-11-29T17:41:33Z",
+  "updated_at": "2026-12-24T16:41:04Z",
   "research_status": "COMPLETE",
   "profile": "P2",
   "support_scope": "P2_READY_DEVICE_PILOT",
@@ -42,28 +42,28 @@
     },
     {
       "path": "brief.json",
-      "sha256": "7a1ba7e1fac9c96901fe15dbd59f35800adc4a107149f7a98f2b5d1d1ed3a4e7",
-      "size_bytes": 3137
+      "sha256": "e0f97661c3d8b8f1b75ca7162341cc758ae205a022ebdc6a108e9fb3c2165e28",
+      "size_bytes": 3677
     },
     {
       "path": "claims.jsonl",
-      "sha256": "941d5e5252e48594e0a94da1637f28f3a587536ffa7f3efa684e4d952c4b652b",
-      "size_bytes": 8302
+      "sha256": "491a7a8b80646a39ef07a3fcd5870a3f34dcd557672c5305e605cf2a2426e303",
+      "size_bytes": 8319
     },
     {
       "path": "coverage.json",
-      "sha256": "1ddd38cee93b62d52f52bd09e48f03800882ea172f735ef11e3a57e9c1201055",
-      "size_bytes": 4899
+      "sha256": "7f1610a5f4cdd72930683153b3bd365fbe2f8c13340b7cdbf2b2a75de8398dbb",
+      "size_bytes": 5068
     },
     {
       "path": "decision.json",
-      "sha256": "8e66d9e92e2473a6cf1b11f876a4c5e389f100be4e2def8f1955679f2bfc097d",
-      "size_bytes": 3773
+      "sha256": "08e251bc36a398056d1d7a0cc6c15f7f995fc6969e5a0ea40aa755c23373a3ed",
+      "size_bytes": 3853
     },
     {
       "path": "evidence.jsonl",
-      "sha256": "e812b6868676478771f41d405c0a835e17b389a59e1cbba6a1d4ba8c4009c640",
-      "size_bytes": 6458
+      "sha256": "02e9b0325c85af1793057258c80c7ee11f218556367fd610d7366f22ddcc0922",
+      "size_bytes": 6472
     },
     {
       "path": "logs/clean-session-entry.md",
@@ -87,8 +87,8 @@
     },
     {
       "path": "options.json",
-      "sha256": "729d522dbedeb608e06aaba727a2ce79e51a44311e3da427020df60412e6cbec",
-      "size_bytes": 5941
+      "sha256": "fa6579f21e947e4ff8894cc2a4bd1c95fbb6729fff02de619ea2077a2d1ea19d",
+      "size_bytes": 6129
     },
     {
       "path": "plan.md",
@@ -102,13 +102,13 @@
     },
     {
       "path": "raw/web/S-001.html",
-      "sha256": "139389edd3b91d00aa797ef8d8f38ced0b00bc70ef8863b6fb9663baa1e3817c",
-      "size_bytes": 123816
+      "sha256": "95a7cf95de4dca04d4d7b8c0d824aa62c8bd46f2addf0f8ce28d13e9c9639353",
+      "size_bytes": 123727
     },
     {
       "path": "raw/web/S-002.html",
-      "sha256": "2875fca6fe1e47485e5e63a4c2db33c31d5f5a638bd7a3b475eab4174d126c0b",
-      "size_bytes": 120342
+      "sha256": "4e5b0a6e423560d2f4456da7e9083272371655ed3e1cc73234871c0eb07c4688",
+      "size_bytes": 120253
     },
     {
       "path": "raw/web/S-003.md",
@@ -152,18 +152,18 @@
     },
     {
       "path": "sources.jsonl",
-      "sha256": "9f5a8ac7e0ce17fb7a59cf6d9f0e097da59c173cac1125a48959ff4f14535f56",
-      "size_bytes": 5498
+      "sha256": "67ff8967fd1a83b31b11afb4314ba4234b6376a2881cf44dc7d209e71a345ac0",
+      "size_bytes": 5722
     },
     {
       "path": "tool-preflight.json",
-      "sha256": "78a65f1ef96a0d3860d5f7e75ad079a26120f23aab0bf16d967a5f2bcd93b633",
-      "size_bytes": 1307
+      "sha256": "cebc86f1a359c9a4bb9d75fa8be8b7b994ca79c4453e2f5484649368f6173aea",
+      "size_bytes": 1344
     },
     {
       "path": "unknowns.jsonl",
-      "sha256": "cd3f702f2a7b06d8398ea6a78e54177b5c78d036f2fc85f4a71d919ce3b68879",
-      "size_bytes": 1691
+      "sha256": "7c3de083a7f192684df2eb5e59a670245594c68b3d974ed6edfc86514ec009bb",
+      "size_bytes": 1696
     }
   ]
 }

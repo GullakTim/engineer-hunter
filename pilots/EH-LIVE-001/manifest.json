@@ -8,7 +8,7 @@
     "name": "Robot vacuum for 48 m2 hard floors with long hair"
   },
   "created_at": "2026-11-30T07:58:34Z",
-  "updated_at": "2026-11-30T09:44:33Z",
+  "updated_at": "2026-12-24T16:41:02Z",
   "research_status": "PARTIAL",
   "profile": "P2",
   "support_scope": "P2_READY_DEVICE_PILOT",
@@ -111,33 +111,33 @@
   "artifacts": [
     {
       "path": "analysis/comparison.md",
-      "sha256": "2cb37adb4daab60b425104183b823dc6d35754df7935746f756ef2333aeb3f71",
-      "size_bytes": 957
+      "sha256": "56f45a733e2e61767c5fbd0daa85e855df00cb4179abf2c5d93831fa7eef0626",
+      "size_bytes": 944
     },
     {
       "path": "analysis/tco.md",
-      "sha256": "37d59e5b9519da921f940c15e1b918403b108c42eef5a4819138e6ef541a573f",
-      "size_bytes": 736
+      "sha256": "a7a636c836c6275efc439858370b5426baf668a9db8832caaf521041854c318c",
+      "size_bytes": 727
     },
     {
       "path": "brief.json",
-      "sha256": "4bb7985767fad4ebe309744b3d66ec22a6102c4ef982526115377346bd736226",
-      "size_bytes": 2587
+      "sha256": "d4c7349f5fb3be4463ad818208089eabe4e52c65d92ad572aceaf637a0efa578",
+      "size_bytes": 3152
     },
     {
       "path": "claims.jsonl",
-      "sha256": "59d705a222d9f56ccab93e4a71c359d07f189592f9664cf746adf2acf268ffba",
-      "size_bytes": 5893
+      "sha256": "456a1d0f5fe0cc400fb77b6c614e03e43da71a1ccc53a4e9daa009514dddae94",
+      "size_bytes": 5901
     },
     {
       "path": "coverage.json",
-      "sha256": "f2cbb60c95a5faeda02373e6ea1efcafb29716b9aeb5d055d733db3ff8976790",
-      "size_bytes": 3480
+      "sha256": "4c5f38f97da67b33176f826d75ee44810af2cbb3d2dac57dba25bb3bf21a4b98",
+      "size_bytes": 3589
     },
     {
       "path": "decision.json",
-      "sha256": "888866ccfca5b753de093fe09146e31deaaace7dc64c6163281d8ffc93fc6aac",
-      "size_bytes": 3740
+      "sha256": "018fa1eb55a089cc34f61faa1c2da2b27f6dfd67b7b6ff5f6cf71ef11741a96a",
+      "size_bytes": 3821
     },
     {
       "path": "evidence.jsonl",
@@ -146,18 +146,18 @@
     },
     {
       "path": "logs/run-metadata.md",
-      "sha256": "ca9e821089e61d75488a0a00c07b6d092ec0649cfd927f9055d5cc5e07adf2d4",
-      "size_bytes": 1103
+      "sha256": "b7cc65d2306702f13e4bddd6dcd6ab95093db4098ddda81c4dd7f1ed9cb03437",
+      "size_bytes": 1091
     },
     {
       "path": "options.json",
-      "sha256": "96a526ecebcaabd8f40757947d9107320a82f773d47ecc418e39eaa53bf115c8",
-      "size_bytes": 6486
+      "sha256": "eb1ed7b50047520ea876b16eb2d95de40ec12fb43890c9cc5776e9bf33d98c66",
+      "size_bytes": 6703
     },
     {
       "path": "plan.md",
-      "sha256": "40f6e028724fa8b58fe95962f5a1713f2e1023c898a428ab549854decad3dc08",
-      "size_bytes": 343
+      "sha256": "462faf5e435d4b59f293afa536a6fca5bf73438b2bdbcf96321fe9feae125739",
+      "size_bytes": 336
     },
     {
       "path": "raw/inputs/IN-001.txt",
@@ -186,8 +186,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "2b64d4cb3d1e32ea761267cbd8fa25173a186aad13ce5fc06684b0741899000d",
-      "size_bytes": 508
+      "sha256": "1fd33a572206afbb531489e85337c3e1256e290c79a568ed0c99f00c72a29d9a",
+      "size_bytes": 505
     },
     {
       "path": "report.md",
@@ -231,18 +231,18 @@
     },
     {
       "path": "reviews/README.md",
-      "sha256": "e1433e8661a0bb0be8fbf2f12ae8defba9b54625c1f1969108545a2b89f1e315",
-      "size_bytes": 14492
+      "sha256": "104f3500d147e6bea52fae8cddbeb497e778697e9ac741d75ddc7017618c5e56",
+      "size_bytes": 14408
     },
     {
       "path": "sources.jsonl",
-      "sha256": "d1aa495e27311e2ca6658aea94f590310d1a2e69fca4b5d882e7c366dad6a7f8",
-      "size_bytes": 3351
+      "sha256": "59af6475a2f3f1f43160f64c516625e5bfcbb0d99a8c9289bb2bf46671acdbc9",
+      "size_bytes": 3487
     },
     {
       "path": "tool-preflight.json",
-      "sha256": "955b7daf9f6924ea98b4b4718aaf2df27d5e5d28965f5c4928c81014616b52cf",
-      "size_bytes": 2442
+      "sha256": "ada6cfb85b8c4375a4502632b870391aa11b538277801f0771aff6f5346f4118",
+      "size_bytes": 2501
     },
     {
       "path": "unknowns.jsonl",

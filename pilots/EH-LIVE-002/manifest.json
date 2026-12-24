@@ -8,7 +8,7 @@
     "name": "GPS/LoRa/GSM cat tracker — engineering analysis"
   },
   "created_at": "2026-11-30T12:34:00Z",
-  "updated_at": "2026-11-30T13:19:27Z",
+  "updated_at": "2026-12-24T16:41:03Z",
   "research_status": "PARTIAL",
   "profile": "P2",
   "support_scope": "P2_ENGINEERING_ANALYSIS",
@@ -154,23 +154,23 @@
     },
     {
       "path": "brief.json",
-      "sha256": "10afe28ff320396d70fe0cc980181edeece51b94e4da6d52da3590e3c5231212",
-      "size_bytes": 3311
+      "sha256": "0e0cc40e7b27149c61a550c226177dffb562199828419a0ace30c33ede509e98",
+      "size_bytes": 3826
     },
     {
       "path": "claims.jsonl",
-      "sha256": "38fbc98424be0843f12313dc280e7a1da0dc02ddef657f3872d427a7ca227aac",
-      "size_bytes": 13890
+      "sha256": "a4e2640fd79f0bb7338a637bbd2d3529ba15820d57eb2e168c0205b963be171f",
+      "size_bytes": 13911
     },
     {
       "path": "coverage.json",
-      "sha256": "0e75dc779aa65659da10734db1fbff16fd2192a01fd401b5d66b9d50fc338126",
-      "size_bytes": 7459
+      "sha256": "eb9a568e34bb6f16f0139bf6b0d9511c646f9e5e0419af73fb35b81aa04048c9",
+      "size_bytes": 7728
     },
     {
       "path": "decision.json",
-      "sha256": "6d21fe9abba094ee5f8e58fc856f3e6a6f0f8fb7deccf652fefcff05d85043f5",
-      "size_bytes": 1894
+      "sha256": "61149e617d7afae63020532ae87f30601c61ce84f634ad9d3c0130c7c684abd1",
+      "size_bytes": 1955
     },
     {
       "path": "diagrams/architecture.svg",
@@ -179,13 +179,13 @@
     },
     {
       "path": "evidence.jsonl",
-      "sha256": "f9e7870b4fdc531d5e91b4b094307f7f9d548c7e78ccdd16ef4acfee3f55fb9d",
-      "size_bytes": 10269
+      "sha256": "ef1ac8d32b7ebd0628b70dfa976f4d8bfb3b855c97685748856bf45a31e3512e",
+      "size_bytes": 10286
     },
     {
       "path": "options.json",
-      "sha256": "2245109dc388150a56a0adf9d2865542874696f5205bb43fe7903881675d493b",
-      "size_bytes": 384
+      "sha256": "80d3587971f2a6462ea9d5fd5d648754323979bdacc8a60ee208fb5525b3c62f",
+      "size_bytes": 391
     },
     {
       "path": "plan.md",
@@ -269,88 +269,88 @@
     },
     {
       "path": "reviews/C-001.json",
-      "sha256": "839059c685ddba31e4ddaa3bfd66719f456135b908f2b949b6b906b77facef2f",
-      "size_bytes": 781
-    },
-    {
-      "path": "reviews/C-002.json",
-      "sha256": "59561865ac51f521e273b25200a1ed2117729dc3e46c3cfbd4b0a453df64872e",
-      "size_bytes": 780
-    },
-    {
-      "path": "reviews/C-004.json",
-      "sha256": "0c061d8765402c0d70d2f5c5ddd61910e55beea1df4822c6ee21c448bc62c57f",
-      "size_bytes": 794
-    },
-    {
-      "path": "reviews/C-005.json",
-      "sha256": "006e9cdb7595469c3b8fba4d3322f0fbb654094c0d07c1cde1478d32654107d9",
-      "size_bytes": 781
-    },
-    {
-      "path": "reviews/C-007.json",
-      "sha256": "6c56e34a70b4fb51b00c8f118a496066cf6568bc4e965d0027b2df7b8d094744",
-      "size_bytes": 780
-    },
-    {
-      "path": "reviews/C-008.json",
-      "sha256": "d97b86b380401aad54605fcba3b413037bc966f4b3b5ec414a964a26760d70e2",
-      "size_bytes": 748
-    },
-    {
-      "path": "reviews/C-009.json",
-      "sha256": "2d10d7f087e00a30c59bff18bb7cde0a83f36b6e1b4b08cd5525c19e7c98ee13",
-      "size_bytes": 781
-    },
-    {
-      "path": "reviews/C-010.json",
-      "sha256": "0cc45a04a11f1c72acadc19e16079f7f3914274d44d742b8a17fd8ab1b50d528",
-      "size_bytes": 780
-    },
-    {
-      "path": "reviews/C-011.json",
-      "sha256": "f9f9be623287df6b1d3241e0cf54382259ee71b4e80a23db780dcc5fc0482938",
-      "size_bytes": 780
-    },
-    {
-      "path": "reviews/C-012.json",
-      "sha256": "833a66d913a7075e726cc13eb922b7d09828484ad6a39ae1d340a2fd2d5f3d92",
-      "size_bytes": 781
-    },
-    {
-      "path": "reviews/C-013.json",
-      "sha256": "95f0a00ca0b4798b332dd5ae256f39e0bb68299b8b9b6ec942dfaabd9e15d166",
-      "size_bytes": 780
-    },
-    {
-      "path": "reviews/C-014.json",
-      "sha256": "9db581ea5e2edc6b7bf7a483bd2672d1f784e7cc3208760a2333799a138ae5f0",
-      "size_bytes": 781
-    },
-    {
-      "path": "reviews/C-015.json",
-      "sha256": "19cde462cc521780b6e73602b4147e9c44ac819cec3dcf5737d4b029ec5a3def",
-      "size_bytes": 802
-    },
-    {
-      "path": "reviews/C-016.json",
-      "sha256": "a76a2f4deb3c3cc674325e4deb5838cce8f7bd5bec1c8f8e880db3c8482c27be",
+      "sha256": "1259226b3a92613ff2711b0ab02c13575a9c52eab2f05add193c660ba4902ce9",
       "size_bytes": 807
     },
     {
+      "path": "reviews/C-002.json",
+      "sha256": "1572f38f2e4989a5766a58b10f88bfb3ad6bc2e982820542637101701fe7ef9f",
+      "size_bytes": 806
+    },
+    {
+      "path": "reviews/C-004.json",
+      "sha256": "2ffb393ca7b6bde09288558b4c65ef31e680e2f0e7a70d8a2d1519447020397b",
+      "size_bytes": 821
+    },
+    {
+      "path": "reviews/C-005.json",
+      "sha256": "d91fdd3e5967b3b8406a9fdf868b70a216bcedb782e0fe02f84847c2cd1b78ef",
+      "size_bytes": 807
+    },
+    {
+      "path": "reviews/C-007.json",
+      "sha256": "9549597952348d3d57694d28bad5796c9b34aeed8980ca00cbe82ed4fa327995",
+      "size_bytes": 806
+    },
+    {
+      "path": "reviews/C-008.json",
+      "sha256": "8665e27c8637a095af049b03e635d15c24f85ae7132479a92d19a8cb230dc6cb",
+      "size_bytes": 775
+    },
+    {
+      "path": "reviews/C-009.json",
+      "sha256": "133620e86dcfd9dc75282332863e4a218b93e928d28d9f9cd8e878ffbf82a810",
+      "size_bytes": 807
+    },
+    {
+      "path": "reviews/C-010.json",
+      "sha256": "c04dd9b45a508910e76dc9c56356d1f4d0e0195636e3c2d99759d0bba8a21b3d",
+      "size_bytes": 806
+    },
+    {
+      "path": "reviews/C-011.json",
+      "sha256": "624b01c5913cd30677de090f98e3fc04cfa50845797aa832ba2864ebc936d0f9",
+      "size_bytes": 806
+    },
+    {
+      "path": "reviews/C-012.json",
+      "sha256": "04f170f4ed61f082fb15370e7b5c72f256b36462663c45d3ce6c8adb9d196cd3",
+      "size_bytes": 807
+    },
+    {
+      "path": "reviews/C-013.json",
+      "sha256": "c3113c40c2cc4df26bd9b4e3a0f291f664b141d1ade7ed18a173d1cfe21c4cf0",
+      "size_bytes": 806
+    },
+    {
+      "path": "reviews/C-014.json",
+      "sha256": "c6ad2023d80262eef0702bd240e42a38771d58e1f721da55dcf9b81dbae84af5",
+      "size_bytes": 807
+    },
+    {
+      "path": "reviews/C-015.json",
+      "sha256": "2476a31ad7bdff28e15f72f04205f918f2b1c3774566f739559eaf865d37e096",
+      "size_bytes": 832
+    },
+    {
+      "path": "reviews/C-016.json",
+      "sha256": "83d0b1a3d14e73d8e49042ca02da7027188dc748c26e3fab899812fdad748723",
+      "size_bytes": 835
+    },
+    {
       "path": "reviews/C-017.json",
-      "sha256": "6017aab8baf774c024ab0a04ec8ef1b6f1432f0cb2ab11b394e8b09f35872081",
-      "size_bytes": 885
+      "sha256": "17fbf853fae32d9a1e23d5babc67d7273db33a37873a330d0de40b28d24aa040",
+      "size_bytes": 919
     },
     {
       "path": "reviews/C-018.json",
-      "sha256": "92c8d8a41a7fcea24a49ffe26af4981bab36adc10b3f9f51af956f0fa60449b9",
-      "size_bytes": 820
+      "sha256": "1d08921640c3ca2bf8aeddc7e9ff2bcce836b9ae7e1fd9f3d5146c3a831b4136",
+      "size_bytes": 849
     },
     {
       "path": "reviews/DECISION-REVIEW.json",
-      "sha256": "3f9c5ef04c4c449f5f4b9dadc7f142d9003764f54a9d9793a3e6561533dccf3e",
-      "size_bytes": 863
+      "sha256": "83e2f36b0732a78f9a463299842e923337c05fa4704196fa48468e963f66d5ad",
+      "size_bytes": 884
     },
     {
       "path": "reviews/ENGINEERING-REVIEW.md",
@@ -359,18 +359,18 @@
     },
     {
       "path": "sources.jsonl",
-      "sha256": "59a251e17808ee9be30d16712825a1b46a6393e43131a1e3b56bb4afe60bb28f",
-      "size_bytes": 10650
+      "sha256": "b936bdb3d55c6e0746d5039c72774acb61be7f014981a1bf1edb573f49c1f0d7",
+      "size_bytes": 11058
     },
     {
       "path": "tool-preflight.json",
-      "sha256": "caf9f01d603f4e5252c34fe17f9af7fc0df7c5d008a4ddd63de597e4b01c546b",
-      "size_bytes": 1243
+      "sha256": "97ff4ff270834d7ceb09b83175da1b15432cb3c07d398957199cd58d267c3a32",
+      "size_bytes": 1277
     },
     {
       "path": "unknowns.jsonl",
-      "sha256": "627efe4c1cff67c7fb410461f8c70b2f093f0925b0ae2c89d68d52144bfa6343",
-      "size_bytes": 2472
+      "sha256": "1483f1e5a73ca630247386b165d1f6828600974bdb032f22f060bda4845689ab",
+      "size_bytes": 2481
     }
   ]
 }

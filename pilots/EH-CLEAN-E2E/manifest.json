@@ -8,7 +8,7 @@
     "name": "Robot vacuum for a 60 m² apartment with a cat"
   },
   "created_at": "2026-11-29T19:40:00+02:00",
-  "updated_at": "2026-11-29T18:06:37Z",
+  "updated_at": "2026-12-24T16:41:25Z",
   "research_status": "PARTIAL",
   "profile": "P2",
   "support_scope": "P2_READY_DEVICE_PILOT",
@@ -110,28 +110,28 @@
     },
     {
       "path": "brief.json",
-      "sha256": "ecab95d38c57732044a57dd4c771a97c99694988fefc63e69d9bbf92ee0c37b5",
-      "size_bytes": 2778
+      "sha256": "79e00673734689d7d04f0c5316d985568c6301417580daa62a1a7eaf114f31fd",
+      "size_bytes": 3340
     },
     {
       "path": "claims.jsonl",
-      "sha256": "798a270767457579ca0e39c553beb8dbd6c1eef6b78e3a77eaa1ad5f9a948d5c",
-      "size_bytes": 9254
+      "sha256": "8006a063e8d8d74985c3cd18b17f94adba30fe29c8fdeea4e8bdd5336f35d30a",
+      "size_bytes": 9275
     },
     {
       "path": "coverage.json",
-      "sha256": "97f7005f09f58e7d3f9164712a4c4a342e017bc212ed5014bd60617ca7af333c",
-      "size_bytes": 4670
+      "sha256": "a21f5ce37d3ed8dc5822b33c008c009fb6e86a5991470aa3782f4e2ebf19a878",
+      "size_bytes": 4825
     },
     {
       "path": "decision.json",
-      "sha256": "8a447f965b0af67327529a82dcde555e3c409c70410cf7f622be100cc38b3908",
-      "size_bytes": 3100
+      "sha256": "1c70b04355227e02d2e52ba36dcebfb9dca7e040e475e1fc1c9feef4cf4aee75",
+      "size_bytes": 3184
     },
     {
       "path": "evidence.jsonl",
-      "sha256": "0c0d0bd58e7bf42500263cdcc8348b4cad3135024ce67a2b5cbddc0d81a23f3f",
-      "size_bytes": 8068
+      "sha256": "f41375703ab481695bb00681a629afb2e598a311bb0597972ae14a77ca7631bc",
+      "size_bytes": 8087
     },
     {
       "path": "logs/delegated-run-summary.md",
@@ -140,8 +140,8 @@
     },
     {
       "path": "options.json",
-      "sha256": "0e160066d34a37d011b9cd2577e41e7fcd253b222cb171e15d1921e84ae4545b",
-      "size_bytes": 4921
+      "sha256": "d46df3b149e0d84b782b8f65fe4590c43d7dafa4734424df1134fccd72dcb31a",
+      "size_bytes": 5073
     },
     {
       "path": "plan.md",
@@ -165,8 +165,8 @@
     },
     {
       "path": "raw/sources/S-003.html",
-      "sha256": "364a9bdebb5f6a23db35e1cb7cc47b011809d8fa899f71e92fd924dc7fa51a0d",
-      "size_bytes": 1757250
+      "sha256": "d244e660e6ec7e02404848339e61ed5dc4920d3fd7a194be1220f4a07aaeb44f",
+      "size_bytes": 1755244
     },
     {
       "path": "raw/sources/S-004.html",
@@ -205,13 +205,13 @@
     },
     {
       "path": "raw/sources/S-011.html",
-      "sha256": "5b0c7a8d06ab123ec9b9129477f6239c94837ebc6f4a020903ab35a203dc5f01",
-      "size_bytes": 668332
+      "sha256": "b41c6d9243e081e9964ac9ed6131fd3b1505a0773d290974ac113a3727534bd9",
+      "size_bytes": 666858
     },
     {
       "path": "raw/sources/S-012.html",
-      "sha256": "952313e38af7de8dcb8ea665014e6921e713f85c7eb7bd58f90acfeed79275cc",
-      "size_bytes": 331987
+      "sha256": "8a467f562e3d2b0fcbef15935602221f9fc53dd023faa784c058133ba155332c",
+      "size_bytes": 328929
     },
     {
       "path": "raw/sources/S-013.html",
@@ -220,8 +220,8 @@
     },
     {
       "path": "raw/sources/S-014.html",
-      "sha256": "71fad636b85b72907a8c3f64613bf9c7d32dc0cce9304216acda7015aa5980fc",
-      "size_bytes": 479263
+      "sha256": "0a3ce9e46226beaf580713a4e39efd6dacb6c026c2bb1a5f5b3a907d5795e4b3",
+      "size_bytes": 479252
     },
     {
       "path": "raw/sources/S-015.html",
@@ -230,8 +230,8 @@
     },
     {
       "path": "raw/sources/S-016.html",
-      "sha256": "18494225d762e3ee68500cc7c7257bee637309e1b9ebaf9e28f89be1cc7ae24b",
-      "size_bytes": 1541303
+      "sha256": "0a2a79a302545ff27ff70cebbf55290df7efb720e0dfa0965cbdb28a6a4032a4",
+      "size_bytes": 1541290
     },
     {
       "path": "raw/sources/S-017.html",
@@ -245,8 +245,8 @@
     },
     {
       "path": "raw/sources/S-019.html",
-      "sha256": "318076268a017ba75b7789ce6bbff9343929368f0e156702842ecea9a77e9647",
-      "size_bytes": 650487
+      "sha256": "0d9e79bdedcf453a8eececb5a8b349afdf3cf03676f11fb1543d53f735dafd33",
+      "size_bytes": 650466
     },
     {
       "path": "README.md",
@@ -255,23 +255,23 @@
     },
     {
       "path": "report.md",
-      "sha256": "4e3e28ca19948f42a0cc4eb5b93b87195eb72974d67527be09c4ddc54050fc8f",
-      "size_bytes": 14267
+      "sha256": "6b394a30f034bce02c8e34264e121cc3fc5fe969f8aa59ee1914fc34c6ba88e1",
+      "size_bytes": 14106
     },
     {
       "path": "sources.jsonl",
-      "sha256": "cbe2153869eae85a4aa8a2f758781d2f5bccd17f0bf5faad6db96d928f965473",
+      "sha256": "32881e3284a708fe0754f1d9985d5043cd32ab731bbb1b6e05d628ebe370b9dd",
       "size_bytes": 14275
     },
     {
       "path": "tool-preflight.json",
-      "sha256": "28e6d6124f9c9a53ba5ba45469488d77c15ef44e81fed800f7aab6910b87ef97",
-      "size_bytes": 2034
+      "sha256": "895753147506de1c15d2c61bba2864e1ccac7d831932aa9274001f41c214ea4b",
+      "size_bytes": 2087
     },
     {
       "path": "unknowns.jsonl",
-      "sha256": "445a9ce3b5cb1eafb2a3e2c1ef3c8292b1df5624d7db4c5fa41770d801c05174",
-      "size_bytes": 3528
+      "sha256": "c45f36e294a4a82788446496f0ddb7788fb877e21e17b63bd17dcb2f0e93e9c1",
+      "size_bytes": 3534
     }
   ]
 }

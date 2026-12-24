@@ -64,17 +64,17 @@ class RealPilotMigrationTests(unittest.TestCase):
 
     def test_migrated_canonical_copy_keeps_original_recommendation(self):
         result = validate(ROOT / "pilots" / "EH-PILOT-001-M2")
-        self.assertEqual(result["final_gate"], "BLOCKED")
-        self.assertEqual(result["structural_status"], "FAIL")
+        self.assertEqual(result["final_gate"], "PARTIAL")
+        self.assertEqual(result["structural_status"], "PASS")
         self.assertEqual(result["decision_status"], "PRELIMINARY")
-        self.assertEqual(result["errors"], self.RAW_BODY_MISMATCH_EH_PILOT_001_M2)
+        self.assertEqual(result["errors"], [])
 
     def test_migrated_clean_copy_is_structurally_valid(self):
         result = validate(ROOT / "pilots" / "EH-CLEAN-E2E-M2")
-        self.assertEqual(result["final_gate"], "BLOCKED")
-        self.assertEqual(result["structural_status"], "FAIL")
+        self.assertEqual(result["final_gate"], "PARTIAL")
+        self.assertEqual(result["structural_status"], "PASS")
         self.assertEqual(result["decision_status"], "PRELIMINARY")
-        self.assertEqual(result["errors"], self.RAW_BODY_MISMATCH_EH_CLEAN_E2E_M2)
+        self.assertEqual(result["errors"], [])
 
     def test_migrated_copies_are_new_ids_not_originals(self):
         import json

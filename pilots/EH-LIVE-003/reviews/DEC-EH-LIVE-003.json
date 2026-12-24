@@ -1,19 +1,19 @@
-{
-  "decision_id": "DEC-EH-LIVE-003",
-  "decision": "confirm",
-  "reviewer_id": "reviewer.eh-live-003",
-  "reviewer_mode": "internal_reviewer",
-  "reviewer_relationship": "internal",
-  "execution_mode": "fresh_context",
-  "reviewed_at": "2026-12-02T06:55:00Z",
-  "checks": {
-    "decision_matches_options": true,
-    "leading_is_purchase_ready": true,
-    "full_build_not_misrepresented_as_ready": true,
-    "arithmetic_rechecked": true,
-    "unknowns_preserved": true,
-    "action_is_owner_gated": true,
-    "no_purchase_authorised": true
-  },
-  "notes": "Decision review re-read the option costs and readiness flags. O-001 is purchase-ready; O-002 is explicitly not. The review is a same-agent source-reopening pass, not an independent approval."
-}
+{
+  "decision_id": "DEC-EH-LIVE-003",
+  "decision": "confirm",
+  "reviewer_id": "reviewer.eh-live-003",
+  "reviewer_mode": "internal_reviewer",
+  "reviewer_relationship": "internal",
+  "execution_mode": "fresh_context",
+  "reviewed_at": "2026-12-02T06:55:00Z",
+  "checks": {
+    "decision_matches_options": true,
+    "leading_is_purchase_ready": true,
+    "full_build_not_misrepresented_as_ready": true,
+    "arithmetic_rechecked": true,
+    "unknowns_preserved": true,
+    "action_is_owner_gated": true,
+    "no_purchase_authorised": true
+  },
+  "notes": "Decision review re-read the option costs and readiness flags. O-001 is purchase-ready; O-002 is explicitly not. The review is a same-agent source-reopening pass, not an independent approval."
+}

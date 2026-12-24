@@ -1,95 +1,95 @@
-{
-  "schema_version": "2.0",
-  "brief_version": 1,
-  "research_id": "EH-PILOT-001-M2",
-  "created_at": "2026-11-29T19:15:00+02:00",
-  "updated_at": "2026-11-29T19:30:00+02:00",
-  "story_raw": {
-    "input_id": "IN-001"
-  },
-  "need_statement": "Выбрать тихий робот-пылесос для квартиры 60 м² с котом в бюджете до 15 000 грн и объяснить, стоит ли покупать сейчас.",
-  "target": {
-    "name": "Roborock Q7 Pro Max / MOVA E20s Pro / MOVA E20s Pro Plus",
-    "category": "robot vacuum",
-    "region": "UA"
-  },
-  "objective": "Сравнить доступные в Украине готовые модели, оценить 1-летний и 3-летний TCO и дать рекомендацию; покупка остаётся решением владельца.",
-  "fields": {
-    "budget": 15000,
-    "currency": "UAH",
-    "region": "UA",
-    "room_area_m2": 60,
-    "has_pets": true,
-    "quiet_priority": "high",
-    "ready_to_buy": true
-  },
-  "constraints": [
-    "бюджет не более 15 000 грн",
-    "тихая работа важна",
-    "квартира 60 м², есть кот",
-    "покупка сейчас, но окончательное решение и оплата — за владельцем"
-  ],
-  "success_criteria": [
-    "сравнить 3–4 варианта, включая do_nothing",
-    "показать TCO за 1 и 3 года",
-    "не превращать неизвестные расходы в ноль",
-    "явно отделить рекомендацию от окончательного решения владельца"
-  ],
-  "risk": {
-    "class": "R2",
-    "rationale": "Готовый бытовой прибор; решение о покупке не является медицинским, юридическим или опасным производственным решением.",
-    "evidence_regime": "E2",
-    "safety_or_legal": false,
-    "risk_authority": "owner",
-    "confirmed_by": "owner"
-  },
-  "thresholds": {
-    "status": "unconfigured",
-    "p0_purchase": null,
-    "p1_purchase": null,
-    "r2_financial": null,
-    "r3_financial": null
-  },
-  "status": "decision_ready",
-  "owner_inputs": [
-    {
-      "input_id": "IN-001",
-      "kind": "initial_brief",
-      "received_at": "2026-11-29T19:15:00+02:00",
-      "language": "ru",
-      "raw_path": "raw/inputs/IN-001.txt",
-      "raw_sha256": "e21911caa926e316b33f2793331a2ea8c9f3ea5c6c6b3bcd967c41d643a54e43",
-      "bytes": 275,
-      "verbatim": true,
-      "extraction": null,
-      "question_id": null,
-      "answer_type": null,
-      "answer_value": null,
-      "delegation": {
-        "level": "D1",
-        "scope": "choose_model",
-        "bounds": [
-          "purchase remains D2",
-          "no payment or order by agent"
-        ],
-        "owner_input_id": "IN-001"
-      },
-      "risk_acceptance": null,
-      "directive": null,
-      "supersedes": null,
-      "batch_id": "B-001",
-      "affected_ids": [
-        "need_statement"
-      ],
-      "impact_id": null
-    }
-  ],
-  "original_reference": {
-    "type": "owner_request",
-    "url": null,
-    "title": "Выбор тихого робот-пылесоса для квартиры 60 м² (повторный прогон)",
-    "author": "Владелец",
-    "creator_files": null,
-    "note": "Повторный прогон EH-PILOT-001."
-  }
+{
+  "schema_version": "2.0",
+  "brief_version": 1,
+  "research_id": "EH-PILOT-001-M2",
+  "created_at": "2026-11-29T19:15:00+02:00",
+  "updated_at": "2026-11-29T19:30:00+02:00",
+  "story_raw": {
+    "input_id": "IN-001"
+  },
+  "need_statement": "Выбрать тихий робот-пылесос для квартиры 60 м² с котом в бюджете до 15 000 грн и объяснить, стоит ли покупать сейчас.",
+  "target": {
+    "name": "Roborock Q7 Pro Max / MOVA E20s Pro / MOVA E20s Pro Plus",
+    "category": "robot vacuum",
+    "region": "UA"
+  },
+  "objective": "Сравнить доступные в Украине готовые модели, оценить 1-летний и 3-летний TCO и дать рекомендацию; покупка остаётся решением владельца.",
+  "fields": {
+    "budget": 15000,
+    "currency": "UAH",
+    "region": "UA",
+    "room_area_m2": 60,
+    "has_pets": true,
+    "quiet_priority": "high",
+    "ready_to_buy": true
+  },
+  "constraints": [
+    "бюджет не более 15 000 грн",
+    "тихая работа важна",
+    "квартира 60 м², есть кот",
+    "покупка сейчас, но окончательное решение и оплата — за владельцем"
+  ],
+  "success_criteria": [
+    "сравнить 3–4 варианта, включая do_nothing",
+    "показать TCO за 1 и 3 года",
+    "не превращать неизвестные расходы в ноль",
+    "явно отделить рекомендацию от окончательного решения владельца"
+  ],
+  "risk": {
+    "class": "R2",
+    "rationale": "Готовый бытовой прибор; решение о покупке не является медицинским, юридическим или опасным производственным решением.",
+    "evidence_regime": "E2",
+    "safety_or_legal": false,
+    "risk_authority": "owner",
+    "confirmed_by": "owner"
+  },
+  "thresholds": {
+    "status": "unconfigured",
+    "p0_purchase": null,
+    "p1_purchase": null,
+    "r2_financial": null,
+    "r3_financial": null
+  },
+  "status": "decision_ready",
+  "owner_inputs": [
+    {
+      "input_id": "IN-001",
+      "kind": "initial_brief",
+      "received_at": "2026-11-29T19:15:00+02:00",
+      "language": "ru",
+      "raw_path": "raw/inputs/IN-001.txt",
+      "raw_sha256": "e21911caa926e316b33f2793331a2ea8c9f3ea5c6c6b3bcd967c41d643a54e43",
+      "bytes": 275,
+      "verbatim": true,
+      "extraction": null,
+      "question_id": null,
+      "answer_type": null,
+      "answer_value": null,
+      "delegation": {
+        "level": "D1",
+        "scope": "choose_model",
+        "bounds": [
+          "purchase remains D2",
+          "no payment or order by agent"
+        ],
+        "owner_input_id": "IN-001"
+      },
+      "risk_acceptance": null,
+      "directive": null,
+      "supersedes": null,
+      "batch_id": "B-001",
+      "affected_ids": [
+        "need_statement"
+      ],
+      "impact_id": null
+    }
+  ],
+  "original_reference": {
+    "type": "owner_request",
+    "url": null,
+    "title": "Выбор тихого робот-пылесоса для квартиры 60 м² (повторный прогон)",
+    "author": "Владелец",
+    "creator_files": null,
+    "note": "Повторный прогон EH-PILOT-001."
+  }
 }

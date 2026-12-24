@@ -8,7 +8,7 @@
     "name": "Owner target unresolved: RF radio receiver OR file-based digital audio player (continuation)"
   },
   "created_at": "2026-12-16T19:36:57Z",
-  "updated_at": "2026-12-24T16:14:16Z",
+  "updated_at": "2026-12-24T16:41:00Z",
   "research_status": "PARTIAL",
   "profile": "P2",
   "support_scope": "P2_READY_DEVICE_PILOT",
@@ -110,8 +110,8 @@
   "artifacts": [
     {
       "path": "brief.json",
-      "sha256": "68891fa53674d96d53c2a2c211d8b35310e058d1c815288f87ed0e184dcd2c93",
-      "size_bytes": 4254
+      "sha256": "4043d719bc3b41272a92a015ffb20985e73b8a4ae29e85ba52c93ebb55f40333",
+      "size_bytes": 4338
     },
     {
       "path": "claims.jsonl",
@@ -120,13 +120,13 @@
     },
     {
       "path": "coverage.json",
-      "sha256": "cf11897ff23da826fe7251ea943a858a9e8323c79a96157bbe17d3c83652ab9c",
-      "size_bytes": 2155
+      "sha256": "69bd5ad2aa313bf133dcae11d1a8da88b46b809393230feb74f9cacbea778127",
+      "size_bytes": 2223
     },
     {
       "path": "decision.json",
-      "sha256": "57139bf79dc25e29a544d8930f956240fa7ed854dbb42c9523be174210564661",
-      "size_bytes": 1404
+      "sha256": "27afcb59c13ed19e25b8a63e8ecf6f44b8dd653b5ac57b0e9288c254cb0171a5",
+      "size_bytes": 1454
     },
     {
       "path": "evidence.jsonl",
@@ -145,8 +145,8 @@
     },
     {
       "path": "options.json",
-      "sha256": "38ec2aead4a979c352eeb286026721b0193af5d62acef3d9c083d5823fa6b897",
-      "size_bytes": 7381
+      "sha256": "848f3f0372ecb156cab34344a69e256a01b76f0a92a49492e196ab2c53ddcd47",
+      "size_bytes": 7629
     },
     {
       "path": "plan.md",
@@ -160,8 +160,8 @@
     },
     {
       "path": "raw/sources/S-001-youtube-oembed.json",
-      "sha256": "89b48c2745d50edb16dead02cb31af6d00b4d3174058056299d1dc7591f2c117",
-      "size_bytes": 1268
+      "sha256": "bcf9c528719ae490040d22b7a6136258bd6b4a81df29dcb60d83309638a9f339",
+      "size_bytes": 1270
     },
     {
       "path": "raw/sources/S-002-ats-mini-github.md",
@@ -230,13 +230,13 @@
     },
     {
       "path": "sources.jsonl",
-      "sha256": "a92d0407ff221c8efb1fc6973b3d999c0fa0e1fc63382b82794cd5375c35bc8b",
+      "sha256": "e9a4549101b1e220af14a04e81a85f1fccdf730c07501fbc803aef9c5490ef96",
       "size_bytes": 9655
     },
     {
       "path": "tool-preflight.json",
-      "sha256": "3ce41d484d836a97383aab3ac9c9e5f82da9f188fb6ea04f1a81c2fd609c384b",
-      "size_bytes": 1712
+      "sha256": "993c19efb955544b6ef83922e3e5337d2d7f5e445b427132f9d08c91638e047c",
+      "size_bytes": 1758
     },
     {
       "path": "unknowns.jsonl",

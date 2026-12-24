@@ -16,15 +16,6 @@
     "options": 3
   },
   "errors": [
-    "manifest.progress.updated_at cannot be later than manifest.updated_at",
-    "manifest.pipeline[8]: stage time is outside the manifest created/updated window",
-    "manifest.pipeline[9]: stage time is outside the manifest created/updated window",
-    "sources.S-003.artifact_sha256 does not match artifact",
-    "sources.S-011.artifact_sha256 does not match artifact",
-    "sources.S-012.artifact_sha256 does not match artifact",
-    "sources.S-014.artifact_sha256 does not match artifact",
-    "sources.S-016.artifact_sha256 does not match artifact",
-    "sources.S-019.artifact_sha256 does not match artifact",
     "options.O-001.tco_components[1].kind is required",
     "options.O-001.tco_components[2].kind is required",
     "options.O-001.cost_model must contain exactly one purchase component with period=once; found 0",
@@ -53,14 +44,7 @@
     "decision.outcome must match the chosen option class",
     "decision.action.target is a noncanonical alias; use option_id and upfront_action_cost",
     "decision.action.upfront_cost is a noncanonical alias; use option_id and upfront_action_cost",
-    "decision.action.option_id is required for an action outcome",
-    "manifest.artifacts hash mismatch: brief.json",
-    "manifest.artifacts hash mismatch: raw/sources/S-003.html",
-    "manifest.artifacts hash mismatch: raw/sources/S-011.html",
-    "manifest.artifacts hash mismatch: raw/sources/S-012.html",
-    "manifest.artifacts hash mismatch: raw/sources/S-014.html",
-    "manifest.artifacts hash mismatch: raw/sources/S-016.html",
-    "manifest.artifacts hash mismatch: raw/sources/S-019.html"
+    "decision.action.option_id is required for an action outcome"
   ],
   "warnings": [],
   "partial_reasons": [

@@ -8,7 +8,7 @@
     "name": "Robot vacuum for 48 m2 hard floors with long hair"
   },
   "created_at": "2026-11-30T07:58:34Z",
-  "updated_at": "2026-11-30T11:25:11Z",
+  "updated_at": "2026-12-24T16:41:02Z",
   "research_status": "PARTIAL",
   "profile": "P2",
   "support_scope": "P2_READY_DEVICE_PILOT",
@@ -116,43 +116,43 @@
     },
     {
       "path": "analysis/comparison.md",
-      "sha256": "2cb37adb4daab60b425104183b823dc6d35754df7935746f756ef2333aeb3f71",
-      "size_bytes": 957
+      "sha256": "56f45a733e2e61767c5fbd0daa85e855df00cb4179abf2c5d93831fa7eef0626",
+      "size_bytes": 944
     },
     {
       "path": "analysis/tco.md",
-      "sha256": "37d59e5b9519da921f940c15e1b918403b108c42eef5a4819138e6ef541a573f",
-      "size_bytes": 736
+      "sha256": "a7a636c836c6275efc439858370b5426baf668a9db8832caaf521041854c318c",
+      "size_bytes": 727
     },
     {
       "path": "brief.json",
-      "sha256": "34beb525eb860337f69b7879ff33f3c436aa0bcc1b9a4bdba1c46d75726c278e",
-      "size_bytes": 2590
+      "sha256": "4c79f9d8b7bb8ebcfbc2b2c2424c2bc4455f466d969e4ac95a71c8eb991ddcfb",
+      "size_bytes": 3139
     },
     {
       "path": "claims.jsonl",
-      "sha256": "cc820e0a3ae40dda478bd8f8ea572b9dee473bca79b369e9cf1db74f4d72acee",
-      "size_bytes": 8924
+      "sha256": "3b73a74514feef5f43d3775ef4d7d383ae5022c0d6804c8a57c793f17eeda4ec",
+      "size_bytes": 8936
     },
     {
       "path": "coverage.json",
-      "sha256": "a39163f03f24964e4682e6772297ed2b9070f1289d315f79065c04aac43f5fd6",
-      "size_bytes": 3956
+      "sha256": "9b5e07ccb4c3e228e78c4164e0cac11f3aa5aa15f0ec79c1e615b1fa29f12bdf",
+      "size_bytes": 4080
     },
     {
       "path": "decision.json",
-      "sha256": "36d8eaecdc8aa93159fbf2a7e9d8781cb8831f7f6fca616d873521c2a8c8cd8d",
-      "size_bytes": 4725
+      "sha256": "c15454195d963a55fcd74ca0f42f7cb51740b11389a1e98ce78fe4227ef45712",
+      "size_bytes": 4817
     },
     {
       "path": "evidence.jsonl",
-      "sha256": "e08e0b8f9f9f42aa23130acd8469ae44f51408264fb504456647d6a4b34c9da7",
-      "size_bytes": 3891
+      "sha256": "c3267ce7ae8966c6193c4b4a28a99d15eecfb812041020dc764e528cc72392b5",
+      "size_bytes": 3898
     },
     {
       "path": "logs/run-metadata.md",
-      "sha256": "ca9e821089e61d75488a0a00c07b6d092ec0649cfd927f9055d5cc5e07adf2d4",
-      "size_bytes": 1103
+      "sha256": "b7cc65d2306702f13e4bddd6dcd6ab95093db4098ddda81c4dd7f1ed9cb03437",
+      "size_bytes": 1091
     },
     {
       "path": "MIGRATION.md",
@@ -161,13 +161,13 @@
     },
     {
       "path": "options.json",
-      "sha256": "efc09ebb5b10fa691357c89a1ce71fc2f8199400911cfe49cd48bfe124bada6c",
-      "size_bytes": 8135
+      "sha256": "42b3c1219834861bdf415e3d6d408b3cf7e6dabe632e05733b2a6ebbc45f5c50",
+      "size_bytes": 8386
     },
     {
       "path": "plan.md",
-      "sha256": "40f6e028724fa8b58fe95962f5a1713f2e1023c898a428ab549854decad3dc08",
-      "size_bytes": 343
+      "sha256": "462faf5e435d4b59f293afa536a6fca5bf73438b2bdbcf96321fe9feae125739",
+      "size_bytes": 336
     },
     {
       "path": "raw/availability/2026-11-30T105333Z-citrus-q7-white.html",
@@ -246,28 +246,28 @@
     },
     {
       "path": "reviews/C-030.json",
-      "sha256": "79c695e365add5c06ec5356f45765bf75d747813f1e79a3e80de1e3024f70dd2",
-      "size_bytes": 6342
+      "sha256": "a82d5c9bde1895f46e5b49b4fda61ba82e9e4d223f7d41f4c229cb58fad7462c",
+      "size_bytes": 6443
     },
     {
       "path": "reviews/C-031.json",
-      "sha256": "54b651c0bf4e779de8d4c57fc4c18a9be5ab35b0a0d147d3e7272a4842299bea",
-      "size_bytes": 6501
+      "sha256": "ac4b3c27bbcb1004587abdf9d10dcbbf8a34ea6e36c83ebc5b97d018ce717f5e",
+      "size_bytes": 6599
     },
     {
       "path": "reviews/C-032.json",
-      "sha256": "22b92c80f0ae7814c4eee5bba783c2a51fca12c823d8ba4b4c28da1151308192",
-      "size_bytes": 6691
+      "sha256": "41cb4922235f8ab41f401c88a3af32c6ff6f33521261c19d6140980715e7d8ec",
+      "size_bytes": 6797
     },
     {
       "path": "reviews/C-033.json",
-      "sha256": "ab89d8819cbf8d639cd9a78df63a603edec63f4167ce79e24499d2f3bce636fd",
-      "size_bytes": 6314
+      "sha256": "4a4caff79d373e37061f2c516d40f6bf6047a16f62a35e09be8bc6210ad58ad2",
+      "size_bytes": 6415
     },
     {
       "path": "reviews/DECISION.json",
-      "sha256": "902192397ab966bb5ad649f862b3fd781e4b44237d92cafe9c592da61519544a",
-      "size_bytes": 11651
+      "sha256": "d1ce30d7cc4a9ff1eeab45ca9e2294d299564cce83a443346850938e8e637d01",
+      "size_bytes": 11791
     },
     {
       "path": "reviews/INTEGRATION.md",
@@ -281,23 +281,23 @@
     },
     {
       "path": "reviews/README.md",
-      "sha256": "e1433e8661a0bb0be8fbf2f12ae8defba9b54625c1f1969108545a2b89f1e315",
-      "size_bytes": 14492
+      "sha256": "104f3500d147e6bea52fae8cddbeb497e778697e9ac741d75ddc7017618c5e56",
+      "size_bytes": 14408
     },
     {
       "path": "sources.jsonl",
-      "sha256": "9767c50ca321e4209a96724a9d1eb44ca5d76c0dcb4887557aa51b1b408bc36b",
-      "size_bytes": 6275
+      "sha256": "8f8fdf04556a752e362e4bd94bfbe2602a77e39360338b9cc24ca8516b0e56aa",
+      "size_bytes": 6525
     },
     {
       "path": "tool-preflight.json",
-      "sha256": "955b7daf9f6924ea98b4b4718aaf2df27d5e5d28965f5c4928c81014616b52cf",
-      "size_bytes": 2442
+      "sha256": "ada6cfb85b8c4375a4502632b870391aa11b538277801f0771aff6f5346f4118",
+      "size_bytes": 2501
     },
     {
       "path": "unknowns.jsonl",
-      "sha256": "6a26654fff05c0693b72b745da597a61457e7b45b5e68456beb84cc2061d815f",
-      "size_bytes": 1294
+      "sha256": "cd8fef202320de1c4214ee81048499480d54d7efdab75566198b0e170cedf7a0",
+      "size_bytes": 1299
     }
   ],
   "migration": {

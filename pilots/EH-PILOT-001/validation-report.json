@@ -16,8 +16,6 @@
     "options": 4
   },
   "errors": [
-    "sources.S-001.artifact_sha256 does not match artifact",
-    "sources.S-002.artifact_sha256 does not match artifact",
     "options.O-001.tco_components[1].kind is required",
     "options.O-001.tco_components[2].kind is required",
     "options.O-001.tco_components[2].period must be once or per_year",
@@ -56,10 +54,7 @@
     "decision.status PRELIMINARY requires chosen_option_id=null",
     "decision.status PRELIMINARY requires outcome=undecided",
     "decision.status PRELIMINARY requires no_action_reason=preliminary",
-    "decision.outcome must match the chosen option class",
-    "manifest.artifacts hash mismatch: brief.json",
-    "manifest.artifacts hash mismatch: raw/web/S-001.html",
-    "manifest.artifacts hash mismatch: raw/web/S-002.html"
+    "decision.outcome must match the chosen option class"
   ],
   "warnings": [],
   "partial_reasons": [

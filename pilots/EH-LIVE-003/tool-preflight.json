@@ -1,50 +1,50 @@
-{
-  "platform": "Windows 11, PowerShell 7, Python 3.13",
-  "checked_at": "2026-12-02T06:24:00Z",
-  "capabilities": [
-    {
-      "capability": "web_fetch",
-      "required": true,
-      "status": "AVAILABLE_VERIFIED",
-      "verification_method": "Direct GET of 21 public pages/documents; HTTP 200 for offers and technical documents.",
-      "observed_result": "21 sources captured; Cloud Mail timed out and YouTube transcript endpoint returned 404."
-    },
-    {
-      "capability": "python3",
-      "required": true,
-      "status": "AVAILABLE_VERIFIED",
-      "verification_method": "python --version; pypdf text extraction; arithmetic assertions.",
-      "observed_result": "Python available; PDF text extracted; BOM totals asserted to two decimals."
-    },
-    {
-      "capability": "sha256",
-      "required": true,
-      "status": "AVAILABLE_VERIFIED",
-      "verification_method": "hashlib.sha256 over every raw source and owner input.",
-      "observed_result": "Every source and input has a matching SHA-256 in the archive."
-    },
-    {
-      "capability": "local_filesystem",
-      "required": true,
-      "status": "AVAILABLE_VERIFIED",
-      "verification_method": "Read/write under the repository archive path.",
-      "observed_result": "Archive tree created; no writes outside the repository."
-    },
-    {
-      "capability": "youtube_transcript",
-      "required": false,
-      "status": "UNAVAILABLE",
-      "verification_method": "Timedtext endpoint attempted; returned HTTP 404.",
-      "observed_result": "No transcript; only public description and metadata were used.",
-      "fallback": "Creator description plus visible page metadata."
-    },
-    {
-      "capability": "cloud_mail_download",
-      "required": false,
-      "status": "UNAVAILABLE",
-      "verification_method": "Direct GET of the public share link; ConnectTimeout after 25 s.",
-      "observed_result": "Sketch not obtained.",
-      "fallback": "Recorded as U-001; no claim about sketch contents."
-    }
-  ]
-}
+{
+  "platform": "Windows 11, PowerShell 7, Python 3.13",
+  "checked_at": "2026-12-02T06:24:00Z",
+  "capabilities": [
+    {
+      "capability": "web_fetch",
+      "required": true,
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "Direct GET of 21 public pages/documents; HTTP 200 for offers and technical documents.",
+      "observed_result": "21 sources captured; Cloud Mail timed out and YouTube transcript endpoint returned 404."
+    },
+    {
+      "capability": "python3",
+      "required": true,
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "python --version; pypdf text extraction; arithmetic assertions.",
+      "observed_result": "Python available; PDF text extracted; BOM totals asserted to two decimals."
+    },
+    {
+      "capability": "sha256",
+      "required": true,
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "hashlib.sha256 over every raw source and owner input.",
+      "observed_result": "Every source and input has a matching SHA-256 in the archive."
+    },
+    {
+      "capability": "local_filesystem",
+      "required": true,
+      "status": "AVAILABLE_VERIFIED",
+      "verification_method": "Read/write under the repository archive path.",
+      "observed_result": "Archive tree created; no writes outside the repository."
+    },
+    {
+      "capability": "youtube_transcript",
+      "required": false,
+      "status": "UNAVAILABLE",
+      "verification_method": "Timedtext endpoint attempted; returned HTTP 404.",
+      "observed_result": "No transcript; only public description and metadata were used.",
+      "fallback": "Creator description plus visible page metadata."
+    },
+    {
+      "capability": "cloud_mail_download",
+      "required": false,
+      "status": "UNAVAILABLE",
+      "verification_method": "Direct GET of the public share link; ConnectTimeout after 25 s.",
+      "observed_result": "Sketch not obtained.",
+      "fallback": "Recorded as U-001; no claim about sketch contents."
+    }
+  ]
+}

@@ -1,861 +1,861 @@
-{
-  "schema_version": "2.1",
-  "research_id": "EH-LIVE-003",
-  "currency": "UAH",
-  "comparison_basis": "Same 2026-12-02 Ukrainian offers; bench option stops at a working breadboard player, full option adds mains PSU and a printed case. No labour, tools or test equipment is priced.",
-  "options": [
-    {
-      "option_id": "O-001",
-      "class": "build",
-      "status": "shortlisted",
-      "label": "Bench prototype on USB power (recommended first spend)",
-      "summary": "Buy the 11 electronic lines, assemble on the bench and run from a USB supply. No enclosure, mains wiring or finished-case work. This is the smallest purchase that can prove the concept and expose display/audio/firmware problems before spending on a case.",
-      "key_claim_ids": [
-        "C-001",
-        "C-002",
-        "C-003",
-        "C-004",
-        "C-005",
-        "C-006",
-        "C-007",
-        "C-008",
-        "C-009",
-        "C-010",
-        "C-011",
-        "C-029",
-        "C-032"
-      ],
-      "unknown_ids": [
-        "U-001",
-        "U-004",
-        "U-008",
-        "U-009",
-        "U-011"
-      ],
-      "cost_model": {
-        "currency": "UAH",
-        "tco_components": [
-          {
-            "name": "Electronic BOM at captured unit prices",
-            "kind": "purchase",
-            "period": "once",
-            "amount": 3393.36,
-            "basis": "11 lines, two speakers and five buttons; captured 2026-12-02."
-          },
-          {
-            "name": "Delivery allowance",
-            "kind": "shipping",
-            "period": "once",
-            "amount": 200.0,
-            "basis": "Planning allowance; no cart/delivery quote."
-          }
-        ],
-        "price_uah": 3393.36,
-        "upfront_action_cost": 3593.36,
-        "tco_1y": 3593.36,
-        "tco_3y": 3593.36,
-        "tco_completeness": "complete",
-        "tco_basis": "One-off bench purchase; no recurring cost, labour, tools or enclosure.",
-        "tco_assumptions": [
-          "Prices are page observations, not reservations.",
-          "One delivery basket at a 200 UAH allowance.",
-          "No soldering iron, multimeter, wire, headers or lab power supply is priced."
-        ],
-        "procurement_items": [
-          {
-            "item_id": "I-001",
-            "name": "ESP32-S3-N16R8 board, 16 MB flash / 8 MB PSRAM, 2x USB-C",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "Принтек (Prom.ua)",
-            "offer_locator": "https://prom.ua/m-1813008069228977722-esp32-n16r8-plata.html",
-            "notes": "Third-party board; schematic not verified.",
-            "mandatory": true,
-            "source_ids": [
-              "S-003"
-            ],
-            "price_claim_ids": [
-              "C-001"
-            ],
-            "availability_claim_ids": [
-              "C-001"
-            ],
-            "unit_price_uah": 418.46,
-            "line_total_uah": 418.46,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-002",
-            "name": "3.5-inch 480x320 SPI TFT, ILI9488, touch",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/displej-3-5-320x480-spi-tft-lcd-touch-ili9488.html",
-            "notes": "Substitute for the video's ST7796; listing has a 2.8-inch text error.",
-            "mandatory": true,
-            "source_ids": [
-              "S-004"
-            ],
-            "price_claim_ids": [
-              "C-002"
-            ],
-            "availability_claim_ids": [
-              "C-002"
-            ],
-            "unit_price_uah": 756.4,
-            "line_total_uah": 756.4,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-003",
-            "name": "2.0-inch 240x320 SPI TFT, ST7789VW",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/displej-2-0--240x320-tft-lcd--st7789vw.html",
-            "notes": "Substitute for the 1.9-inch 320x170 panel; layout port needed.",
-            "mandatory": true,
-            "source_ids": [
-              "S-005"
-            ],
-            "price_claim_ids": [
-              "C-003"
-            ],
-            "availability_claim_ids": [
-              "C-003"
-            ],
-            "unit_price_uah": 296.8,
-            "line_total_uah": 296.8,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-004",
-            "name": "0.96-inch 128x64 OLED, SSD1306, I2C",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/displej-oled-128x64-0-96-i2c-blue.html",
-            "notes": "Blue OLED; exact color not critical.",
-            "mandatory": true,
-            "source_ids": [
-              "S-006"
-            ],
-            "price_claim_ids": [
-              "C-004"
-            ],
-            "availability_claim_ids": [
-              "C-004"
-            ],
-            "unit_price_uah": 107.6,
-            "line_total_uah": 107.6,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-005",
-            "name": "PCM5102 I2S DAC module",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "Arduino.ua",
-            "offer_locator": "https://arduino.ua/prod2569-pcm5102",
-            "notes": "Line-level output; module configuration not tested.",
-            "mandatory": true,
-            "source_ids": [
-              "S-007"
-            ],
-            "price_claim_ids": [
-              "C-005"
-            ],
-            "availability_claim_ids": [
-              "C-005"
-            ],
-            "unit_price_uah": 129.0,
-            "line_total_uah": 129.0,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-006",
-            "name": "microSD card-reader module, 74LVC125",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/modul-card-reader-microsd.html",
-            "notes": "3.3-5 V; cards up to 32 GB.",
-            "mandatory": true,
-            "source_ids": [
-              "S-010"
-            ],
-            "price_claim_ids": [
-              "C-006"
-            ],
-            "availability_claim_ids": [
-              "C-006"
-            ],
-            "unit_price_uah": 35.2,
-            "line_total_uah": 35.2,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-007",
-            "name": "SanDisk Ultra Light 32 GB microSDHC",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "Arduino.ua",
-            "offer_locator": "https://arduino.ua/prod8502-sandisk-ultra-light-microsdhc-32gb-uhs-i-sdsqunr-032g-gn3ma",
-            "notes": "Single-unit price; 32 GB matches module limit.",
-            "mandatory": true,
-            "source_ids": [
-              "S-011"
-            ],
-            "price_claim_ids": [
-              "C-007"
-            ],
-            "availability_claim_ids": [
-              "C-007"
-            ],
-            "unit_price_uah": 1019.0,
-            "line_total_uah": 1019.0,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-008",
-            "name": "PAM8403 2x3 W amplifier module",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/audio-usilitel-pam8403.html",
-            "notes": "Required after the line-level DAC.",
-            "mandatory": true,
-            "source_ids": [
-              "S-012"
-            ],
-            "price_claim_ids": [
-              "C-008"
-            ],
-            "availability_claim_ids": [
-              "C-008"
-            ],
-            "unit_price_uah": 38.8,
-            "line_total_uah": 38.8,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-009",
-            "name": "8-ohm 5 W speaker",
-            "quantity": 2,
-            "unit": "pc",
-            "seller": "Arduino.ua",
-            "offer_locator": "https://arduino.ua/prod2761-8-5w-speaker",
-            "notes": "Two units for stereo; price is per speaker.",
-            "mandatory": true,
-            "source_ids": [
-              "S-013"
-            ],
-            "price_claim_ids": [
-              "C-009"
-            ],
-            "availability_claim_ids": [
-              "C-009"
-            ],
-            "unit_price_uah": 279.0,
-            "line_total_uah": 558.0,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-010",
-            "name": "6x6x11 mm tactile button",
-            "quantity": 5,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/knopka-taktovaja-6x6x11-mm.html",
-            "notes": "PLAY/PREV/NEXT/VOL-/VOL+.",
-            "mandatory": true,
-            "source_ids": [
-              "S-014"
-            ],
-            "price_claim_ids": [
-              "C-010"
-            ],
-            "availability_claim_ids": [
-              "C-010"
-            ],
-            "unit_price_uah": 1.6,
-            "line_total_uah": 8.0,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-011",
-            "name": "Dupont jumper set, 10 cm",
-            "quantity": 1,
-            "unit": "set",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/nabor-peremichek-dupont-10-sm--40-shtuk.html",
-            "notes": "Quantity text ambiguous; may need a second set.",
-            "mandatory": true,
-            "source_ids": [
-              "S-015"
-            ],
-            "price_claim_ids": [
-              "C-011"
-            ],
-            "availability_claim_ids": [
-              "C-011"
-            ],
-            "unit_price_uah": 26.1,
-            "line_total_uah": 26.1,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          }
-        ],
-        "procurement_completeness": "complete",
-        "unknown_cost_ids": []
-      },
-      "purchase_readiness": {
-        "availability": "in_stock",
-        "availability_checked_at": "2026-12-02T06:28:40Z",
-        "availability_freshness": "current",
-        "availability_claim_ids": [
-          "C-001",
-          "C-002",
-          "C-003",
-          "C-004",
-          "C-005",
-          "C-006",
-          "C-007",
-          "C-008",
-          "C-009",
-          "C-010",
-          "C-011"
-        ],
-        "mandatory_requirements": "pass",
-        "mandatory_requirement_claim_ids": [
-          "C-001",
-          "C-002",
-          "C-003",
-          "C-004",
-          "C-005",
-          "C-006",
-          "C-007",
-          "C-008",
-          "C-009",
-          "C-010",
-          "C-011",
-          "C-029"
-        ],
-        "purchase_ready": true,
-        "rationale": "Every mandatory bench line is in stock at a captured price on 2026-12-02. Purchase readiness here means the electronics can be ordered; it does not mean the sketch is known to compile on the substituted displays."
-      }
-    },
-    {
-      "option_id": "O-002",
-      "class": "build",
-      "status": "shortlisted",
-      "label": "Finished desktop build with mains PSU and printed case",
-      "summary": "Add the 5 V PSU, panel USB-C socket, switch, finishings and a custom printed case to the bench BOM. Known items total 3882.28 UAH; with finishings and delivery allowances the known lower bound is 4332.28 UAH. The case has no model or quote, so this option is not purchase-ready.",
-      "key_claim_ids": [
-        "C-012",
-        "C-013",
-        "C-014",
-        "C-026",
-        "C-030",
-        "C-031",
-        "C-032",
-        "C-038",
-        "C-039"
-      ],
-      "unknown_ids": [
-        "U-001",
-        "U-003",
-        "U-004",
-        "U-005",
-        "U-006",
-        "U-007",
-        "U-009"
-      ],
-      "cost_model": {
-        "currency": "UAH",
-        "tco_components": [
-          {
-            "name": "Known electronic and mains parts",
-            "kind": "purchase",
-            "period": "once",
-            "amount": 3882.28,
-            "basis": "14 priced lines at captured prices."
-          },
-          {
-            "name": "Finishings allowance (headers, standoffs, screws, wire, fuse holder)",
-            "kind": "consumables",
-            "period": "once",
-            "amount": 200.0,
-            "basis": "Unquoted planning allowance."
-          },
-          {
-            "name": "Delivery allowance",
-            "kind": "shipping",
-            "period": "once",
-            "amount": 250.0,
-            "basis": "Unquoted planning allowance for two baskets."
-          },
-          {
-            "name": "Custom 3D case: design and print",
-            "kind": "service",
-            "period": "once",
-            "unknown_id": "U-005",
-            "amount": null,
-            "basis": "No STL, mass estimate or Ukrainian quote."
-          }
-        ],
-        "price_uah": 3882.28,
-        "upfront_action_cost": 4332.28,
-        "tco_1y": 4332.28,
-        "tco_3y": 4332.28,
-        "tco_completeness": "lower_bound",
-        "tco_basis": "Known lower bound only; the case is explicitly unpriced and no labour/tools are included.",
-        "tco_assumptions": [
-          "Case print is excluded from the numeric total.",
-          "Finishings and delivery are allowances, not quotes.",
-          "Mains safety work and tools are not priced."
-        ],
-        "procurement_items": [
-          {
-            "item_id": "I-001",
-            "name": "ESP32-S3-N16R8 board, 16 MB flash / 8 MB PSRAM, 2x USB-C",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "Принтек (Prom.ua)",
-            "offer_locator": "https://prom.ua/m-1813008069228977722-esp32-n16r8-plata.html",
-            "notes": "Third-party board; schematic not verified.",
-            "mandatory": true,
-            "source_ids": [
-              "S-003"
-            ],
-            "price_claim_ids": [
-              "C-001"
-            ],
-            "availability_claim_ids": [
-              "C-001"
-            ],
-            "unit_price_uah": 418.46,
-            "line_total_uah": 418.46,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-002",
-            "name": "3.5-inch 480x320 SPI TFT, ILI9488, touch",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/displej-3-5-320x480-spi-tft-lcd-touch-ili9488.html",
-            "notes": "Substitute for the video's ST7796; listing has a 2.8-inch text error.",
-            "mandatory": true,
-            "source_ids": [
-              "S-004"
-            ],
-            "price_claim_ids": [
-              "C-002"
-            ],
-            "availability_claim_ids": [
-              "C-002"
-            ],
-            "unit_price_uah": 756.4,
-            "line_total_uah": 756.4,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-003",
-            "name": "2.0-inch 240x320 SPI TFT, ST7789VW",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/displej-2-0--240x320-tft-lcd--st7789vw.html",
-            "notes": "Substitute for the 1.9-inch 320x170 panel; layout port needed.",
-            "mandatory": true,
-            "source_ids": [
-              "S-005"
-            ],
-            "price_claim_ids": [
-              "C-003"
-            ],
-            "availability_claim_ids": [
-              "C-003"
-            ],
-            "unit_price_uah": 296.8,
-            "line_total_uah": 296.8,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-004",
-            "name": "0.96-inch 128x64 OLED, SSD1306, I2C",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/displej-oled-128x64-0-96-i2c-blue.html",
-            "notes": "Blue OLED; exact color not critical.",
-            "mandatory": true,
-            "source_ids": [
-              "S-006"
-            ],
-            "price_claim_ids": [
-              "C-004"
-            ],
-            "availability_claim_ids": [
-              "C-004"
-            ],
-            "unit_price_uah": 107.6,
-            "line_total_uah": 107.6,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-005",
-            "name": "PCM5102 I2S DAC module",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "Arduino.ua",
-            "offer_locator": "https://arduino.ua/prod2569-pcm5102",
-            "notes": "Line-level output; module configuration not tested.",
-            "mandatory": true,
-            "source_ids": [
-              "S-007"
-            ],
-            "price_claim_ids": [
-              "C-005"
-            ],
-            "availability_claim_ids": [
-              "C-005"
-            ],
-            "unit_price_uah": 129.0,
-            "line_total_uah": 129.0,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-006",
-            "name": "microSD card-reader module, 74LVC125",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/modul-card-reader-microsd.html",
-            "notes": "3.3-5 V; cards up to 32 GB.",
-            "mandatory": true,
-            "source_ids": [
-              "S-010"
-            ],
-            "price_claim_ids": [
-              "C-006"
-            ],
-            "availability_claim_ids": [
-              "C-006"
-            ],
-            "unit_price_uah": 35.2,
-            "line_total_uah": 35.2,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-007",
-            "name": "SanDisk Ultra Light 32 GB microSDHC",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "Arduino.ua",
-            "offer_locator": "https://arduino.ua/prod8502-sandisk-ultra-light-microsdhc-32gb-uhs-i-sdsqunr-032g-gn3ma",
-            "notes": "Single-unit price; 32 GB matches module limit.",
-            "mandatory": true,
-            "source_ids": [
-              "S-011"
-            ],
-            "price_claim_ids": [
-              "C-007"
-            ],
-            "availability_claim_ids": [
-              "C-007"
-            ],
-            "unit_price_uah": 1019.0,
-            "line_total_uah": 1019.0,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-008",
-            "name": "PAM8403 2x3 W amplifier module",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/audio-usilitel-pam8403.html",
-            "notes": "Required after the line-level DAC.",
-            "mandatory": true,
-            "source_ids": [
-              "S-012"
-            ],
-            "price_claim_ids": [
-              "C-008"
-            ],
-            "availability_claim_ids": [
-              "C-008"
-            ],
-            "unit_price_uah": 38.8,
-            "line_total_uah": 38.8,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-009",
-            "name": "8-ohm 5 W speaker",
-            "quantity": 2,
-            "unit": "pc",
-            "seller": "Arduino.ua",
-            "offer_locator": "https://arduino.ua/prod2761-8-5w-speaker",
-            "notes": "Two units for stereo; price is per speaker.",
-            "mandatory": true,
-            "source_ids": [
-              "S-013"
-            ],
-            "price_claim_ids": [
-              "C-009"
-            ],
-            "availability_claim_ids": [
-              "C-009"
-            ],
-            "unit_price_uah": 279.0,
-            "line_total_uah": 558.0,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-010",
-            "name": "6x6x11 mm tactile button",
-            "quantity": 5,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/knopka-taktovaja-6x6x11-mm.html",
-            "notes": "PLAY/PREV/NEXT/VOL-/VOL+.",
-            "mandatory": true,
-            "source_ids": [
-              "S-014"
-            ],
-            "price_claim_ids": [
-              "C-010"
-            ],
-            "availability_claim_ids": [
-              "C-010"
-            ],
-            "unit_price_uah": 1.6,
-            "line_total_uah": 8.0,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-011",
-            "name": "Dupont jumper set, 10 cm",
-            "quantity": 1,
-            "unit": "set",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/nabor-peremichek-dupont-10-sm--40-shtuk.html",
-            "notes": "Quantity text ambiguous; may need a second set.",
-            "mandatory": true,
-            "source_ids": [
-              "S-015"
-            ],
-            "price_claim_ids": [
-              "C-011"
-            ],
-            "availability_claim_ids": [
-              "C-011"
-            ],
-            "unit_price_uah": 26.1,
-            "line_total_uah": 26.1,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-012",
-            "name": "Sunny 5 V 2.1 A Type-C power supply",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "Arduino.ua",
-            "offer_locator": "https://arduino.ua/prod3604-blok-pitaniya-sunny-5v-2-1a-type-c",
-            "notes": "Mains PSU; safety integration is owner/qualified work.",
-            "mandatory": true,
-            "source_ids": [
-              "S-018"
-            ],
-            "price_claim_ids": [
-              "C-012"
-            ],
-            "availability_claim_ids": [
-              "C-012"
-            ],
-            "unit_price_uah": 461.0,
-            "line_total_uah": 461.0,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-013",
-            "name": "Panel-mount USB-C power socket",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/razem-usb-type-c-gnezdo-na-panel-4-kontakta.html",
-            "notes": "Power-only, four contacts.",
-            "mandatory": true,
-            "source_ids": [
-              "S-019"
-            ],
-            "price_claim_ids": [
-              "C-013"
-            ],
-            "availability_claim_ids": [
-              "C-013"
-            ],
-            "unit_price_uah": 18.12,
-            "line_total_uah": 18.12,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-014",
-            "name": "KCD1-101 rocker switch",
-            "quantity": 1,
-            "unit": "pc",
-            "seller": "1wire.com.ua",
-            "offer_locator": "https://1wire.com.ua/perekljuchatel-roker-kcd1-101.html",
-            "notes": "Rating not captured; verify before mains use.",
-            "mandatory": true,
-            "source_ids": [
-              "S-020"
-            ],
-            "price_claim_ids": [
-              "C-014"
-            ],
-            "availability_claim_ids": [
-              "C-014"
-            ],
-            "unit_price_uah": 9.8,
-            "line_total_uah": 9.8,
-            "availability": "in_stock",
-            "availability_freshness": "current",
-            "availability_checked_at": "2026-12-02T06:28:40Z"
-          },
-          {
-            "item_id": "I-015",
-            "name": "Custom 3D-printed case, design and print",
-            "quantity": 1,
-            "unit": "set",
-            "seller": "3D-print service (not selected)",
-            "offer_locator": "No STL, mass estimate or quote yet",
-            "notes": "Unpriced until a model and quote exist.",
-            "mandatory": true,
-            "source_ids": [],
-            "price_claim_ids": [],
-            "availability_claim_ids": [],
-            "unit_price_uah": null,
-            "line_total_uah": null,
-            "unknown_id": "U-005",
-            "availability": "unknown",
-            "availability_freshness": "unknown",
-            "availability_checked_at": null
-          }
-        ],
-        "procurement_completeness": "lower_bound",
-        "unknown_cost_ids": [
-          "U-005"
-        ]
-      },
-      "purchase_readiness": {
-        "availability": "unknown",
-        "availability_checked_at": null,
-        "availability_freshness": "unknown",
-        "availability_claim_ids": [],
-        "mandatory_requirements": "fail",
-        "mandatory_requirement_claim_ids": [
-          "C-031"
-        ],
-        "purchase_ready": false,
-        "rationale": "All priced electronic lines are in stock, but the mandatory case is an unpriced unknown (U-005) and the mains integration is unverified (U-007). The option cannot be called purchase-ready."
-      }
-    },
-    {
-      "option_id": "O-003",
-      "class": "do_nothing",
-      "status": "shortlisted",
-      "label": "Do nothing / keep the current setup",
-      "summary": "Spend nothing and keep using whatever player the owner already has. This avoids the build risk but delivers no new device; the cost of waiting is owner time and delayed use, which is not priced.",
-      "key_claim_ids": [
-        "C-015"
-      ],
-      "unknown_ids": [
-        "U-010"
-      ],
-      "cost_model": {
-        "currency": "UAH",
-        "tco_components": [
-          {
-            "name": "No purchase",
-            "kind": "purchase",
-            "period": "once",
-            "amount": 0,
-            "basis": "The do-nothing option buys no hardware; the zero purchase component is required by the schema and is not a cost estimate."
-          },
-          {
-            "name": "Owner time and delayed use",
-            "kind": "opportunity",
-            "period": "once",
-            "unknown_id": "U-010",
-            "amount": null,
-            "basis": "Not monetised; depends on the owner's alternatives."
-          }
-        ],
-        "price_uah": 0,
-        "upfront_action_cost": 0,
-        "tco_1y": null,
-        "tco_3y": null,
-        "tco_completeness": "unknown",
-        "tco_basis": "No purchase; the cost is opportunity/time, not money.",
-        "tco_assumptions": [
-          "No device is delivered.",
-          "Owner time is not priced."
-        ],
-        "unknown_cost_ids": [
-          "U-010"
-        ]
-      }
-    }
-  ]
-}
+{
+  "schema_version": "2.1",
+  "research_id": "EH-LIVE-003",
+  "currency": "UAH",
+  "comparison_basis": "Same 2026-12-02 Ukrainian offers; bench option stops at a working breadboard player, full option adds mains PSU and a printed case. No labour, tools or test equipment is priced.",
+  "options": [
+    {
+      "option_id": "O-001",
+      "class": "build",
+      "status": "shortlisted",
+      "label": "Bench prototype on USB power (recommended first spend)",
+      "summary": "Buy the 11 electronic lines, assemble on the bench and run from a USB supply. No enclosure, mains wiring or finished-case work. This is the smallest purchase that can prove the concept and expose display/audio/firmware problems before spending on a case.",
+      "key_claim_ids": [
+        "C-001",
+        "C-002",
+        "C-003",
+        "C-004",
+        "C-005",
+        "C-006",
+        "C-007",
+        "C-008",
+        "C-009",
+        "C-010",
+        "C-011",
+        "C-029",
+        "C-032"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-004",
+        "U-008",
+        "U-009",
+        "U-011"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "tco_components": [
+          {
+            "name": "Electronic BOM at captured unit prices",
+            "kind": "purchase",
+            "period": "once",
+            "amount": 3393.36,
+            "basis": "11 lines, two speakers and five buttons; captured 2026-12-02."
+          },
+          {
+            "name": "Delivery allowance",
+            "kind": "shipping",
+            "period": "once",
+            "amount": 200.0,
+            "basis": "Planning allowance; no cart/delivery quote."
+          }
+        ],
+        "price_uah": 3393.36,
+        "upfront_action_cost": 3593.36,
+        "tco_1y": 3593.36,
+        "tco_3y": 3593.36,
+        "tco_completeness": "complete",
+        "tco_basis": "One-off bench purchase; no recurring cost, labour, tools or enclosure.",
+        "tco_assumptions": [
+          "Prices are page observations, not reservations.",
+          "One delivery basket at a 200 UAH allowance.",
+          "No soldering iron, multimeter, wire, headers or lab power supply is priced."
+        ],
+        "procurement_items": [
+          {
+            "item_id": "I-001",
+            "name": "ESP32-S3-N16R8 board, 16 MB flash / 8 MB PSRAM, 2x USB-C",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "Принтек (Prom.ua)",
+            "offer_locator": "https://prom.ua/m-1813008069228977722-esp32-n16r8-plata.html",
+            "notes": "Third-party board; schematic not verified.",
+            "mandatory": true,
+            "source_ids": [
+              "S-003"
+            ],
+            "price_claim_ids": [
+              "C-001"
+            ],
+            "availability_claim_ids": [
+              "C-001"
+            ],
+            "unit_price_uah": 418.46,
+            "line_total_uah": 418.46,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-002",
+            "name": "3.5-inch 480x320 SPI TFT, ILI9488, touch",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/displej-3-5-320x480-spi-tft-lcd-touch-ili9488.html",
+            "notes": "Substitute for the video's ST7796; listing has a 2.8-inch text error.",
+            "mandatory": true,
+            "source_ids": [
+              "S-004"
+            ],
+            "price_claim_ids": [
+              "C-002"
+            ],
+            "availability_claim_ids": [
+              "C-002"
+            ],
+            "unit_price_uah": 756.4,
+            "line_total_uah": 756.4,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-003",
+            "name": "2.0-inch 240x320 SPI TFT, ST7789VW",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/displej-2-0--240x320-tft-lcd--st7789vw.html",
+            "notes": "Substitute for the 1.9-inch 320x170 panel; layout port needed.",
+            "mandatory": true,
+            "source_ids": [
+              "S-005"
+            ],
+            "price_claim_ids": [
+              "C-003"
+            ],
+            "availability_claim_ids": [
+              "C-003"
+            ],
+            "unit_price_uah": 296.8,
+            "line_total_uah": 296.8,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-004",
+            "name": "0.96-inch 128x64 OLED, SSD1306, I2C",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/displej-oled-128x64-0-96-i2c-blue.html",
+            "notes": "Blue OLED; exact color not critical.",
+            "mandatory": true,
+            "source_ids": [
+              "S-006"
+            ],
+            "price_claim_ids": [
+              "C-004"
+            ],
+            "availability_claim_ids": [
+              "C-004"
+            ],
+            "unit_price_uah": 107.6,
+            "line_total_uah": 107.6,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-005",
+            "name": "PCM5102 I2S DAC module",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "Arduino.ua",
+            "offer_locator": "https://arduino.ua/prod2569-pcm5102",
+            "notes": "Line-level output; module configuration not tested.",
+            "mandatory": true,
+            "source_ids": [
+              "S-007"
+            ],
+            "price_claim_ids": [
+              "C-005"
+            ],
+            "availability_claim_ids": [
+              "C-005"
+            ],
+            "unit_price_uah": 129.0,
+            "line_total_uah": 129.0,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-006",
+            "name": "microSD card-reader module, 74LVC125",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/modul-card-reader-microsd.html",
+            "notes": "3.3-5 V; cards up to 32 GB.",
+            "mandatory": true,
+            "source_ids": [
+              "S-010"
+            ],
+            "price_claim_ids": [
+              "C-006"
+            ],
+            "availability_claim_ids": [
+              "C-006"
+            ],
+            "unit_price_uah": 35.2,
+            "line_total_uah": 35.2,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-007",
+            "name": "SanDisk Ultra Light 32 GB microSDHC",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "Arduino.ua",
+            "offer_locator": "https://arduino.ua/prod8502-sandisk-ultra-light-microsdhc-32gb-uhs-i-sdsqunr-032g-gn3ma",
+            "notes": "Single-unit price; 32 GB matches module limit.",
+            "mandatory": true,
+            "source_ids": [
+              "S-011"
+            ],
+            "price_claim_ids": [
+              "C-007"
+            ],
+            "availability_claim_ids": [
+              "C-007"
+            ],
+            "unit_price_uah": 1019.0,
+            "line_total_uah": 1019.0,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-008",
+            "name": "PAM8403 2x3 W amplifier module",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/audio-usilitel-pam8403.html",
+            "notes": "Required after the line-level DAC.",
+            "mandatory": true,
+            "source_ids": [
+              "S-012"
+            ],
+            "price_claim_ids": [
+              "C-008"
+            ],
+            "availability_claim_ids": [
+              "C-008"
+            ],
+            "unit_price_uah": 38.8,
+            "line_total_uah": 38.8,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-009",
+            "name": "8-ohm 5 W speaker",
+            "quantity": 2,
+            "unit": "pc",
+            "seller": "Arduino.ua",
+            "offer_locator": "https://arduino.ua/prod2761-8-5w-speaker",
+            "notes": "Two units for stereo; price is per speaker.",
+            "mandatory": true,
+            "source_ids": [
+              "S-013"
+            ],
+            "price_claim_ids": [
+              "C-009"
+            ],
+            "availability_claim_ids": [
+              "C-009"
+            ],
+            "unit_price_uah": 279.0,
+            "line_total_uah": 558.0,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-010",
+            "name": "6x6x11 mm tactile button",
+            "quantity": 5,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/knopka-taktovaja-6x6x11-mm.html",
+            "notes": "PLAY/PREV/NEXT/VOL-/VOL+.",
+            "mandatory": true,
+            "source_ids": [
+              "S-014"
+            ],
+            "price_claim_ids": [
+              "C-010"
+            ],
+            "availability_claim_ids": [
+              "C-010"
+            ],
+            "unit_price_uah": 1.6,
+            "line_total_uah": 8.0,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-011",
+            "name": "Dupont jumper set, 10 cm",
+            "quantity": 1,
+            "unit": "set",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/nabor-peremichek-dupont-10-sm--40-shtuk.html",
+            "notes": "Quantity text ambiguous; may need a second set.",
+            "mandatory": true,
+            "source_ids": [
+              "S-015"
+            ],
+            "price_claim_ids": [
+              "C-011"
+            ],
+            "availability_claim_ids": [
+              "C-011"
+            ],
+            "unit_price_uah": 26.1,
+            "line_total_uah": 26.1,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          }
+        ],
+        "procurement_completeness": "complete",
+        "unknown_cost_ids": []
+      },
+      "purchase_readiness": {
+        "availability": "in_stock",
+        "availability_checked_at": "2026-12-02T06:28:40Z",
+        "availability_freshness": "current",
+        "availability_claim_ids": [
+          "C-001",
+          "C-002",
+          "C-003",
+          "C-004",
+          "C-005",
+          "C-006",
+          "C-007",
+          "C-008",
+          "C-009",
+          "C-010",
+          "C-011"
+        ],
+        "mandatory_requirements": "pass",
+        "mandatory_requirement_claim_ids": [
+          "C-001",
+          "C-002",
+          "C-003",
+          "C-004",
+          "C-005",
+          "C-006",
+          "C-007",
+          "C-008",
+          "C-009",
+          "C-010",
+          "C-011",
+          "C-029"
+        ],
+        "purchase_ready": true,
+        "rationale": "Every mandatory bench line is in stock at a captured price on 2026-12-02. Purchase readiness here means the electronics can be ordered; it does not mean the sketch is known to compile on the substituted displays."
+      }
+    },
+    {
+      "option_id": "O-002",
+      "class": "build",
+      "status": "shortlisted",
+      "label": "Finished desktop build with mains PSU and printed case",
+      "summary": "Add the 5 V PSU, panel USB-C socket, switch, finishings and a custom printed case to the bench BOM. Known items total 3882.28 UAH; with finishings and delivery allowances the known lower bound is 4332.28 UAH. The case has no model or quote, so this option is not purchase-ready.",
+      "key_claim_ids": [
+        "C-012",
+        "C-013",
+        "C-014",
+        "C-026",
+        "C-030",
+        "C-031",
+        "C-032",
+        "C-038",
+        "C-039"
+      ],
+      "unknown_ids": [
+        "U-001",
+        "U-003",
+        "U-004",
+        "U-005",
+        "U-006",
+        "U-007",
+        "U-009"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "tco_components": [
+          {
+            "name": "Known electronic and mains parts",
+            "kind": "purchase",
+            "period": "once",
+            "amount": 3882.28,
+            "basis": "14 priced lines at captured prices."
+          },
+          {
+            "name": "Finishings allowance (headers, standoffs, screws, wire, fuse holder)",
+            "kind": "consumables",
+            "period": "once",
+            "amount": 200.0,
+            "basis": "Unquoted planning allowance."
+          },
+          {
+            "name": "Delivery allowance",
+            "kind": "shipping",
+            "period": "once",
+            "amount": 250.0,
+            "basis": "Unquoted planning allowance for two baskets."
+          },
+          {
+            "name": "Custom 3D case: design and print",
+            "kind": "service",
+            "period": "once",
+            "unknown_id": "U-005",
+            "amount": null,
+            "basis": "No STL, mass estimate or Ukrainian quote."
+          }
+        ],
+        "price_uah": 3882.28,
+        "upfront_action_cost": 4332.28,
+        "tco_1y": 4332.28,
+        "tco_3y": 4332.28,
+        "tco_completeness": "lower_bound",
+        "tco_basis": "Known lower bound only; the case is explicitly unpriced and no labour/tools are included.",
+        "tco_assumptions": [
+          "Case print is excluded from the numeric total.",
+          "Finishings and delivery are allowances, not quotes.",
+          "Mains safety work and tools are not priced."
+        ],
+        "procurement_items": [
+          {
+            "item_id": "I-001",
+            "name": "ESP32-S3-N16R8 board, 16 MB flash / 8 MB PSRAM, 2x USB-C",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "Принтек (Prom.ua)",
+            "offer_locator": "https://prom.ua/m-1813008069228977722-esp32-n16r8-plata.html",
+            "notes": "Third-party board; schematic not verified.",
+            "mandatory": true,
+            "source_ids": [
+              "S-003"
+            ],
+            "price_claim_ids": [
+              "C-001"
+            ],
+            "availability_claim_ids": [
+              "C-001"
+            ],
+            "unit_price_uah": 418.46,
+            "line_total_uah": 418.46,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-002",
+            "name": "3.5-inch 480x320 SPI TFT, ILI9488, touch",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/displej-3-5-320x480-spi-tft-lcd-touch-ili9488.html",
+            "notes": "Substitute for the video's ST7796; listing has a 2.8-inch text error.",
+            "mandatory": true,
+            "source_ids": [
+              "S-004"
+            ],
+            "price_claim_ids": [
+              "C-002"
+            ],
+            "availability_claim_ids": [
+              "C-002"
+            ],
+            "unit_price_uah": 756.4,
+            "line_total_uah": 756.4,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-003",
+            "name": "2.0-inch 240x320 SPI TFT, ST7789VW",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/displej-2-0--240x320-tft-lcd--st7789vw.html",
+            "notes": "Substitute for the 1.9-inch 320x170 panel; layout port needed.",
+            "mandatory": true,
+            "source_ids": [
+              "S-005"
+            ],
+            "price_claim_ids": [
+              "C-003"
+            ],
+            "availability_claim_ids": [
+              "C-003"
+            ],
+            "unit_price_uah": 296.8,
+            "line_total_uah": 296.8,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-004",
+            "name": "0.96-inch 128x64 OLED, SSD1306, I2C",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/displej-oled-128x64-0-96-i2c-blue.html",
+            "notes": "Blue OLED; exact color not critical.",
+            "mandatory": true,
+            "source_ids": [
+              "S-006"
+            ],
+            "price_claim_ids": [
+              "C-004"
+            ],
+            "availability_claim_ids": [
+              "C-004"
+            ],
+            "unit_price_uah": 107.6,
+            "line_total_uah": 107.6,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-005",
+            "name": "PCM5102 I2S DAC module",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "Arduino.ua",
+            "offer_locator": "https://arduino.ua/prod2569-pcm5102",
+            "notes": "Line-level output; module configuration not tested.",
+            "mandatory": true,
+            "source_ids": [
+              "S-007"
+            ],
+            "price_claim_ids": [
+              "C-005"
+            ],
+            "availability_claim_ids": [
+              "C-005"
+            ],
+            "unit_price_uah": 129.0,
+            "line_total_uah": 129.0,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-006",
+            "name": "microSD card-reader module, 74LVC125",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/modul-card-reader-microsd.html",
+            "notes": "3.3-5 V; cards up to 32 GB.",
+            "mandatory": true,
+            "source_ids": [
+              "S-010"
+            ],
+            "price_claim_ids": [
+              "C-006"
+            ],
+            "availability_claim_ids": [
+              "C-006"
+            ],
+            "unit_price_uah": 35.2,
+            "line_total_uah": 35.2,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-007",
+            "name": "SanDisk Ultra Light 32 GB microSDHC",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "Arduino.ua",
+            "offer_locator": "https://arduino.ua/prod8502-sandisk-ultra-light-microsdhc-32gb-uhs-i-sdsqunr-032g-gn3ma",
+            "notes": "Single-unit price; 32 GB matches module limit.",
+            "mandatory": true,
+            "source_ids": [
+              "S-011"
+            ],
+            "price_claim_ids": [
+              "C-007"
+            ],
+            "availability_claim_ids": [
+              "C-007"
+            ],
+            "unit_price_uah": 1019.0,
+            "line_total_uah": 1019.0,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-008",
+            "name": "PAM8403 2x3 W amplifier module",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/audio-usilitel-pam8403.html",
+            "notes": "Required after the line-level DAC.",
+            "mandatory": true,
+            "source_ids": [
+              "S-012"
+            ],
+            "price_claim_ids": [
+              "C-008"
+            ],
+            "availability_claim_ids": [
+              "C-008"
+            ],
+            "unit_price_uah": 38.8,
+            "line_total_uah": 38.8,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-009",
+            "name": "8-ohm 5 W speaker",
+            "quantity": 2,
+            "unit": "pc",
+            "seller": "Arduino.ua",
+            "offer_locator": "https://arduino.ua/prod2761-8-5w-speaker",
+            "notes": "Two units for stereo; price is per speaker.",
+            "mandatory": true,
+            "source_ids": [
+              "S-013"
+            ],
+            "price_claim_ids": [
+              "C-009"
+            ],
+            "availability_claim_ids": [
+              "C-009"
+            ],
+            "unit_price_uah": 279.0,
+            "line_total_uah": 558.0,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-010",
+            "name": "6x6x11 mm tactile button",
+            "quantity": 5,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/knopka-taktovaja-6x6x11-mm.html",
+            "notes": "PLAY/PREV/NEXT/VOL-/VOL+.",
+            "mandatory": true,
+            "source_ids": [
+              "S-014"
+            ],
+            "price_claim_ids": [
+              "C-010"
+            ],
+            "availability_claim_ids": [
+              "C-010"
+            ],
+            "unit_price_uah": 1.6,
+            "line_total_uah": 8.0,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-011",
+            "name": "Dupont jumper set, 10 cm",
+            "quantity": 1,
+            "unit": "set",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/nabor-peremichek-dupont-10-sm--40-shtuk.html",
+            "notes": "Quantity text ambiguous; may need a second set.",
+            "mandatory": true,
+            "source_ids": [
+              "S-015"
+            ],
+            "price_claim_ids": [
+              "C-011"
+            ],
+            "availability_claim_ids": [
+              "C-011"
+            ],
+            "unit_price_uah": 26.1,
+            "line_total_uah": 26.1,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-012",
+            "name": "Sunny 5 V 2.1 A Type-C power supply",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "Arduino.ua",
+            "offer_locator": "https://arduino.ua/prod3604-blok-pitaniya-sunny-5v-2-1a-type-c",
+            "notes": "Mains PSU; safety integration is owner/qualified work.",
+            "mandatory": true,
+            "source_ids": [
+              "S-018"
+            ],
+            "price_claim_ids": [
+              "C-012"
+            ],
+            "availability_claim_ids": [
+              "C-012"
+            ],
+            "unit_price_uah": 461.0,
+            "line_total_uah": 461.0,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-013",
+            "name": "Panel-mount USB-C power socket",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/razem-usb-type-c-gnezdo-na-panel-4-kontakta.html",
+            "notes": "Power-only, four contacts.",
+            "mandatory": true,
+            "source_ids": [
+              "S-019"
+            ],
+            "price_claim_ids": [
+              "C-013"
+            ],
+            "availability_claim_ids": [
+              "C-013"
+            ],
+            "unit_price_uah": 18.12,
+            "line_total_uah": 18.12,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-014",
+            "name": "KCD1-101 rocker switch",
+            "quantity": 1,
+            "unit": "pc",
+            "seller": "1wire.com.ua",
+            "offer_locator": "https://1wire.com.ua/perekljuchatel-roker-kcd1-101.html",
+            "notes": "Rating not captured; verify before mains use.",
+            "mandatory": true,
+            "source_ids": [
+              "S-020"
+            ],
+            "price_claim_ids": [
+              "C-014"
+            ],
+            "availability_claim_ids": [
+              "C-014"
+            ],
+            "unit_price_uah": 9.8,
+            "line_total_uah": 9.8,
+            "availability": "in_stock",
+            "availability_freshness": "current",
+            "availability_checked_at": "2026-12-02T06:28:40Z"
+          },
+          {
+            "item_id": "I-015",
+            "name": "Custom 3D-printed case, design and print",
+            "quantity": 1,
+            "unit": "set",
+            "seller": "3D-print service (not selected)",
+            "offer_locator": "No STL, mass estimate or quote yet",
+            "notes": "Unpriced until a model and quote exist.",
+            "mandatory": true,
+            "source_ids": [],
+            "price_claim_ids": [],
+            "availability_claim_ids": [],
+            "unit_price_uah": null,
+            "line_total_uah": null,
+            "unknown_id": "U-005",
+            "availability": "unknown",
+            "availability_freshness": "unknown",
+            "availability_checked_at": null
+          }
+        ],
+        "procurement_completeness": "lower_bound",
+        "unknown_cost_ids": [
+          "U-005"
+        ]
+      },
+      "purchase_readiness": {
+        "availability": "unknown",
+        "availability_checked_at": null,
+        "availability_freshness": "unknown",
+        "availability_claim_ids": [],
+        "mandatory_requirements": "fail",
+        "mandatory_requirement_claim_ids": [
+          "C-031"
+        ],
+        "purchase_ready": false,
+        "rationale": "All priced electronic lines are in stock, but the mandatory case is an unpriced unknown (U-005) and the mains integration is unverified (U-007). The option cannot be called purchase-ready."
+      }
+    },
+    {
+      "option_id": "O-003",
+      "class": "do_nothing",
+      "status": "shortlisted",
+      "label": "Do nothing / keep the current setup",
+      "summary": "Spend nothing and keep using whatever player the owner already has. This avoids the build risk but delivers no new device; the cost of waiting is owner time and delayed use, which is not priced.",
+      "key_claim_ids": [
+        "C-015"
+      ],
+      "unknown_ids": [
+        "U-010"
+      ],
+      "cost_model": {
+        "currency": "UAH",
+        "tco_components": [
+          {
+            "name": "No purchase",
+            "kind": "purchase",
+            "period": "once",
+            "amount": 0,
+            "basis": "The do-nothing option buys no hardware; the zero purchase component is required by the schema and is not a cost estimate."
+          },
+          {
+            "name": "Owner time and delayed use",
+            "kind": "opportunity",
+            "period": "once",
+            "unknown_id": "U-010",
+            "amount": null,
+            "basis": "Not monetised; depends on the owner's alternatives."
+          }
+        ],
+        "price_uah": 0,
+        "upfront_action_cost": 0,
+        "tco_1y": null,
+        "tco_3y": null,
+        "tco_completeness": "unknown",
+        "tco_basis": "No purchase; the cost is opportunity/time, not money.",
+        "tco_assumptions": [
+          "No device is delivered.",
+          "Owner time is not priced."
+        ],
+        "unknown_cost_ids": [
+          "U-010"
+        ]
+      }
+    }
+  ]
+}

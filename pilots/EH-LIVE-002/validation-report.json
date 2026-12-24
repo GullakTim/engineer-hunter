@@ -4,8 +4,8 @@
   "schema_version": "2.1",
   "support_scope": "P2_ENGINEERING_ANALYSIS",
   "profile": "P2",
-  "final_gate": "BLOCKED",
-  "structural_status": "FAIL",
+  "final_gate": "PARTIAL",
+  "structural_status": "PASS",
   "decision_status": "PRELIMINARY",
   "action_gate": "blocked",
   "counts": {
@@ -15,9 +15,7 @@
     "unknowns": 9,
     "options": 0
   },
-  "errors": [
-    "manifest.artifacts hash mismatch: brief.json"
-  ],
+  "errors": [],
   "warnings": [
     "coverage.questions.Q-011: PASS without a linked claim is only evidence-level coverage"
   ],

@@ -1,311 +1,311 @@
-{
-  "schema_version": "2.1",
-  "research_id": "EH-LIVE-003",
-  "questions": [
-    {
-      "question_id": "Q-001",
-      "question": "What is the target device and what must the research deliver?",
-      "criterion": "Scope, owner constraints and success criteria are explicit.",
-      "bar": "A buildable BOM, staged plan, Ukrainian prices and honest limitations.",
-      "priority": "critical",
-      "status": "PASS",
-      "source_ids": [
-        "S-001"
-      ],
-      "evidence_ids": [
-        "E-001"
-      ],
-      "claim_ids": [
-        "C-015"
-      ]
-    },
-    {
-      "question_id": "Q-002",
-      "question": "What is the exact hardware and firmware architecture of the original build?",
-      "criterion": "Pin map, display controllers, audio path and firmware behavior are known.",
-      "bar": "At least the public pin map and a reviewed sketch.",
-      "priority": "critical",
-      "status": "PARTIAL",
-      "source_ids": [
-        "S-001",
-        "S-002"
-      ],
-      "evidence_ids": [
-        "E-001",
-        "E-028",
-        "E-030"
-      ],
-      "claim_ids": [
-        "C-015",
-        "C-016",
-        "C-040"
-      ]
-    },
-    {
-      "question_id": "Q-003",
-      "question": "Which Ukrainian offers cover the mandatory electronics?",
-      "criterion": "Every mandatory line has a seller, price and stock state.",
-      "bar": "Item-level offers captured on the same day.",
-      "priority": "critical",
-      "status": "PASS",
-      "source_ids": [
-        "S-003",
-        "S-004",
-        "S-005",
-        "S-006",
-        "S-007",
-        "S-010",
-        "S-011",
-        "S-012",
-        "S-013",
-        "S-014",
-        "S-015",
-        "S-018",
-        "S-019",
-        "S-020"
-      ],
-      "evidence_ids": [
-        "E-002",
-        "E-003",
-        "E-005",
-        "E-007",
-        "E-009",
-        "E-014",
-        "E-016",
-        "E-017",
-        "E-018",
-        "E-019",
-        "E-020",
-        "E-024",
-        "E-025",
-        "E-026"
-      ],
-      "claim_ids": [
-        "C-001",
-        "C-002",
-        "C-003",
-        "C-004",
-        "C-005",
-        "C-006",
-        "C-007",
-        "C-008",
-        "C-009",
-        "C-010",
-        "C-011",
-        "C-012",
-        "C-013",
-        "C-014"
-      ]
-    },
-    {
-      "question_id": "Q-004",
-      "question": "What changes when exact displays are unavailable?",
-      "criterion": "Substitution impact is identified before purchase.",
-      "bar": "Controller, resolution, voltage and firmware consequences named.",
-      "priority": "high",
-      "status": "PASS",
-      "source_ids": [
-        "S-004",
-        "S-005"
-      ],
-      "evidence_ids": [
-        "E-003",
-        "E-004",
-        "E-005",
-        "E-006",
-        "E-029",
-        "E-030"
-      ],
-      "claim_ids": [
-        "C-022",
-        "C-023",
-        "C-027",
-        "C-028",
-        "C-034",
-        "C-035"
-      ]
-    },
-    {
-      "question_id": "Q-005",
-      "question": "What is the bench prototype cost?",
-      "criterion": "All 11 mandatory lines are summed with a shipping allowance.",
-      "bar": "Arithmetic is reproducible and excludes unpriced items.",
-      "priority": "critical",
-      "status": "PASS",
-      "source_ids": [
-        "S-003",
-        "S-004",
-        "S-005",
-        "S-006",
-        "S-007",
-        "S-010",
-        "S-011",
-        "S-012",
-        "S-013",
-        "S-014",
-        "S-015"
-      ],
-      "evidence_ids": [
-        "E-002",
-        "E-003",
-        "E-005",
-        "E-007",
-        "E-009",
-        "E-014",
-        "E-016",
-        "E-017",
-        "E-018",
-        "E-019",
-        "E-020"
-      ],
-      "claim_ids": [
-        "C-029"
-      ]
-    },
-    {
-      "question_id": "Q-006",
-      "question": "What is the complete finished-build cost?",
-      "criterion": "PSU, case, finishings and shipping are priced or explicitly unknown.",
-      "bar": "A lower bound with every unknown named.",
-      "priority": "high",
-      "status": "PARTIAL",
-      "source_ids": [
-        "S-017",
-        "S-018",
-        "S-019",
-        "S-020"
-      ],
-      "evidence_ids": [
-        "E-023",
-        "E-024",
-        "E-025",
-        "E-026"
-      ],
-      "claim_ids": [
-        "C-030",
-        "C-031",
-        "C-038",
-        "C-039"
-      ]
-    },
-    {
-      "question_id": "Q-007",
-      "question": "What electrical/interface conflicts must be resolved?",
-      "criterion": "Voltage domains, GPIO conflicts and audio levels are checked.",
-      "bar": "Each conflict has a concrete workaround or test.",
-      "priority": "critical",
-      "status": "PASS",
-      "source_ids": [
-        "S-001",
-        "S-008",
-        "S-009",
-        "S-016",
-        "S-021"
-      ],
-      "evidence_ids": [
-        "E-010",
-        "E-011",
-        "E-012",
-        "E-013",
-        "E-021",
-        "E-022",
-        "E-027"
-      ],
-      "claim_ids": [
-        "C-017",
-        "C-018",
-        "C-019",
-        "C-020",
-        "C-021",
-        "C-032",
-        "C-033"
-      ]
-    },
-    {
-      "question_id": "Q-008",
-      "question": "What is the safest staged build and bring-up sequence?",
-      "criterion": "Power, display, audio and firmware milestones are separable.",
-      "bar": "Each stage has a pass/fail check before the next purchase/spend.",
-      "priority": "high",
-      "status": "PASS",
-      "source_ids": [
-        "S-001",
-        "S-009"
-      ],
-      "evidence_ids": [
-        "E-001",
-        "E-013"
-      ],
-      "claim_ids": [
-        "C-015",
-        "C-019"
-      ]
-    },
-    {
-      "question_id": "Q-009",
-      "question": "Which unknowns can invalidate the plan?",
-      "criterion": "Critical unknowns are recorded with impact and next step.",
-      "bar": "Sketch, displays, GPIO38 and case are all explicit.",
-      "priority": "critical",
-      "status": "PARTIAL",
-      "source_ids": [
-        "S-002"
-      ],
-      "evidence_ids": [],
-      "claim_ids": [
-        "C-016"
-      ],
-      "note": "Critical unknowns are recorded, but the firmware-port scope (U-009) remains a hypothesis and cannot be fully bounded without the sketch."
-    },
-    {
-      "question_id": "Q-010",
-      "question": "Can the owner buy the bench kit now?",
-      "criterion": "Every mandatory bench line is in stock at a current captured price.",
-      "bar": "Purchase readiness is separated from build completeness.",
-      "priority": "critical",
-      "status": "PASS",
-      "source_ids": [
-        "S-003",
-        "S-004",
-        "S-005",
-        "S-006",
-        "S-007",
-        "S-010",
-        "S-011",
-        "S-012",
-        "S-013",
-        "S-014",
-        "S-015"
-      ],
-      "evidence_ids": [
-        "E-002",
-        "E-003",
-        "E-005",
-        "E-007",
-        "E-009",
-        "E-014",
-        "E-016",
-        "E-017",
-        "E-018",
-        "E-019",
-        "E-020"
-      ],
-      "claim_ids": [
-        "C-001",
-        "C-002",
-        "C-003",
-        "C-004",
-        "C-005",
-        "C-006",
-        "C-007",
-        "C-008",
-        "C-009",
-        "C-010",
-        "C-011",
-        "C-029"
-      ]
-    }
-  ],
-  "owner_questions": [],
-  "notes": "Q-002 and Q-006 remain partial by design: the sketch could not be downloaded and the case has no model or quote."
-}
+{
+  "schema_version": "2.1",
+  "research_id": "EH-LIVE-003",
+  "questions": [
+    {
+      "question_id": "Q-001",
+      "question": "What is the target device and what must the research deliver?",
+      "criterion": "Scope, owner constraints and success criteria are explicit.",
+      "bar": "A buildable BOM, staged plan, Ukrainian prices and honest limitations.",
+      "priority": "critical",
+      "status": "PASS",
+      "source_ids": [
+        "S-001"
+      ],
+      "evidence_ids": [
+        "E-001"
+      ],
+      "claim_ids": [
+        "C-015"
+      ]
+    },
+    {
+      "question_id": "Q-002",
+      "question": "What is the exact hardware and firmware architecture of the original build?",
+      "criterion": "Pin map, display controllers, audio path and firmware behavior are known.",
+      "bar": "At least the public pin map and a reviewed sketch.",
+      "priority": "critical",
+      "status": "PARTIAL",
+      "source_ids": [
+        "S-001",
+        "S-002"
+      ],
+      "evidence_ids": [
+        "E-001",
+        "E-028",
+        "E-030"
+      ],
+      "claim_ids": [
+        "C-015",
+        "C-016",
+        "C-040"
+      ]
+    },
+    {
+      "question_id": "Q-003",
+      "question": "Which Ukrainian offers cover the mandatory electronics?",
+      "criterion": "Every mandatory line has a seller, price and stock state.",
+      "bar": "Item-level offers captured on the same day.",
+      "priority": "critical",
+      "status": "PASS",
+      "source_ids": [
+        "S-003",
+        "S-004",
+        "S-005",
+        "S-006",
+        "S-007",
+        "S-010",
+        "S-011",
+        "S-012",
+        "S-013",
+        "S-014",
+        "S-015",
+        "S-018",
+        "S-019",
+        "S-020"
+      ],
+      "evidence_ids": [
+        "E-002",
+        "E-003",
+        "E-005",
+        "E-007",
+        "E-009",
+        "E-014",
+        "E-016",
+        "E-017",
+        "E-018",
+        "E-019",
+        "E-020",
+        "E-024",
+        "E-025",
+        "E-026"
+      ],
+      "claim_ids": [
+        "C-001",
+        "C-002",
+        "C-003",
+        "C-004",
+        "C-005",
+        "C-006",
+        "C-007",
+        "C-008",
+        "C-009",
+        "C-010",
+        "C-011",
+        "C-012",
+        "C-013",
+        "C-014"
+      ]
+    },
+    {
+      "question_id": "Q-004",
+      "question": "What changes when exact displays are unavailable?",
+      "criterion": "Substitution impact is identified before purchase.",
+      "bar": "Controller, resolution, voltage and firmware consequences named.",
+      "priority": "high",
+      "status": "PASS",
+      "source_ids": [
+        "S-004",
+        "S-005"
+      ],
+      "evidence_ids": [
+        "E-003",
+        "E-004",
+        "E-005",
+        "E-006",
+        "E-029",
+        "E-030"
+      ],
+      "claim_ids": [
+        "C-022",
+        "C-023",
+        "C-027",
+        "C-028",
+        "C-034",
+        "C-035"
+      ]
+    },
+    {
+      "question_id": "Q-005",
+      "question": "What is the bench prototype cost?",
+      "criterion": "All 11 mandatory lines are summed with a shipping allowance.",
+      "bar": "Arithmetic is reproducible and excludes unpriced items.",
+      "priority": "critical",
+      "status": "PASS",
+      "source_ids": [
+        "S-003",
+        "S-004",
+        "S-005",
+        "S-006",
+        "S-007",
+        "S-010",
+        "S-011",
+        "S-012",
+        "S-013",
+        "S-014",
+        "S-015"
+      ],
+      "evidence_ids": [
+        "E-002",
+        "E-003",
+        "E-005",
+        "E-007",
+        "E-009",
+        "E-014",
+        "E-016",
+        "E-017",
+        "E-018",
+        "E-019",
+        "E-020"
+      ],
+      "claim_ids": [
+        "C-029"
+      ]
+    },
+    {
+      "question_id": "Q-006",
+      "question": "What is the complete finished-build cost?",
+      "criterion": "PSU, case, finishings and shipping are priced or explicitly unknown.",
+      "bar": "A lower bound with every unknown named.",
+      "priority": "high",
+      "status": "PARTIAL",
+      "source_ids": [
+        "S-017",
+        "S-018",
+        "S-019",
+        "S-020"
+      ],
+      "evidence_ids": [
+        "E-023",
+        "E-024",
+        "E-025",
+        "E-026"
+      ],
+      "claim_ids": [
+        "C-030",
+        "C-031",
+        "C-038",
+        "C-039"
+      ]
+    },
+    {
+      "question_id": "Q-007",
+      "question": "What electrical/interface conflicts must be resolved?",
+      "criterion": "Voltage domains, GPIO conflicts and audio levels are checked.",
+      "bar": "Each conflict has a concrete workaround or test.",
+      "priority": "critical",
+      "status": "PASS",
+      "source_ids": [
+        "S-001",
+        "S-008",
+        "S-009",
+        "S-016",
+        "S-021"
+      ],
+      "evidence_ids": [
+        "E-010",
+        "E-011",
+        "E-012",
+        "E-013",
+        "E-021",
+        "E-022",
+        "E-027"
+      ],
+      "claim_ids": [
+        "C-017",
+        "C-018",
+        "C-019",
+        "C-020",
+        "C-021",
+        "C-032",
+        "C-033"
+      ]
+    },
+    {
+      "question_id": "Q-008",
+      "question": "What is the safest staged build and bring-up sequence?",
+      "criterion": "Power, display, audio and firmware milestones are separable.",
+      "bar": "Each stage has a pass/fail check before the next purchase/spend.",
+      "priority": "high",
+      "status": "PASS",
+      "source_ids": [
+        "S-001",
+        "S-009"
+      ],
+      "evidence_ids": [
+        "E-001",
+        "E-013"
+      ],
+      "claim_ids": [
+        "C-015",
+        "C-019"
+      ]
+    },
+    {
+      "question_id": "Q-009",
+      "question": "Which unknowns can invalidate the plan?",
+      "criterion": "Critical unknowns are recorded with impact and next step.",
+      "bar": "Sketch, displays, GPIO38 and case are all explicit.",
+      "priority": "critical",
+      "status": "PARTIAL",
+      "source_ids": [
+        "S-002"
+      ],
+      "evidence_ids": [],
+      "claim_ids": [
+        "C-016"
+      ],
+      "note": "Critical unknowns are recorded, but the firmware-port scope (U-009) remains a hypothesis and cannot be fully bounded without the sketch."
+    },
+    {
+      "question_id": "Q-010",
+      "question": "Can the owner buy the bench kit now?",
+      "criterion": "Every mandatory bench line is in stock at a current captured price.",
+      "bar": "Purchase readiness is separated from build completeness.",
+      "priority": "critical",
+      "status": "PASS",
+      "source_ids": [
+        "S-003",
+        "S-004",
+        "S-005",
+        "S-006",
+        "S-007",
+        "S-010",
+        "S-011",
+        "S-012",
+        "S-013",
+        "S-014",
+        "S-015"
+      ],
+      "evidence_ids": [
+        "E-002",
+        "E-003",
+        "E-005",
+        "E-007",
+        "E-009",
+        "E-014",
+        "E-016",
+        "E-017",
+        "E-018",
+        "E-019",
+        "E-020"
+      ],
+      "claim_ids": [
+        "C-001",
+        "C-002",
+        "C-003",
+        "C-004",
+        "C-005",
+        "C-006",
+        "C-007",
+        "C-008",
+        "C-009",
+        "C-010",
+        "C-011",
+        "C-029"
+      ]
+    }
+  ],
+  "owner_questions": [],
+  "notes": "Q-002 and Q-006 remain partial by design: the sketch could not be downloaded and the case has no model or quote."
+}
