@@ -98,7 +98,50 @@ def main():
 <meta charset="UTF-8">
 <title>Engineer Hunter Dashboard</title>
 <style>
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 20px; background: #1a1a2e; color: #eee; }
+/* Тема: светлая по умолчанию, тёмная — атрибут data-theme на html */
+:root { --bg: #f5f5f0; --text: #1a1a2e; --surface: #ffffff; --surface2: #e8e8e3; --line: #d0d0c8; --accent: #2d6a4f; --accent2: #1b4332; --muted: #666; --warn: #e94560; --ok: #2d6a4f; --bad: #c73650; }
+html[data-theme="dark"] { --bg: #1a1a2e; --text: #eee; --surface: #16213e; --surface2: #0f3460; --line: #0f3460; --accent: #e94560; --accent2: #c73650; --muted: #aaa; --warn: #f0ad4e; --ok: #5cb85c; --bad: #e94560; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; background: var(--bg); color: var(--text); transition: background 0.3s, color 0.3s; }
+.shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+.side { background: var(--surface2); padding: 16px 14px; position: sticky; top: 0; max-height: 100vh; overflow: auto; border-right: 1px solid var(--line); }
+.brand { font-size: 15px; font-weight: 650; margin-bottom: 14px; }
+.brand .sub { color: var(--muted); display: block; font-size: 11px; font-weight: 400; margin-top: 3px; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.navitem { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 8px; padding: 8px 10px; font: inherit; cursor: pointer; }
+.navitem:hover { background: var(--surface); border-color: var(--line); }
+.navitem.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.main { min-width: 0; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
+h1 { font-size: 17px; margin: 0; }
+.stats { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 20px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 3px 9px; text-align: center; }
+.stat b { display: block; font-size: 14px; font-weight: 650; }
+.stat span { font-size: 10.5px; color: var(--muted); }
+.content { padding: 16px 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 15px; cursor: pointer; transition: transform 0.2s; margin-bottom: 10px; }
+.card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.card h3 { margin: 0 0 10px; color: var(--accent); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); }
+.badge { font-size: 11px; padding: 2px 7px; border-radius: 20px; white-space: nowrap; border: 1px solid transparent; }
+.badge.PASS { background: var(--ok); color: #fff; }
+.badge.PARTIAL { background: var(--warn); color: #fff; }
+.badge.BLOCKED { background: var(--bad); color: #fff; }
+.summary { font-size: 13px; color: var(--muted); margin-top: 10px; }
+.detail { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin: 20px 0; }
+.detail h2 { color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.section { margin: 15px 0; }
+.section h3 { color: var(--text); font-size: 14px; margin-bottom: 5px; }
+.section p { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 8px; text-align: left; }
+th { background: var(--surface2); }
+tr:nth-child(even) { background: var(--surface2); }
+#search { width: 100%; padding: 10px; margin: 10px 0; background: var(--surface); border: 1px solid var(--line); color: var(--text); border-radius: 4px; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+.filters select { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; font: inherit; }
+.btn { background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin: 5px; }
+.btn:hover { background: var(--accent2); }
+.theme-btn { background: var(--surface2); color: var(--text); border: 1px solid var(--line); padding: 6px 12px; border-radius: 4px; cursor: pointer; }
 h1 { color: #fff; background: #e94560; padding: 15px; border-radius: 8px; }
 .container { max-width: 1200px; margin: 0 auto; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin: 20px 0; }
@@ -123,8 +166,21 @@ pre { background: #0f3460; padding: 10px; border-radius: 4px; overflow-x: auto; 
 </style>
 </head>
 <body>
-<div class="container">
-<h1>Engineer Hunter — Dashboard</h1>
+<div class="shell">
+<aside class="side">
+  <div class="brand">Engineer Hunter<span class="sub">дашборд архивов</span></div>
+  <nav class="nav">
+    <button class="navitem on" onclick="showView('archives')">Архивы</button>
+    <button class="navitem" onclick="showView('stats')">Статистика</button>
+  </nav>
+  <div style="margin-top:20px">
+    <button class="theme-btn" onclick="toggleTheme()">Тема</button>
+  </div>
+</aside>
+<div class="main">
+<header><h1>Engineer Hunter — Дашборд</h1></header>
+<div class="stats" id="stats"></div>
+<div class="content">
 <div style="display:flex;gap:10px;margin:10px 0;flex-wrap:wrap">
 <input id="search" placeholder="Поиск по архивам..." oninput="filterCards(this.value)" style="flex:1;min-width:200px">
 <select id="filterStatus" onchange="filterCards(document.getElementById('search').value)" style="padding:10px;background:#16213e;border:1px solid #0f3460;color:#eee;border-radius:4px">
@@ -148,8 +204,29 @@ pre { background: #0f3460; padding: 10px; border-radius: 4px; overflow-x: auto; 
 <div class="grid" id="cards">""" + "".join(cards) + """</div>
 <div class="detail" id="detail"></div>
 </div>
+</div>
 <script>
+function showView(v) {
+  document.querySelectorAll('.navitem').forEach(n => n.classList.remove('on'));
+  event.target.classList.add('on');
+}
+// Stats (deferred)
+function updateStats() {
+  const s = document.getElementById('stats');
+  if (s && archives.length) {
+    const totalSrc = archives.reduce((a,x) => a + x.sources.length, 0);
+    const totalCl = archives.reduce((a,x) => a + x.claims.length, 0);
+    const totalUn = archives.reduce((a,x) => a + x.unknowns.length, 0);
+    const totalEv = archives.reduce((a,x) => a + x.evidence.length, 0);
+    s.innerHTML = '<div class="stat"><b>' + archives.length + '</b><span>архивов</span></div>' +
+      '<div class="stat"><b>' + totalSrc + '</b><span>источников</span></div>' +
+      '<div class="stat"><b>' + totalCl + '</b><span>утверждений</span></div>' +
+      '<div class="stat"><b>' + totalUn + '</b><span>неизвестных</span></div>' +
+      '<div class="stat"><b>' + totalEv + '</b><span>доказательств</span></div>';
+  }
+}
 const archives = """ + archive_data + """;
+updateStats();
 function showArchive(name) {
     const a = archives.find(x => x.name === name);
     if (!a) return;
@@ -241,6 +318,17 @@ function filterCards(q) {
         c.style.display = (matchText && matchStatus && matchDecision) ? '' : 'none';
     });
 }
+</script>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('eh-theme', next);
+}
+// Restore theme
+try { const t = localStorage.getItem('eh-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch(e) {}
 </script>
 </body>
 </html>"""
