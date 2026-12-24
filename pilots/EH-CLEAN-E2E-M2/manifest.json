@@ -8,7 +8,7 @@
     "name": "Robot vacuum for a 60 m² apartment with a cat"
   },
   "created_at": "2026-11-29T19:40:00+02:00",
-  "updated_at": "2026-12-24T16:41:00Z",
+  "updated_at": "2026-12-24T17:40:19Z",
   "research_status": "PARTIAL",
   "profile": "P2",
   "support_scope": "P2_READY_DEVICE_PILOT",
@@ -115,8 +115,8 @@
     },
     {
       "path": "claims.jsonl",
-      "sha256": "8006a063e8d8d74985c3cd18b17f94adba30fe29c8fdeea4e8bdd5336f35d30a",
-      "size_bytes": 9275
+      "sha256": "721b5d51eba51fbe8933f3dd40af118c4a72e20e50f01c27e74b88d13630d1eb",
+      "size_bytes": 11505
     },
     {
       "path": "coverage.json",
@@ -275,8 +275,8 @@
     },
     {
       "path": "unknowns.jsonl",
-      "sha256": "bdd4c8be65d3c76f7e382f830c5eac058ad955b4627ce211f422ec234d992c94",
-      "size_bytes": 3934
+      "sha256": "b9f10523a22dbefe1868a428cdd721ce109d9dd043868ed9f10b5e4f7fd4b9d4",
+      "size_bytes": 4234
     }
   ],
   "migration": {

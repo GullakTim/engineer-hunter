@@ -8,7 +8,7 @@
     "name": "Roborock Q7 Pro Max / MOVA E20s Pro / MOVA E20s Pro Plus"
   },
   "created_at": "2026-11-29T19:15:00+02:00",
-  "updated_at": "2026-12-24T16:41:04Z",
+  "updated_at": "2026-12-24T17:40:18Z",
   "research_status": "COMPLETE",
   "profile": "P2",
   "support_scope": "P2_READY_DEVICE_PILOT",
@@ -47,8 +47,8 @@
     },
     {
       "path": "claims.jsonl",
-      "sha256": "491a7a8b80646a39ef07a3fcd5870a3f34dcd557672c5305e605cf2a2426e303",
-      "size_bytes": 8319
+      "sha256": "59e0ce0f3b618a8d932317e9954b389259bd061d6f75376bb59620de7bcebfd6",
+      "size_bytes": 8750
     },
     {
       "path": "coverage.json",
