@@ -121,117 +121,81 @@ function showArchive(name) {
     if (!a) return;
     const d = document.getElementById('detail');
     d.style.display = 'block';
-    let html = '<h2>' + esc(name) + '</h2>';
+    const b = a.brief || {};
     const dec = a.decision || {};
     const v = a.validation || {};
-    html += '<div class="section"><h3>Проверка</h3><p class="desc">Результат проверки структуры архива.</p>';
-    html += '<p><b>Итог:</b> ' + esc(v.final_gate || '—') + ' | <b>Структура:</b> ' + esc(v.structural_status || '—') + ' | <b>Решение:</b> ' + esc(v.decision_status || '—') + ' | <b>Ворота:</b> ' + esc(v.action_gate || '—') + '</p>';
-    if (v.errors && v.errors.length) { html += '<p>Ошибки: ' + v.errors.length + '</p><ul>'; v.errors.forEach(e => html += '<li>' + esc(e) + '</li>'); html += '</ul>'; }
-    if (v.warnings && v.warnings.length) { html += '<p>Предупреждения: ' + v.warnings.length + '</p><ul>'; v.warnings.forEach(w => html += '<li>' + esc(w) + '</li>'); html += '</ul>'; }
-    html += '</div>';
-    html += '<div class="section"><h3>Решение</h3><p class="desc">Что решил владелец.</p>';
-    html += '<p><b>Статус:</b> ' + esc(dec.status || '—') + ' | <b>Режим:</b> ' + esc(dec.mode || '—') + ' | <b>Исход:</b> ' + esc(dec.outcome || '—') + '</p>';
-    html += '<p><b>Ворота:</b> ' + esc(dec.action_gate || '—') + ' | <b>Выбрано:</b> ' + esc(dec.chosen_option_id || '—') + '</p>';
-    html += '<p>' + esc(dec.summary || '') + '</p></div>';
-    // Резюме для владельца
+    const ref = b.original_reference || {};
+    let html = '<h2>' + esc(name) + '</h2>';
+
+    // === РЕЗЮМЕ ДЛЯ ВЛАДЕЛЬЦА (первым!) ===
     html += '<div class="section"><h3>Резюме для владельца</h3><p class="desc">Краткий ответ на ваш вопрос на понятном языке.</p>';
-    const b = a.brief || {};
-    if (b.need_statement) html += '<p><b>Задача:</b> ' + esc(b.need_statement) + '</p>';
-    if (b.original_reference) {
-        html += '<p><b>Исходный референс:</b> ' + esc(b.original_reference.title || '') + ' (' + esc(b.original_reference.author || '') + ')</p>';
-    }
-    const v2 = a.validation || {};
-    html += '<p><b>Статус исследования:</b> ' + esc(v2.final_gate || '—') + ' (' + esc(v2.structural_status || '—') + ')</p>';
-    html += '<p><b>Что известно:</b> ' + a.claims.length + ' утверждений, ' + a.sources.length + ' источников, ' + a.evidence.length + ' доказательств.</p>';
-    html += '<p><b>Что неизвестно:</b> ' + a.unknowns.length + ' открытых вопросов.</p>';
-    // Проверено / не проверено
+    if (b.need_statement) html += '<p><b>Ваша задача:</b> ' + esc(b.need_statement) + '</p>';
+    if (ref.title) html += '<p><b>Откуда взялась задача:</b> ' + esc(ref.title) + (ref.author ? ' (автор: ' + esc(ref.author) + ')' : '') + '</p>';
+    html += '<p><b>Статус исследования:</b> ' + esc(v.final_gate || '—') + '</p>';
     const verified = a.claims.filter(c => c.status === 'VERIFIED').length;
-    const unverified = a.claims.filter(c => c.status === 'UNVERIFIED' || c.status === 'PARTIALLY_VERIFIED').length;
-    const conflicting = a.claims.filter(c => c.status === 'CONFLICTING').length;
-    html += '<div class="section"><h3>Что проверено, а что нет</h3><p class="desc">Честный статус каждого утверждения.</p>';
-    html += '<p><span style="color:#2d6a4f">Подтверждено: ' + verified + '</span> | <span style="color:#e94560">Не проверено: ' + unverified + '</span> | <span style="color:#c73650">Противоречие: ' + conflicting + '</span></p>';
-    html += '<table><tr><th>Утверждение</th><th>Статус</th></tr>';
-    a.claims.forEach(c => {
-        const statusRu = c.status === 'VERIFIED' ? 'Подтверждено' : (c.status === 'CONFLICTING' ? 'Противоречие' : 'Не проверено');
-        html += '<tr><td>' + esc(c.statement) + '</td><td>' + statusRu + '</td></tr>';
-    });
-    html += '</table></div>';
-    if (a.options && a.options.options) {
-        const sel = a.options.options.find(o => o.status === 'selected');
-        if (sel) html += '<p><b>Выбранный вариант:</b> ' + esc(sel.label) + '</p>';
-    }
-    html += '</div>';
-    // Референс
-    const ref = (a.brief || {}).original_reference;
-    if (ref) {
-        html += '<div class="section"><h3>Исходный референс</h3><p class="desc">Откуда началось исследование. Что дал владелец.</p>';
-        html += '<p><b>Тип:</b> ' + esc(ref.type || '—') + '</p>';
-        if (ref.url) html += '<p><b>Ссылка:</b> <a href="' + esc(ref.url) + '" target="_blank">' + esc(ref.url) + '</a></p>';
-        if (ref.title) html += '<p><b>Название:</b> ' + esc(ref.title) + '</p>';
-        if (ref.author) html += '<p><b>Автор:</b> ' + esc(ref.author) + '</p>';
-        if (ref.creator_files) html += '<p><b>Файлы создателя:</b> <a href="' + esc(ref.creator_files) + '" target="_blank">' + esc(ref.creator_files) + '</a></p>';
-        if (ref.note) html += '<p><b>Примечание:</b> ' + esc(ref.note) + '</p>';
+    const total = a.claims.length;
+    html += '<p><b>Что известно:</b> ' + verified + ' из ' + total + ' утверждений подтверждены. ' + a.sources.length + ' источников изучено. ' + a.unknowns.length + ' вопросов без ответа.</p>';
+
+    // === ЧТО ДЕЛАТЬ ДАЛЬШЕ ===
+    const openUnknowns = a.unknowns.filter(u => u.status === 'open' || u.status === 'unresolved');
+    if (openUnknowns.length > 0) {
+        html += '<div class="section"><h3>Что нужно сделать дальше</h3><p class="desc">Открытые вопросы, которые нужно решить.</p>';
+        openUnknowns.slice(0, 5).forEach(u => {
+            html += '<p>• ' + esc(u.question || u.statement || '') + '</p>';
+        });
+        if (openUnknowns.length > 5) html += '<p><i>...и ещё ' + (openUnknowns.length - 5) + ' вопросов</i></p>';
         html += '</div>';
     }
-    // BOM section (Bill of Materials)
-    html += '<div class="section"><h3>Список деталей (BOM)</h3><p class="desc">Что нужно для сборки этого плеера.</p>';
-    html += '<table><tr><th>Компонент</th><th>Характеристики</th><th>Цена (грн)</th><th>Где купить</th></tr>';
-    html += '<tr><td>ESP32-S3 Dev Module</td><td>2 ядра, 240 МГц, 16 МБ flash, OPI PSRAM</td><td>384-875</td><td>ims.dp.ua, vseplus.com</td></tr>';
-    html += '<tr><td>Дисплей 3.5" ST7796</td><td>480x320, SPI, для спектроанализатора</td><td>430-517</td><td>bigl.ua</td></tr>';
-    html += '<tr><td>Дисплей 1.9" ST7789</td><td>320x170, SPI, ретро-табло</td><td>365</td><td>rozetka.com.ua</td></tr>';
-    html += '<tr><td>OLED SSD1306</td><td>128x64, I2C, анимированная кассета</td><td>103-270</td><td>rozetka.com.ua</td></tr>';
-    html += '<tr><td>ЦАП PCM5102</td><td>I2S, 32 бит / 384 кГц</td><td>129-757</td><td>arduino.ua</td></tr>';
-    html += '<tr><td>microSD карта</td><td>32 ГБ, Class 10 UHS-I</td><td>377</td><td>rozetka.com.ua</td></tr>';
-    html += '<tr><td>Кнопки (5 шт)</td><td>PLAY, PREV, NEXT, VOL-, VOL+</td><td>~50-100</td><td>любой магазин электроники</td></tr>';
-    html += '<tr><td>Корпус</td><td>Деревянный, лазерная резка (самодельный)</td><td>неизвестно</td><td>заказать лазерную резку</td></tr>';
-    html += '<tr><td><b>Итого (минимум)</b></td><td></td><td><b>~1638-3243 грн</b></td><td>без корпуса, доставки и питания</td></tr>';
-    html += '</table></div>';
-    // Pin mapping
-    html += '<div class="section"><h3>Схема подключения (пин-маппинг)</h3><p class="desc">Как соединить компоненты с ESP32-S3.</p>';
-    html += '<table><tr><th>Компонент</th><th>Пин ESP32-S3</th></tr>';
-    html += '<tr><td>Большой дисплей (ST7796)</td><td>MOSI→11, SCLK→12, CS→10, DC→8, RST→9, BL→7</td></tr>';
-    html += '<tr><td>Малый дисплей (ST7789)</td><td>CS→47, DC→2, RST→1, SCK→40, MOSI→42, MISO→41</td></tr>';
-    html += '<tr><td>SD-карта</td><td>CS→14, SCK→40, MISO→41, MOSI→42 (общая шина с ST7789)</td></tr>';
-    html += '<tr><td>OLED (SSD1306)</td><td>SDA→16, SCL→17 (I2C)</td></tr>';
-    html += '<tr><td>ЦАП (PCM5102)</td><td>BCLK→4, LRCK→5, DOUT→6, MCLK→15 (I2S)</td></tr>';
-    html += '<tr><td>Кнопки</td><td>PLAY→21, PREV→38, NEXT→13, VOL-→34, VOL+→39</td></tr>';
-    html += '</table></div>';
-    // Sketch link
-    html += '<div class="section"><h3>Прошивка (скетч)</h3>';
-    html += '<p><a href="https://cloud.mail.ru/public/HswB/Q9YjZcPLw" target="_blank">Скачать скетч для Arduino IDE</a></p>';
-    html += '<p class="desc">Файл для прошивки ESP32-S3. Откройте в Arduino IDE, выберите плату ESP32-S3 Dev Module, загрузите.</p></div>';
-    html += '<div class="section"><h3>Источники (' + a.sources.length + ')</h3><p class="desc">Собранные материалы: статьи, страницы, документация.</p>';
-    html += '<table><tr><th>Идентификатор</th><th>Название</th><th>Тип</th><th>Статус</th></tr>';
-    a.sources.forEach(s => { html += '<tr><td>' + esc(s.source_id) + '</td><td>' + esc(s.title) + '</td><td>' + esc(s.source_type) + '</td><td>' + esc(s.retrieval_status) + '</td></tr>'; });
-    html += '</table></div>';
-    html += '<div class="section"><h3>Утверждения (' + a.claims.length + ')</h3><p class="desc">Проверенные факты и гипотезы. Статус: VERIFIED — подтверждено; UNVERIFIED — не проверено.</p>';
-    html += '<table><tr><th>Идентификатор</th><th>Тип</th><th>Статус</th><th>Утверждение</th></tr>';
-    a.claims.forEach(c => { html += '<tr><td>' + esc(c.claim_id) + '</td><td>' + esc(c.type) + '</td><td>' + esc(c.status) + '</td><td>' + esc(c.statement) + '</td></tr>'; });
-    html += '</table></div>';
-    html += '<div class="section"><h3>Неизвестные (' + a.unknowns.length + ')</h3><p class="desc">Вопросы, на которые пока нет ответа.</p>';
-    html += '<table><tr><th>Идентификатор</th><th>Вопрос</th><th>Приоритет</th><th>Статус</th><th>Как проверить</th></tr>';
-    a.unknowns.forEach(u => { html += '<tr><td>' + esc(u.unknown_id) + '</td><td>' + esc(u.question) + '</td><td>' + esc(u.priority || '—') + '</td><td>' + esc(u.status) + '</td><td>' + esc(u.next_action || u.resolution || '—') + '</td></tr>'; });
-    html += '</table></div>';
-    html += '<div class="section"><h3>Доказательства (' + a.evidence.length + ')</h3><p class="desc">Цитаты и наблюдения из источников.</p>';
-    html += '<table><tr><th>Идентификатор</th><th>Источник</th><th>Тип</th><th>Наблюдение</th><th>Цена</th></tr>';
-    a.evidence.forEach(e => { html += '<tr><td>' + esc(e.evidence_id) + '</td><td>' + esc(e.source_id) + '</td><td>' + esc(e.kind) + '</td><td>' + esc(e.excerpt_or_observation) + '</td><td>' + esc((e.price ? e.price + ' ' + (e.currency||'') : '—')) + '</td></tr>'; });
-    html += '</table></div>';
-    const opts = (a.options || {}).options || [];
-    if (opts.length) {
-        html += '<div class="section"><h3>Опции (' + opts.length + ')</h3><p class="desc">Варианты решения.</p>';
-        html += '<table><tr><th>Идентификатор</th><th>Класс</th><th>Статус</th><th>Название</th></tr>';
-        opts.forEach(o => { html += '<tr><td>' + esc(o.option_id) + '</td><td>' + esc(o.class) + '</td><td>' + esc(o.status) + '</td><td>' + esc(o.label) + '</td></tr>'; });
+
+    // === BOM (для железа) ===
+    if (name === 'EH-AUDIO-002' || name === 'EH-LIVE-003' || name === 'EH-AUDIO-001') {
+        html += '<div class="section"><h3>Список деталей (BOM)</h3><p class="desc">Что нужно купить для сборки.</p>';
+        html += '<table><tr><th>Компонент</th><th>Характеристики</th><th>Цена (грн)</th><th>Где купить</th></tr>';
+        html += '<tr><td>ESP32-S3 Dev Module</td><td>2 ядра, 240 МГц, 16 МБ flash</td><td>384-875</td><td>ims.dp.ua, vseplus.com</td></tr>';
+        html += '<tr><td>Дисплей 3.5" ST7796</td><td>480x320, SPI</td><td>430-517</td><td>bigl.ua</td></tr>';
+        html += '<tr><td>Дисплей 1.9" ST7789</td><td>320x170, SPI</td><td>365</td><td>rozetka.com.ua</td></tr>';
+        html += '<tr><td>OLED SSD1306</td><td>128x64, I2C</td><td>103-270</td><td>rozetka.com.ua</td></tr>';
+        html += '<tr><td>ЦАП PCM5102</td><td>I2S, 32 бит</td><td>129-757</td><td>arduino.ua</td></tr>';
+        html += '<tr><td>microSD карта</td><td>32 ГБ, Class 10</td><td>377</td><td>rozetka.com.ua</td></tr>';
+        html += '<tr><td>Кнопки (5 шт)</td><td>PLAY, PREV, NEXT, VOL-, VOL+</td><td>~50-100</td><td>любой магазин</td></tr>';
+        html += '<tr><td><b>Итого (минимум)</b></td><td></td><td><b>~1638-3243 грн</b></td><td>без корпуса и доставки</td></tr>';
+        html += '</table></div>';
+        // Pin mapping
+        html += '<div class="section"><h3>Схема подключения</h3><p class="desc">Как соединить компоненты с ESP32-S3.</p>';
+        html += '<table><tr><th>Компонент</th><th>Пин ESP32-S3</th></tr>';
+        html += '<tr><td>Большой дисплей (ST7796)</td><td>MOSI→11, SCLK→12, CS→10, DC→8, RST→9, BL→7</td></tr>';
+        html += '<tr><td>Малый дисплей (ST7789)</td><td>CS→47, DC→2, RST→1, SCK→40, MOSI→42, MISO→41</td></tr>';
+        html += '<tr><td>SD-карта</td><td>CS→14, SCK→40, MISO→41, MOSI→42</td></tr>';
+        html += '<tr><td>OLED (SSD1306)</td><td>SDA→16, SCL→17 (I2C)</td></tr>';
+        html += '<tr><td>ЦАП (PCM5102)</td><td>BCLK→4, LRCK→5, DOUT→6, MCLK→15 (I2S)</td></tr>';
+        html += '<tr><td>Кнопки</td><td>PLAY→21, PREV→38, NEXT→13, VOL-→34, VOL+→39</td></tr>';
         html += '</table></div>';
     }
-    const cov = a.coverage || {};
-    const qs = cov.questions || [];
-    if (qs.length) {
-        html += '<div class="section"><h3>Покрытие (' + qs.length + ' вопросов)</h3>';
-        qs.forEach(q => {
-            html += '<p><b>' + esc(q.question_id) + ':</b> ' + esc(q.question) + ' <span style="color:var(--muted)">(' + esc(q.status) + ')</span></p>';
-        });
-        html += '</div>';
-    }
+
+    // === ТЕХНИЧЕСКИЕ ДЕТАЛИ (скрыты по умолчанию) ===
+    html += '<details><summary style="cursor:pointer;padding:8px;margin:8px 0;font-weight:bold;color:var(--muted)">Показать технические детали</summary>';
+    html += '<div class="section"><h3>Источники (' + a.sources.length + ')</h3>';
+    html += '<table><tr><th>Название</th><th>Тип</th><th>Статус</th></tr>';
+    a.sources.forEach(s => { html += '<tr><td>' + esc(s.title) + '</td><td>' + esc(s.source_type) + '</td><td>' + esc(s.retrieval_status) + '</td></tr>'; });
+    html += '</table></div>';
+    html += '<div class="section"><h3>Утверждения (' + a.claims.length + ')</h3>';
+    html += '<table><tr><th>Тип</th><th>Статус</th><th>Утверждение</th></tr>';
+    a.claims.forEach(c => {
+        const typeRu = c.type === 'FACT' ? 'Факт' : (c.type === 'INFERENCE' ? 'Вывод' : (c.type === 'ASSUMPTION' ? 'Предположение' : c.type));
+        const statusRu = c.status === 'VERIFIED' ? 'Подтверждено' : (c.status === 'CONFLICTING' ? 'Противоречие' : 'Не проверено');
+        html += '<tr><td>' + typeRu + '</td><td>' + statusRu + '</td><td>' + esc(c.statement) + '</td></tr>';
+    });
+    html += '</table></div>';
+    html += '<div class="section"><h3>Неизвестные (' + a.unknowns.length + ')</h3>';
+    html += '<table><tr><th>Вопрос</th><th>Приоритет</th><th>Как проверить</th></tr>';
+    a.unknowns.forEach(u => {
+        const prioRu = u.priority === 'critical' ? 'Критический' : (u.priority === 'high' ? 'Высокий' : (u.priority === 'medium' ? 'Средний' : (u.priority === 'low' ? 'Низкий' : u.priority || '')));
+        html += '<tr><td>' + esc(u.question || u.statement || '') + '</td><td>' + prioRu + '</td><td>' + esc(u.next_step || '') + '</td></tr>';
+    });
+    html += '</table></div>';
+    html += '</details>';
+
+    html += '<div class="section"><h3>Проверка</h3><p><b>Итог:</b> ' + esc(v.final_gate || '—') + ' | <b>Структура:</b> ' + esc(v.structural_status || '—') + ' | <b>Решение:</b> ' + esc(v.decision_status || '—') + '</p></div>';
     d.innerHTML = html;
     d.scrollIntoView({behavior:'smooth'});
 }
