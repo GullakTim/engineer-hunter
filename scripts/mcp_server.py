@@ -410,6 +410,56 @@ def serve_dashboard(base_path: str, port: int = 8765) -> str:
     }, ensure_ascii=False)
 
 
+@mcp.tool()
+def serve_dashboard(base_path: str, port: int = 8765) -> str:
+    """Start a standalone local HTTP server to serve the dashboard. Returns the URL.
+
+    The server runs as a separate process and stays alive even after this call returns.
+    Dashboard URL: http://127.0.0.1:{port}/dashboard.html
+    """
+    bp = Path(base_path).resolve() if base_path else BASE_PATH
+    dashboard_script = bp / "scripts" / "serve_dashboard.py"
+    if not dashboard_script.exists():
+        return json.dumps({"error": "serve_dashboard.py not found"}, ensure_ascii=False)
+
+    # Start as separate detached process so it stays alive after MCP exits
+    kwargs = {}
+    if sys.platform == "win32":
+        kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
+    else:
+        kwargs["start_new_session"] = True
+    proc = subprocess.Popen(
+        [sys.executable, str(dashboard_script), "--base-path", str(bp), "--port", str(port)],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        **kwargs,
+    )
+    # Wait for it to start
+    import time
+    time.sleep(1)
+    # Check if process is still running
+    if proc.poll() is not None:
+        stderr = proc.stderr.read() if proc.stderr else ""
+        return json.dumps({"error": f"Server failed to start: {stderr}"}, ensure_ascii=False)
+
+    # Try to read the URL from stdout
+    url = f"http://127.0.0.1:{port}/dashboard.html"
+    try:
+        # Read first line which contains the URL
+        line = proc.stdout.readline()
+        if "http://" in line:
+            url = line.strip().split("Dashboard: ")[-1] if "Dashboard: " in line else url
+    except Exception:
+        pass
+
+    return json.dumps({
+        "success": True,
+        "url": url,
+        "message": "Dashboard server started. Open the URL in your browser. The server runs independently.",
+        "pid": proc.pid,
+    }, ensure_ascii=False)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Engineer Hunter MCP Server")
     parser.add_argument("--base-path", default=".", help="Project root path")
