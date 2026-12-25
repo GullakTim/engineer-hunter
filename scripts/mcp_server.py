@@ -359,6 +359,57 @@ def get_report(base_path: str, research_id: str) -> str:
     return json.dumps({"research_id": research_id, "report": report_path.read_text(encoding="utf-8")}, ensure_ascii=False)
 
 
+
+@mcp.tool()
+def serve_dashboard(base_path: str, port: int = 8765) -> str:
+    """Start a local HTTP server to serve the dashboard. Returns the URL.
+
+    The dashboard is served at http://127.0.0.1:{port}/dashboard.html
+    """
+    bp = Path(base_path).resolve() if base_path else BASE_PATH
+    dashboard_path = bp / "out" / "dashboard.html"
+    if not dashboard_path.exists():
+        # Generate first
+        dashboard_script = bp / "scripts" / "dashboard.py"
+        if dashboard_script.exists():
+            subprocess.run([sys.executable, str(dashboard_script)], cwd=str(bp), capture_output=True, text=True)
+    if not dashboard_path.exists():
+        return json.dumps({"error": "Dashboard not found. Run generate_dashboard first."}, ensure_ascii=False)
+
+    import http.server
+    import socketserver
+    import threading
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(bp / "out"), **kwargs)
+        def log_message(self, format, *args):
+            pass  # Suppress logs
+
+    try:
+        httpd = socketserver.TCPServer(("127.0.0.1", port), Handler)
+    except OSError:
+        # Port in use, try next
+        for p in range(port + 1, port + 10):
+            try:
+                httpd = socketserver.TCPServer(("127.0.0.1", p), Handler)
+                port = p
+                break
+            except OSError:
+                continue
+        else:
+            return json.dumps({"error": "No available port found"}, ensure_ascii=False)
+
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+
+    return json.dumps({
+        "success": True,
+        "url": f"http://127.0.0.1:{port}/dashboard.html",
+        "message": "Dashboard is being served locally. Open the URL in your browser.",
+    }, ensure_ascii=False)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Engineer Hunter MCP Server")
     parser.add_argument("--base-path", default=".", help="Project root path")
