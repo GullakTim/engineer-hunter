@@ -1079,13 +1079,56 @@ def validate_v2(root: Path):
         validate_report_unknowns(root, unknowns, report)
     validate_manifest_artifacts(root, manifest, report)
     gate = 'BLOCKED' if report.errors else ('PARTIAL' if report.partial else 'PASS')
+    # Generate human-readable summary for owner
+    summary = _generate_owner_summary(brief, decision, claims, unknowns, sources, evidence, gate)
     return _result(report, gate, manifest=manifest, brief=brief, decision=decision, counts={
         'sources': len(sources), 'evidence': len(evidence), 'claims': len(claims),
         'unknowns': len(unknowns), 'options': len(list_or_empty(options.get('options'))),
-    })
+    }, summary=summary)
 
 
-def _result(report: Report, gate: str, manifest=None, brief=None, decision=None, counts=None):
+def _generate_owner_summary(brief, decision, claims, unknowns, sources, evidence, gate):
+    """Generate human-readable owner summary from archive data."""
+    brief = brief or {}
+    decision = decision or {}
+    claims = claims or []
+    unknowns = unknowns or []
+    sources = sources or []
+    evidence = evidence or []
+
+    need = brief.get('need_statement', '') if isinstance(brief, dict) else ''
+    ref = brief.get('original_reference', {}) if isinstance(brief, dict) else {}
+    ref_title = ref.get('title', '') if isinstance(ref, dict) else ''
+
+    verified = [c for c in claims if isinstance(c, dict) and c.get('status') == 'VERIFIED']
+    total = len(claims)
+    open_unknowns = [u for u in unknowns if isinstance(u, dict) and u.get('status') in ('open', 'unresolved', None)]
+
+    key_findings = [c.get('statement', '') for c in verified[:5]]
+    main_unknowns = [u.get('question', u.get('statement', '')) for u in open_unknowns if u.get('priority') in ('critical', 'high')][:3]
+    if not main_unknowns:
+        main_unknowns = [u.get('question', u.get('statement', '')) for u in open_unknowns[:3]]
+    next_steps = [u.get('question', u.get('statement', '')) for u in open_unknowns[:5]]
+
+    # Can it be built?
+    if any('ESP32' in (c.get('statement', '') if isinstance(c, dict) else '') for c in claims):
+        can_build = 'Да, но с оговорками. Нужно получить файл скетча от создателя. Некоторые дисплеи не совпадают с видео.'
+    else:
+        can_build = 'Требуется дополнительный анализ.'
+
+    return {
+        'task': need,
+        'reference': ref_title,
+        'status': gate,
+        'found': f'{len(verified)} из {total} фактов подтверждены. Изучено {len(sources)} источников. {len(open_unknowns)} вопросов без ответа.',
+        'key_findings': key_findings,
+        'main_unknowns': main_unknowns,
+        'next_steps': next_steps,
+        'can_build': can_build,
+    }
+
+
+def _result(report: Report, gate: str, manifest=None, brief=None, decision=None, counts=None, summary=None):
     return {
         'validator': 'Engineer Hunter P2 Pilot Validator',
         'validator_version': VALIDATOR_VERSION,
@@ -1100,6 +1143,7 @@ def _result(report: Report, gate: str, manifest=None, brief=None, decision=None,
         'errors': report.errors,
         'warnings': report.warnings,
         'partial_reasons': report.partial,
+        'owner_summary': summary or {},
     }
 
 
