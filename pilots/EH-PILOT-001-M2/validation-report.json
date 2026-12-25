@@ -42,5 +42,25 @@
     "decision claim C-033 is PARTIALLY_VERIFIED",
     "decision claim C-034 is PARTIALLY_VERIFIED",
     "decision is PRELIMINARY; owner action remains open"
-  ]
+  ],
+  "owner_summary": {
+    "task": "Выбрать тихий робот-пылесос для квартиры 60 м² с котом в бюджете до 15 000 грн и объяснить, стоит ли покупать сейчас.",
+    "reference": "Выбор тихого робот-пылесоса для квартиры 60 м² (повторный прогон)",
+    "status": "PARTIAL",
+    "found": "0 из 17 фактов подтверждены. Изучено 7 источников. 6 вопросов без ответа.",
+    "key_findings": [],
+    "main_unknowns": [
+      "What is the actual noise level and measurement condition for MOVA E20s Pro/Plus? The visible specification row is blank, while embedded product data lists 62 dB.",
+      "What is the manufacturer warranty duration for Roborock Q7 Pro Max in Ukraine? The product page does not state it, and JustBuy's one-month store warranty is not a manufacturer term.",
+      "How loud are these robots in the owner's actual 60 m² apartment, including hard floors and a cat, rather than on a retailer spec sheet?"
+    ],
+    "next_steps": [
+      "What is the actual noise level and measurement condition for MOVA E20s Pro/Plus? The visible specification row is blank, while embedded product data lists 62 dB.",
+      "What is the manufacturer warranty duration for Roborock Q7 Pro Max in Ukraine? The product page does not state it, and JustBuy's one-month store warranty is not a manufacturer term.",
+      "What is the current price and availability of MOVA MRDB15 dust bags for the E20s Pro Plus auto-empty dock?",
+      "How loud are these robots in the owner's actual 60 m² apartment, including hard floors and a cat, rather than on a retailer spec sheet?",
+      "What are the real replacement intervals and long-term repair costs for the Q7 kit and the MOVA consumables?"
+    ],
+    "can_build": "Требуется дополнительный анализ."
+  }
 }
