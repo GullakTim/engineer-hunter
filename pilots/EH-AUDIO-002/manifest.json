@@ -8,7 +8,7 @@
     "name": "Owner target unresolved: RF radio receiver OR file-based digital audio player (continuation)"
   },
   "created_at": "2026-12-16T19:36:57Z",
-  "updated_at": "2026-12-24T16:41:00Z",
+  "updated_at": "2026-12-25T15:20:43Z",
   "research_status": "PARTIAL",
   "profile": "P2",
   "support_scope": "P2_READY_DEVICE_PILOT",
@@ -110,8 +110,8 @@
   "artifacts": [
     {
       "path": "brief.json",
-      "sha256": "4043d719bc3b41272a92a015ffb20985e73b8a4ae29e85ba52c93ebb55f40333",
-      "size_bytes": 4338
+      "sha256": "e723c0c6d432a673f5baadbcf004107327d216111153cbc9fcf1e1bd91d3098e",
+      "size_bytes": 7701
     },
     {
       "path": "claims.jsonl",
@@ -225,13 +225,13 @@
     },
     {
       "path": "report.md",
-      "sha256": "fe80dd5d99cc601e1f6f72e1c88e73512d2973da2244129e5c7777b4c0101010",
-      "size_bytes": 4249
+      "sha256": "3506d562085a446801f1f74aa28d62a9116de02f7207b37c15b24086f062ef8a",
+      "size_bytes": 7446
     },
     {
       "path": "sources.jsonl",
-      "sha256": "e9a4549101b1e220af14a04e81a85f1fccdf730c07501fbc803aef9c5490ef96",
-      "size_bytes": 9655
+      "sha256": "d7532d8c0d7a177884e60f1486c0906261ff2a936cb16f7aac791d140b676599",
+      "size_bytes": 11846
     },
     {
       "path": "tool-preflight.json",
@@ -240,8 +240,13 @@
     },
     {
       "path": "unknowns.jsonl",
-      "sha256": "26283bf9b9de1ec141250b6b68193e0b5f8e6727bb6fb7768fc34f944f3cbda9",
-      "size_bytes": 2399
+      "sha256": "576c862ac6a2d29b3ae076eeef52aad00080d1bf5a76df57a8b4896a726f591d",
+      "size_bytes": 3770
+    },
+    {
+      "path": "raw/video/S-016.html",
+      "sha256": "e7da408b376192a5f6c4731e56a2b24024a088e311ca6a8d3f1101c8745593d7",
+      "size_bytes": 70
     }
   ]
 }

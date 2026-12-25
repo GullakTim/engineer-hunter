@@ -276,6 +276,25 @@ function showArchive(name) {
         html += '<tr><td>ЦАП (PCM5102)</td><td>BCLK→4, LRCK→5, DOUT→6, MCLK→15 (I2S)</td></tr>';
         html += '<tr><td>Кнопки</td><td>PLAY→21, PREV→38, NEXT→13, VOL-→34, VOL+→39</td></tr>';
         html += '</table></div>';
+
+        // Assembly instructions (from brief.assembly_steps)
+        if (b.assembly_steps && b.assembly_steps.length > 0) {
+            html += '<div class="section"><h3>Инструкция по сборке</h3><p class="desc">Пошаговая инструкция. Выполняйте по порядку.</p>';
+            b.assembly_steps.forEach(s => {
+                html += '<p><b>Шаг ' + s.step + ': ' + esc(s.title) + '</b><br>' + esc(s.description) + '</p>';
+            });
+            html += '</div>';
+        }
+
+        // Video timestamps (from brief.video_references)
+        if (b.video_references && b.video_references.length > 0) {
+            html += '<div class="section"><h3>Видео сборки (таймкоды)</h3><p class="desc">Конкретные моменты в видео Studio0305 "Плеер Зырь!".</p>';
+            html += '<table><tr><th>Время</th><th>Что показывают</th></tr>';
+            b.video_references.forEach(v => {
+                html += '<tr><td><b>' + esc(v.time) + '</b></td><td>' + esc(v.description) + '</td></tr>';
+            });
+            html += '</table></div>';
+        }
     }
 
 
