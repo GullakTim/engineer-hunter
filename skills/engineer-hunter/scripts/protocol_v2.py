@@ -1170,10 +1170,22 @@ def validate_report(root, decision, report):
     except OSError as exc:
         report.error(f'report.md: cannot read: {exc}')
         return
+    # Read manifest for schema version check
+    try:
+        manifest = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
+    except (OSError, json.JSONDecodeError):
+        manifest = {}
     headings = ('## 0.', '## 1.', '## 2.', '## 3.', '## 4.', '## 5.', '## 6.', '## 7.', '## 8.')
     for heading in headings:
         if heading not in text:
             report.error(f'report.md is missing heading {heading}')
+    # Проверка: раздел 0 содержит резюме для владельца (человеческий язык)
+    # Проверка только для schema 2.2 (новые архивы)
+    schema_ver = (manifest if isinstance(manifest, dict) else {}).get('schema_version', '')
+    if schema_ver == '2.2' and '## 0.' in text:
+        section0 = text[text.index('## 0.'):text.index('## 1.') if '## 1.' in text else len(text)]
+        if 'Резюме для владельца' not in section0 and 'Главный вывод' not in section0:
+            report.warn('report.md section 0 should contain owner summary or main conclusion')
     for key in ('decision_id', 'status', 'action_gate'):
         value = decision.get(key)
         if isinstance(value, str) and value not in text:

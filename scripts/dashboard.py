@@ -229,14 +229,27 @@ function showArchive(name) {
         html += '<p><b>Можно ли собрать:</b> Да, но с оговорками. Нужно получить файл скетча от создателя (ссылка в разделе "Прошивка"). Некоторые дисплеи не совпадают с видео (ILI9488 вместо ST7796, 2.0" вместо 1.9").</p>';
     }
 
-    // === ЧТО ДЕЛАТЬ ДАЛЬШЕ ===
+    // === ЧТО ДЕЛАТЬ ДАЛЬШЕ (actionable steps) ===
     const openUnknowns = a.unknowns.filter(u => u.status === 'open' || u.status === 'unresolved');
     if (openUnknowns.length > 0) {
-        html += '<div class="section"><h3>Что нужно сделать дальше</h3><p class="desc">Открытые вопросы, которые нужно решить.</p>';
-        openUnknowns.slice(0, 5).forEach(u => {
-            html += '<p>• ' + esc(u.question || u.statement || '') + '</p>';
-        });
-        if (openUnknowns.length > 5) html += '<p><i>...и ещё ' + (openUnknowns.length - 5) + ' вопросов</i></p>';
+        html += '<div class="section"><h3>Что нужно сделать дальше</h3><p class="desc">Конкретные шаги для завершения исследования.</p>';
+        // Group by priority
+        const critical = openUnknowns.filter(u => u.priority === 'critical');
+        const high = openUnknowns.filter(u => u.priority === 'high');
+        const medium = openUnknowns.filter(u => u.priority === 'medium' || u.priority === 'low');
+        if (critical.length > 0) {
+            html += '<p><b style="color:#e94560">Критически важно:</b></p>';
+            critical.forEach(u => { html += '<p>1. ' + esc(u.question || u.statement || '') + '</p>'; });
+        }
+        if (high.length > 0) {
+            html += '<p><b style="color:#f0a500">Важно:</b></p>';
+            high.slice(0, 3).forEach(u => { html += '<p>2. ' + esc(u.question || u.statement || '') + '</p>'; });
+        }
+        if (medium.length > 0) {
+            html += '<p><b>Также:</b></p>';
+            medium.slice(0, 2).forEach(u => { html += '<p>3. ' + esc(u.question || u.statement || '') + '</p>'; });
+        }
+        html += '<p><i>Всего открытых вопросов: ' + openUnknowns.length + '</i></p>';
         html += '</div>';
     }
 
